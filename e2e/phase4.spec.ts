@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openSettings, openChecks } from './shell';
+import { openSettings, openChecks, goToFloor } from './shell';
 
 // Phase 4: layout advice. A wardrobe and a chest of drawers face each other
 // 40 cm apart in bedroom 1: the problems are listed with measured and
@@ -20,7 +20,7 @@ async function freshStart(page: Page) {
 }
 
 async function placeFacingPair(page: Page) {
-  await page.getByRole('button', { name: 'Second floor', exact: true }).click();
+  await goToFloor(page, 'Second floor');
   await page.evaluate(() => {
     const s = (window as any).__flatplan.store.getState();
     s.editLevel('Test furniture', (L: any) => {

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { setUnits, surveyView } from './shell';
+import { setUnits, surveyView, goToFloor } from './shell';
 
 // Phase 1 main loop: open the real flat, trace a room, type a length,
 // undo/redo, survive a reload, import a plan image and set its scale,
@@ -48,7 +48,7 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
   await expect(rooms).toContainText('Reception');
 
   // Trace a 3 x 2.5 m room on the empty loft.
-  await page.getByRole('button', { name: 'Loft', exact: true }).click();
+  await goToFloor(page, 'Loft');
   // The seed loft now has estimated walls; start this trace from an empty floor.
   await page.evaluate(() =>
     (window as any).__flatplan.store.getState().editLevel('Clear loft', (L: any) => {
@@ -108,7 +108,7 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
   await page.waitForTimeout(700);
   await page.reload();
   await page.waitForFunction(() => (window as any).__flatplan?.store.getState().ready);
-  await page.getByRole('button', { name: 'Loft', exact: true }).click();
+  await goToFloor(page, 'Loft');
   await expect(page.getByTestId('room-list')).toContainText('8.4 m²');
 
   // Import a plan image and calibrate it with two clicks and a distance.
@@ -123,7 +123,7 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
   await expect(page.getByText('1 image pixel = 20.0 mm', { exact: true })).toBeVisible();
 
   // Move the kitchen/reception wall on the first floor; the kitchen grows.
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   const before = await page.getByTestId('room-list').textContent();
   const a = await screen(page, { x: 1500, y: 3370 });
   await page.mouse.move(a.x, a.y);
@@ -148,7 +148,7 @@ test('phase 1: units toggle and PDF import', async ({ page }) => {
   await setUnits(page, 'Metres and millimetres');
   await expect(page.getByTestId('room-list')).toContainText('m²');
 
-  await page.getByRole('button', { name: 'Loft', exact: true }).click();
+  await goToFloor(page, 'Loft');
   await surveyView(page);
   await page.getByTestId('underlay-input').setInputFiles('assets/brochure.pdf');
   await expect(page.getByText('1 image pixel = 10.0 mm', { exact: true })).toBeVisible({ timeout: 20_000 });

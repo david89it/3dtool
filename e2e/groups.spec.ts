@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { goToFloor } from './shell';
 
 // UI batch part B: select several pieces (Shift-click, Shift box), move them
 // together, group them, duplicate and ungroup, and find things with Ctrl/⌘ K.
@@ -56,7 +57,7 @@ test('select several, move together, group, duplicate, ungroup, and search', asy
   );
 
   await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
-  await page.getByRole('button', { name: 'Second floor', exact: true }).click();
+  await goToFloor(page, 'Second floor');
 
   // Three chairs in the middle of bedroom 1.
   const spots: Vec2[] = [
@@ -159,7 +160,7 @@ test('select several, move together, group, duplicate, ungroup, and search', asy
   expect(await state(page, (s) => [s.mode, s.tool, s.placeItemId])).toEqual(['furnish', 'placeItem', 'bath-japanese']);
 
   // Search: "Bedroom 2" goes to that floor from another one (arrows and Enter work too).
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   const firstFloor = await state(page, (s) => s.levelId);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(dialog).toBeVisible();

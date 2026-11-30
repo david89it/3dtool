@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { goToFloor } from './shell';
 
 // Distance guides: drag a sofa near a wall, see the gaps, type a gap into a label.
 
@@ -38,7 +39,7 @@ test('guides show gaps while the sofa stays selected, and a typed gap moves it',
   );
 
   await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   await page.getByLabel('Search furniture').fill('sofa');
   await page.getByTestId('catalogue-sofa-3').click();
   const start = { x: 2200, y: 4300 };

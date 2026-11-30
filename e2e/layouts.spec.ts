@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { goToFloor } from './shell';
 
 // Layouts: try an alternative arrangement of a floor, move a sofa in it, flip
 // back (the sofa is where it was), compare, undo across a switch, and reload.
@@ -36,7 +37,7 @@ test('layouts: try an alternative, move a sofa, switch back, compare, undo, relo
   page.on('pageerror', (e) => errors.push(e.message));
   await freshStart(page);
   await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
-  await page.getByRole('button', { name: 'Second floor', exact: true }).click();
+  await goToFloor(page, 'Second floor');
 
   // A sofa in bedroom 1 on Layout A.
   await page.getByLabel('Search furniture').fill('sofa');
@@ -106,7 +107,7 @@ test('layouts: try an alternative, move a sofa, switch back, compare, undo, relo
   await page.waitForTimeout(1200);
   await page.reload();
   await page.waitForFunction(() => (window as any).__flatplan?.store.getState().ready);
-  await page.getByRole('button', { name: /^Second floor/ }).click();
+  await goToFloor(page, 'Second floor');
   await pill(page).click();
   await expect(page.getByRole('menuitemradio')).toHaveCount(2);
   await expect(page.getByRole('menuitemradio').first()).toContainText('★ main');

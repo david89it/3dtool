@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { goToFloor } from './shell';
 
 // UI batch part A: collapsible panels, the right-click and long-press menu on
 // the plan, the undo history list and room views.
@@ -96,7 +97,7 @@ const slotWidth = (page: Page, side: 'left' | 'right') =>
 test('side panels collapse and expand with buttons and with [ and ]', async ({ page }) => {
   const errors = watchErrors(page);
   await freshStart(page);
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
 
   const canvasWidth = () => page.getByTestId('plan-canvas').evaluate((el) => el.getBoundingClientRect().width);
   const open = await canvasWidth();
@@ -157,7 +158,7 @@ test('narrow screens start with both panels collapsed and open them over the pla
 test('right-click a wall to split it, frame a room, and jump back through the undo history', async ({ page }) => {
   const errors = watchErrors(page);
   await freshStart(page);
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   const wallCount = () => level(page, (L) => L.walls.length);
 
   // Wall: Split here.
@@ -240,7 +241,7 @@ test('Walk in here stands inside the room', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = watchErrors(page);
   await freshStart(page);
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   const room = await insideRoom(page, 'Reception');
   const rs = await screen(page, room);
   await page.mouse.click(rs.x, rs.y);
@@ -282,7 +283,7 @@ test.describe('touch', () => {
     })),
   );
     await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
-    await page.getByRole('button', { name: 'First floor', exact: true }).click();
+    await goToFloor(page, 'First floor');
     await page.getByLabel('Search furniture').fill('sofa');
     await page.getByTestId('catalogue-sofa-3').click();
     const at = await insideRoom(page, 'Reception');
