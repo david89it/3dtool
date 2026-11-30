@@ -18,7 +18,7 @@ import { add, dot, mul, perpL, perpR, signedArea, sub } from '../geometry/vec';
 import { findCatalogueItem, itemParts, localToPlan } from '../catalogue/catalogue';
 import { wallDir, wallEndExtensions, wallProfile, type WallProfile } from './wallProfile';
 import { ceilingMaterialFor, finishMaterial, floorSurface, tintedMaterial, tokenMaterial, woodworkMaterial } from './materials';
-import { overrideColor } from '../catalogue/colors';
+import { partMaterialKey } from './itemLooks';
 import { defaultFloorId, wallFaceFinishId, woodworkHex } from './finishes';
 import { flatRegion, heightAt, lowestBetween, planeAt, slopedRegions, slopeZones, wallTop, type SlopeZone } from '../geometry/roof';
 
@@ -439,8 +439,7 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
       g.rotateY(rot);
       const c = localToPlan(it, cat, p.pos[0], p.pos[2]);
       g.translate(c.x * MM, (level.elevation + p.pos[1]) * MM, c.y * MM);
-      const tinted = overrideColor(p.colorToken, it.finish, it.tint ?? cat.tint);
-      push(groups, tinted ? `tint:${p.colorToken}|${tinted}` : `token:${p.colorToken}`, boxProjectUVs(g.index ? g.toNonIndexed() : g));
+      push(groups, partMaterialKey(it.tint ? { ...cat, tint: it.tint } : cat, it.finish, p.colorToken), boxProjectUVs(g.index ? g.toNonIndexed() : g));
     }
   }
 

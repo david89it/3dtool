@@ -5,7 +5,8 @@
 // Loaded only when she asks, like the other advice code.
 
 import Anthropic from '@anthropic-ai/sdk';
-import { ADVICE_MODEL, loadApiKey } from '../advice/keyStore';
+import { ADVICE_MODEL } from '../advice/keyStore';
+import { claudeClient, ClaudeNotConnected } from '../advice/claudeStatus';
 
 export type ClaudeBlock =
   | { type: 'text'; text: string }
@@ -25,6 +26,7 @@ export interface ClaudeClient {
 }
 
 function friendly(err: unknown): unknown {
+  if (err instanceof ClaudeNotConnected) return err;
   if (err instanceof Anthropic.AuthenticationError) return new Error('That API key was not accepted. Check it in Settings.');
   if (err instanceof Anthropic.PermissionDeniedError) return new Error('This API key is not allowed to use that model.');
   if (err instanceof Anthropic.RateLimitError) return new Error('Too many requests just now. Wait a minute and try again.');
@@ -44,9 +46,7 @@ export function lastJsonText(content: { type: string; text?: string }[]): string
 export async function askClaudeJson(args: AskArgs, client?: ClaudeClient): Promise<unknown> {
   let api = client;
   if (!api) {
-    const key = await loadApiKey();
-    if (!key) throw new Error('No API key saved. Add one in Settings.');
-    api = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true }) as unknown as ClaudeClient;
+    api = (await claudeClient()) as unknown as ClaudeClient;
   }
   try {
     const response = await api.beta.messages.create({

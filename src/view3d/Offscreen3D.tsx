@@ -12,6 +12,8 @@ import { activeLevelsResolved } from '../model/schemes';
 import { LevelMesh } from './LevelMesh';
 import { CUTAWAY_HEIGHT, levelBoundsMm, MM } from './sceneBuild';
 import { view3dBridge, type OverviewRequest } from './captureBridge';
+import { fitOverview, OVERVIEW_FOV } from './overviewFit';
+import { SoftGround } from './SoftGround';
 
 export const OFFSCREEN_W = 1200;
 export const OFFSCREEN_H = 646; // same shape as the plan pictures (1040 x 560)
@@ -26,24 +28,15 @@ interface Job {
   finish: (url: string | null) => void;
 }
 
-/** Where the camera goes: the same steep three-quarter view as the overview in 3D. */
+/** Where the camera goes: the same low three-quarter view, fitted to the floor, as the overview in 3D. */
 export function overviewCamera(project: Pick<Project, 'levels' | 'activeSchemes'>, levelId: string) {
   const level = activeLevelsResolved(project).find((l) => l.id === levelId) ?? project.levels.find((l) => l.id === levelId);
   if (!level) return null;
   const b = levelBoundsMm(level);
-  const cx = b ? (b.min.x + b.max.x) / 2 : 0;
-  const cy = b ? (b.min.y + b.max.y) / 2 : 0;
-  const span = b ? Math.max(b.max.x - b.min.x, b.max.y - b.min.y) * MM : 8;
-  const centre = new THREE.Vector3(cx * MM, level.elevation * MM, cy * MM);
-  const dist = Math.max(8, span * 1.55);
-  const pitch = (58 * Math.PI) / 180;
-  const yaw = (20 * Math.PI) / 180;
-  const position = new THREE.Vector3(
-    centre.x + Math.sin(yaw) * Math.cos(pitch) * dist,
-    centre.y + Math.sin(pitch) * dist,
-    centre.z + Math.cos(yaw) * Math.cos(pitch) * dist,
-  );
-  return { level, centre, position };
+  const min = b?.min ?? { x: 0, y: 0 };
+  const max = b?.max ?? { x: 6000, y: 4000 };
+  const fit = fitOverview({ min, max, floor: level.elevation, top: level.elevation + CUTAWAY_HEIGHT }, OFFSCREEN_W / OFFSCREEN_H, { minDistance: 6 });
+  return { level, centre: fit.target, position: fit.position, min, max };
 }
 
 /** Draws the job's floor (and the floors below it), then captures once it has settled. */
@@ -57,6 +50,8 @@ function Shot({ job }: { job: Job }) {
 
   useLayoutEffect(() => {
     if (!cam) return;
+    (camera as THREE.PerspectiveCamera).fov = OVERVIEW_FOV;
+    (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
     camera.position.copy(cam.position);
     camera.lookAt(cam.centre);
     camera.updateMatrixWorld();
@@ -81,13 +76,14 @@ function Shot({ job }: { job: Job }) {
   });
 
   if (!cam) return null;
-  const { level, centre } = cam;
+  const { level, centre, min, max } = cam;
   const visible = activeLevelsResolved(project).filter((l) => l.elevation <= level.elevation + 1);
   return (
     <>
-      <color attach="background" args={['#e9eef2']} />
-      <hemisphereLight args={['#f4f7fb', '#e6dfd3', 1.7]} />
-      <ambientLight intensity={0.35} />
+      <color attach="background" args={['#ece8e1']} />
+      {/* Soft sky light and one warm sun, as in the 3D view (without the slow image-based fill). */}
+      <hemisphereLight args={['#f6f4ef', '#e6dfd3', 1.5]} />
+      <ambientLight intensity={0.3} />
       <directionalLight position={[centre.x + 14, centre.y + 22, centre.z + 12]} intensity={2.2} color="#fff4e2" />
       {visible.map((L) => (
         <LevelMesh
@@ -98,10 +94,7 @@ function Shot({ job }: { job: Job }) {
           cutHeight={L.id === level.id || L.elevation >= level.elevation - 1 ? CUTAWAY_HEIGHT : undefined}
         />
       ))}
-      <mesh rotation-x={-Math.PI / 2} position={[centre.x, -0.02, centre.z]}>
-        <planeGeometry args={[80, 80]} />
-        <meshStandardMaterial color="#c8c5bf" roughness={1} />
-      </mesh>
+      <SoftGround min={[min.x * MM, min.y * MM]} max={[max.x * MM, max.y * MM]} y={Math.min(...visible.map((l) => l.elevation)) * MM} />
     </>
   );
 }
