@@ -13,21 +13,21 @@ interface Step {
 
 export const TOUR_STEPS: Step[] = [
   {
-    mode: 'trace',
-    target: '[aria-label="Plan image"]',
+    mode: 'plan',
+    target: '[data-tour="view-switch"]',
     title: '1 · Set the scale',
     body: PUBLIC_BUILD
-      ? 'Import a plan image, then click “Set scale” and click two points whose real distance you know, such as a room width printed on the plan.'
-      : 'Your floorplan is already underneath. If you import a new one, click “Set scale”, then click two points whose real distance you know, such as a room width printed on the plan.',
+      ? 'Design keeps the plan calm. Switch to Survey to import a plan image, then click “Set scale” and click two points whose real distance you know.'
+      : 'Design keeps the plan calm. Switch to Survey to see the floorplan underneath and its scale. If you import a new one, click “Set scale”, then click two points whose real distance you know.',
   },
   {
-    mode: 'trace',
+    mode: 'plan',
     target: '[data-tour="draw-walls"]',
     title: '2 · Trace walls',
     body: 'Choose “Draw walls” and click to place corners. Lines snap straight and to existing corners. Click any measurement on the plan to type an exact length.',
   },
   {
-    mode: 'openings',
+    mode: 'plan',
     target: '[aria-label="Doors and windows"]',
     title: '3 · Open a wall',
     body: 'Drag a door, window or opening onto a wall. To open the kitchen into the reception, click that wall and choose “Open up this wall”.',
@@ -36,13 +36,13 @@ export const TOUR_STEPS: Step[] = [
     mode: 'furnish',
     target: '[data-tour="furnish-search"]',
     title: '4 · Add furniture',
-    body: 'Search for anything, like “wall bed” or “bike”, then drag it onto the plan. The shaded areas show the space it needs, and Advice tells you when things are too tight.',
+    body: 'Search for anything, like “wall bed” or “bike”, then drag it onto the plan. The shaded areas show the space it needs, and Checks tell you when things are too tight.',
   },
   {
     mode: '3d',
     target: '[data-tour="mode-3d"]',
     title: '5 · Walk through',
-    body: 'Press Tab or 3D to see the flat in 3D. Choose “Walk” to look around at eye height, with W A S D or the arrow keys. Stairs take you up and down.',
+    body: 'Press Tab or choose 3D to see the flat in 3D. Choose “Walk” to look around at eye height, with W A S D or the arrow keys. Stairs take you up and down.',
   },
 ];
 
@@ -113,7 +113,7 @@ export function Tour() {
         <h2>{s.title}</h2>
         <p>{s.body}</p>
         <div className="modal-actions">
-          <button title="Close the tour. It stays in the File menu" className="btn" onClick={close}>
+          <button title="Close the tour. It stays in the Menu" className="btn" onClick={close}>
             Skip tour
           </button>
           {step > 0 && (
@@ -127,7 +127,7 @@ export function Tour() {
             onClick={() => {
               if (last) {
                 close();
-                useStore.getState().setMode('trace');
+                useStore.getState().setMode('plan');
               } else useStore.getState().setTourStep(step + 1);
             }}
           >

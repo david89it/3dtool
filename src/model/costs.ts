@@ -1,9 +1,9 @@
 // Costs: a running budget and shopping list for furnishing and decorating,
 // in pounds. No React here, so it is easy to test.
 //
-// The default prices are rough UK figures to get a first total. Every one of
-// them can be changed in the Budget panel (they are saved in
-// Project.costSettings), so nothing here is a quote.
+// Quantities (m², litres, m² to buy) follow the plan's measurements. Prices are only ever ones she
+// typed (an item's price, £ per litre, £ per m² of a floor finish), saved in Project.costSettings.
+// There are no built-in prices, so a total is only what she has priced.
 
 import type { CostSettings, FloorPattern, Id, ItemStatus, Level, Opening, Project } from './types';
 import { activeLevels } from './schemes';
@@ -21,8 +21,12 @@ import { formatLength, type UnitSystem } from './units';
 export const STATUSES: ItemStatus[] = ['idea', 'shortlisted', 'bought'];
 export const STATUS_LABEL: Record<ItemStatus, string> = { idea: 'Idea', shortlisted: 'Shortlisted', bought: 'Bought' };
 
-/** Rough UK prices per square metre, laid. Editable in the Budget panel. */
-export const DEFAULT_FLOOR_PRICES: Record<string, number> = {
+/**
+ * The old built-in guesses (per m², paint per litre). They are no longer used as prices: a price is
+ * only ever one she typed. They are kept only to recognise an old saved plan that stored them
+ * unchanged, which is then treated as "no price" (see costSettings).
+ */
+const LEGACY_FLOOR_PRICES: Record<string, number> = {
   'floor-oak': 60,
   'floor-pale-oak': 60,
   'floor-walnut': 85,
@@ -38,26 +42,33 @@ export const DEFAULT_FLOOR_PRICES: Record<string, number> = {
   'floor-sisal': 30,
   'floor-rubber': 50,
 };
+const LEGACY_PAINT_PER_LITRE = 12;
 
+/** Quantities use sensible defaults; prices have none (a missing price is "add a price", never a guess). */
 export const DEFAULT_COST_SETTINGS: CostSettings = {
-  paintPerLitre: 12,
   coverage: 12,
   coats: 2,
   flooringWastagePct: 10,
   contingencyPct: 10,
-  floorPerM2: DEFAULT_FLOOR_PRICES,
+  floorPerM2: {},
 };
 
-/** Her settings with the defaults filled in for anything she has not changed. */
+/** Her settings with the defaults filled in for the quantities she has not changed. Prices stay unset until she types one. */
 export function costSettings(project: Pick<Project, 'costSettings'>): CostSettings {
   const s: Partial<CostSettings> = project.costSettings ?? {};
+  // A saved price equal to an old built-in guess cannot be told from the guess, so it counts as unset.
+  const floorPerM2: Record<string, number> = {};
+  for (const [id, v] of Object.entries(s.floorPerM2 ?? {})) {
+    if (typeof v === 'number' && v !== LEGACY_FLOOR_PRICES[id]) floorPerM2[id] = v;
+  }
+  const paint = s.paintPerLitre !== undefined && s.paintPerLitre !== LEGACY_PAINT_PER_LITRE ? s.paintPerLitre : undefined;
   return {
-    paintPerLitre: s.paintPerLitre ?? DEFAULT_COST_SETTINGS.paintPerLitre,
+    ...(paint !== undefined ? { paintPerLitre: paint } : {}),
     coverage: s.coverage && s.coverage > 0 ? s.coverage : DEFAULT_COST_SETTINGS.coverage,
     coats: s.coats && s.coats > 0 ? s.coats : DEFAULT_COST_SETTINGS.coats,
     flooringWastagePct: s.flooringWastagePct ?? DEFAULT_COST_SETTINGS.flooringWastagePct,
     contingencyPct: s.contingencyPct ?? DEFAULT_COST_SETTINGS.contingencyPct,
-    floorPerM2: { ...DEFAULT_FLOOR_PRICES, ...(s.floorPerM2 ?? {}) },
+    floorPerM2,
   };
 }
 
@@ -117,10 +128,11 @@ export interface DecoratingRow {
   room: string;
   wallM2: number;
   wallLitres: number;
-  wallCost: number;
+  /** Pounds, or undefined until she has typed a paint price. */
+  wallCost?: number;
   ceilingM2: number;
   ceilingLitres: number;
-  ceilingCost: number;
+  ceilingCost?: number;
   floorFinishId: string;
   floorFinishName: string;
   /** How a wood floor is laid, when it is not plain boards. */
@@ -129,16 +141,26 @@ export interface DecoratingRow {
   floorNote?: string;
   floorM2: number;
   floorBuyM2: number;
-  floorPricePerM2: number;
-  floorCost: number;
+  /** Her price per m² for this finish, or undefined while she has not typed one. */
+  floorPricePerM2?: number;
+  floorCost?: number;
+  /** Sum of the lines she has priced (0 when none). */
   total: number;
+  /** Some of these measurements are still estimates (shown with ≈). */
+  estimated: boolean;
 }
 
 export interface BudgetSummary {
   byStatus: Record<ItemStatus, { count: number; total: number }>;
   furnitureTotal: number;
-  /** Items still without a price. */
+  /** Furniture items still without a price. */
   unpriced: number;
+  /** Things she has priced: furniture items, the paint price, each floor finish in use. */
+  pricedItems: number;
+  /** Things still waiting for a price, counted the same way. */
+  unpricedItems: number;
+  /** Some quantities rest on estimated measurements. */
+  anyEstimated: boolean;
   wallPaint: number;
   ceilingPaint: number;
   flooring: number;
@@ -207,12 +229,14 @@ export function decoratingForLevel(level: Level, s: CostSettings): DecoratingRow
     const finish = FLOOR_FINISHES.find((f) => f.id === finishId);
     const pattern = effectivePattern(room, finish?.kind);
     const buy = flooringBuyM2(floorM2, s.flooringWastagePct + patternWastePct(pattern));
-    const pricePer = s.floorPerM2[finishId] ?? 0;
+    const pricePer = s.floorPerM2[finishId];
     const wallLitres = paintLitres(wallM2, s);
     const ceilingLitres = paintLitres(floorM2, s);
-    const wallCost = round2(wallLitres * s.paintPerLitre);
-    const ceilingCost = round2(ceilingLitres * s.paintPerLitre);
-    const floorCost = round2(buy * pricePer);
+    // Computed costs are whole pounds, so pennies only ever come from a price she typed.
+    const wallCost = s.paintPerLitre !== undefined ? Math.round(wallLitres * s.paintPerLitre) : undefined;
+    const ceilingCost = s.paintPerLitre !== undefined ? Math.round(ceilingLitres * s.paintPerLitre) : undefined;
+    const floorCost = pricePer !== undefined ? Math.round(buy * pricePer) : undefined;
+    const estimated = d.edges.some((e) => level.walls.find((w) => w.id === e.wallId)?.estimated) || (room?.ceilingHeight === undefined && !!level.estimated);
     rows.push({
       levelId: level.id,
       floor: floorName(level),
@@ -231,7 +255,8 @@ export function decoratingForLevel(level: Level, s: CostSettings): DecoratingRow
       floorBuyM2: buy,
       floorPricePerM2: pricePer,
       floorCost,
-      total: round2(wallCost + ceilingCost + floorCost),
+      total: round2((wallCost ?? 0) + (ceilingCost ?? 0) + (floorCost ?? 0)),
+      estimated,
     });
   }
   return rows;
@@ -294,15 +319,24 @@ export function summarise(furniture: FurnitureFloorGroup[], decorating: Decorati
   }
   for (const k of STATUSES) byStatus[k].total = round2(byStatus[k].total);
   const furnitureTotal = round2(STATUSES.reduce((t, k) => t + byStatus[k].total, 0));
-  const wallPaint = round2(decorating.reduce((t, r) => t + r.wallCost, 0));
-  const ceilingPaint = round2(decorating.reduce((t, r) => t + r.ceilingCost, 0));
-  const flooring = round2(decorating.reduce((t, r) => t + r.floorCost, 0));
+  const wallPaint = round2(decorating.reduce((t, r) => t + (r.wallCost ?? 0), 0));
+  const ceilingPaint = round2(decorating.reduce((t, r) => t + (r.ceilingCost ?? 0), 0));
+  const flooring = round2(decorating.reduce((t, r) => t + (r.floorCost ?? 0), 0));
   const decoratingTotal = round2(wallPaint + ceilingPaint + flooring);
-  const contingency = round2(((furnitureTotal + decoratingTotal) * s.contingencyPct) / 100);
+  // Spare money is a percentage of what she has priced, shown as its own line.
+  const contingency = Math.round(((furnitureTotal + decoratingTotal) * s.contingencyPct) / 100);
+  const finishesInUse = new Set(decorating.map((r) => r.floorFinishId));
+  const pricedFinishes = [...finishesInUse].filter((id) => s.floorPerM2[id] !== undefined).length;
+  const paintPriced = decorating.length > 0 && s.paintPerLitre !== undefined ? 1 : 0;
+  const paintWaiting = decorating.length > 0 && s.paintPerLitre === undefined ? 1 : 0;
+  const pricedFurniture = STATUSES.reduce((t, k) => t + byStatus[k].count, 0) - unpriced;
   return {
     byStatus,
     furnitureTotal,
     unpriced,
+    pricedItems: pricedFurniture + paintPriced + pricedFinishes,
+    unpricedItems: unpriced + paintWaiting + (finishesInUse.size - pricedFinishes),
+    anyEstimated: decorating.some((r) => r.estimated),
     wallPaint,
     ceilingPaint,
     flooring,
@@ -367,6 +401,17 @@ export function csvRow(cells: (string | number | undefined)[]): string {
   return cells.map(csvCell).join(',');
 }
 
+/** "≈ " in front of a quantity that rests on an estimated measurement. */
+export const approx = (estimated: boolean): string => (estimated ? '≈ ' : '');
+
+/** The one-line headline: the sum of the prices she typed (spare money is its own line), and what is still waiting. */
+export function budgetHeadline(sum: BudgetSummary): string {
+  const priced = `${formatGBP(round2(sum.furnitureTotal + sum.decoratingTotal))} from ${sum.pricedItems} priced ${sum.pricedItems === 1 ? 'item' : 'items'}`;
+  return `${priced} · ${sum.unpricedItems} ${sum.unpricedItems === 1 ? 'item' : 'items'} without a price`;
+}
+
+export const QUANTITY_NOTE = 'Quantities follow the plan’s measurements; the ≈ ones are estimates until measured.';
+
 export const formatLitres = (n: number): string => `${(Math.round(n * 10) / 10).toFixed(1)} L`;
 export const formatM2 = (n: number): string => `${(Math.round(n * 10) / 10).toFixed(1)} m²`;
 
@@ -381,13 +426,16 @@ export function budgetCsv(b: Budget, units: UnitSystem = 'metric'): string {
     }
   }
   for (const d of b.decorating) {
-    lines.push(csvRow(['Decorating', d.floor, d.room, 'Wall paint', '', '', '', '', `${formatM2(d.wallM2)}, ${formatLitres(d.wallLitres)}`, d.wallCost]));
-    lines.push(csvRow(['Decorating', d.floor, d.room, 'Ceiling paint', '', '', '', '', `${formatM2(d.ceilingM2)}, ${formatLitres(d.ceilingLitres)}`, d.ceilingCost]));
-    lines.push(csvRow(['Decorating', d.floor, d.room, `Flooring: ${d.floorFinishName}`, '', '', '', '', `${formatM2(d.floorBuyM2)} to buy${d.floorNote ? `. ${d.floorNote}` : ''}`, d.floorCost]));
+    const ap = approx(d.estimated);
+    lines.push(csvRow(['Decorating', d.floor, d.room, 'Wall paint', '', '', '', '', `${ap}${formatM2(d.wallM2)}, ${ap}${formatLitres(d.wallLitres)}`, d.wallCost]));
+    lines.push(csvRow(['Decorating', d.floor, d.room, 'Ceiling paint', '', '', '', '', `${ap}${formatM2(d.ceilingM2)}, ${ap}${formatLitres(d.ceilingLitres)}`, d.ceilingCost]));
+    lines.push(csvRow(['Decorating', d.floor, d.room, `Flooring: ${d.floorFinishName}`, '', '', '', '', `${ap}${formatM2(d.floorBuyM2)} to buy${d.floorNote ? `. ${d.floorNote}` : ''}`, d.floorCost]));
   }
   const s = b.summary;
-  lines.push(csvRow(['Total', '', '', `Contingency (${s.contingencyPct}%)`, '', '', '', '', '', s.contingency]));
+  lines.push(csvRow(['Total', '', '', 'Your priced items', '', '', '', '', `${s.pricedItems} priced, ${s.unpricedItems} without a price`, round2(s.furnitureTotal + s.decoratingTotal)]));
+  lines.push(csvRow(['Total', '', '', `Spare money (${s.contingencyPct}%)`, '', '', '', '', '', s.contingency]));
   lines.push(csvRow(['Total', '', '', 'Grand total', '', '', '', '', '', s.grandTotal]));
+  if (s.anyEstimated) lines.push(csvRow(['Note', '', '', QUANTITY_NOTE]));
   return lines.join('\r\n') + '\r\n';
 }
 
@@ -400,34 +448,38 @@ export function budgetText(b: Budget, projectName: string, units: UnitSystem = '
     for (const g of f.rooms) {
       out.push(`  ${g.room} (${formatGBP(g.total)})`);
       for (const r of g.rows) {
-        const bits = [`${r.name}, ${sizeText(r.dims, units)}`, STATUS_LABEL[r.status], r.price !== undefined ? formatGBP(r.price) : 'no price yet'];
+        const bits = [`${r.name}, ${sizeText(r.dims, units)}`, STATUS_LABEL[r.status], r.price !== undefined ? formatGBP(r.price) : 'add a price'];
         if (r.supplier) bits.push(r.supplier);
         if (r.link) bits.push(r.link);
         out.push(`    - ${bits.join(' · ')}`);
       }
     }
   }
-  out.push('', 'DECORATING');
+  out.push('', 'WHAT TO ORDER');
   if (b.decorating.length === 0) out.push('No rooms yet.');
+  const money = (n: number | undefined) => (n === undefined ? 'add a price' : formatGBP(n));
   for (const d of b.decorating) {
+    const ap = approx(d.estimated);
     out.push(
-      `  ${d.floor}, ${d.room} (${formatGBP(d.total)})`,
-      `    - Wall paint: ${formatM2(d.wallM2)}, ${formatLitres(d.wallLitres)}, ${formatGBP(d.wallCost)}`,
-      `    - Ceiling paint: ${formatM2(d.ceilingM2)}, ${formatLitres(d.ceilingLitres)}, ${formatGBP(d.ceilingCost)}`,
-      `    - Flooring, ${d.floorFinishName}: ${formatM2(d.floorBuyM2)} to buy, ${formatGBP(d.floorCost)}`,
+      `  ${d.floor}, ${d.room}`,
+      `    - Wall paint: ${ap}${formatM2(d.wallM2)}, ${ap}${formatLitres(d.wallLitres)}, ${money(d.wallCost)}`,
+      `    - Ceiling paint: ${ap}${formatM2(d.ceilingM2)}, ${ap}${formatLitres(d.ceilingLitres)}, ${money(d.ceilingCost)}`,
+      `    - Flooring, ${d.floorFinishName}: ${ap}${formatM2(d.floorBuyM2)} to buy, ${money(d.floorCost)}`,
       ...(d.floorNote ? [`      (${d.floorNote})`] : []),
     );
   }
+  if (b.summary.anyEstimated) out.push('', QUANTITY_NOTE);
   const s = b.summary;
   out.push(
     '',
-    'SUMMARY',
+    'YOUR SPEND (only prices you typed)',
+    `  ${budgetHeadline(s)}`,
     `  Ideas: ${formatGBP(s.byStatus.idea.total)} (${s.byStatus.idea.count})`,
     `  Shortlisted: ${formatGBP(s.byStatus.shortlisted.total)} (${s.byStatus.shortlisted.count})`,
     `  Bought: ${formatGBP(s.byStatus.bought.total)} (${s.byStatus.bought.count})`,
     `  Furniture: ${formatGBP(s.furnitureTotal)}`,
     `  Decorating: ${formatGBP(s.decoratingTotal)}`,
-    `  Contingency (${s.contingencyPct}%): ${formatGBP(s.contingency)}`,
+    `  Spare money (${s.contingencyPct}%): ${formatGBP(s.contingency)}`,
     `  Grand total: ${formatGBP(s.grandTotal)}`,
   );
   return out.join('\n') + '\n';

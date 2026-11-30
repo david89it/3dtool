@@ -7,16 +7,35 @@ import { EditableLength } from '../EditableLength';
 import { frameRoom, walkIntoRoom } from '../roomViews';
 import { TextField } from './shared';
 import { SlopeSection } from './SlopeSection';
+import { FinishPanel } from '../../view3d/FinishPanel';
+import { useSurvey } from '../viewMode';
+
+/** The loft is the one floor with sloped ceilings; elsewhere the controls stay out of the way until Survey. */
+const isLoftLike = (level: Level, room: Level['rooms'][number]) => (room.slopes?.length ?? 0) > 0 || /loft|attic/i.test(level.name);
 
 export function RoomPanel({ level, roomId }: { level: Level; roomId: string }) {
   const editLevel = useStore((s) => s.editLevel);
   const units = useStore((s) => s.units);
+  const mode = useStore((s) => s.mode);
+  const survey = useSurvey();
   const room = level.rooms.find((r) => r.id === roomId);
   const detected = useMemo(() => (room ? matchDetected(room, detectRooms(level)) : undefined), [level, room]);
   if (!room) return null;
   return (
+    <>
+    {mode === 'furnish' && (
+      <>
+        <div className="panel-section room-head" data-testid="room-finishes">
+          <h2>{room.name || 'Room'}</h2>
+          <span className="muted">{detected ? formatArea(detected.area, units) : ''}</span>
+        </div>
+        <div className="room-finishes">
+          <FinishPanel level={level} roomId={roomId} onPickRoom={(id) => useStore.getState().select({ kind: 'room', id })} />
+        </div>
+      </>
+    )}
     <div className="panel-section" data-testid="room-panel">
-      <h2>Room</h2>
+      <h2>{mode === 'furnish' ? 'Room details' : 'Room'}</h2>
       <div className="field column">
         <span className="field-label">Name</span>
         <TextField
@@ -63,7 +82,7 @@ export function RoomPanel({ level, roomId }: { level: Level; roomId: string }) {
           Use the floor's ceiling height
         </button>
       )}
-      {detected && <SlopeSection level={level} room={room} detected={detected} />}
+      {detected && (survey || isLoftLike(level, room)) && <SlopeSection level={level} room={room} detected={detected} />}
       {detected && (
         <div className="actions">
           <button className="btn" onClick={() => frameRoom(level, detected)}>
@@ -76,5 +95,6 @@ export function RoomPanel({ level, roomId }: { level: Level; roomId: string }) {
       )}
       <p className="note">Rooms are found from closed loops of walls. Move or delete walls to change them.</p>
     </div>
+    </>
   );
 }

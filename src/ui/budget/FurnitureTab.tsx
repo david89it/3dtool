@@ -6,7 +6,7 @@ import { CommitInput } from '../budgetFields';
 
 export function FurnitureTab({ budget, units }: { budget: Budget; units: 'metric' | 'imperial' }) {
   if (budget.furniture.length === 0) {
-    return <p>Nothing is placed yet. Add furniture in Furnish mode and it will be listed here, floor by floor and room by room.</p>;
+    return <p>Nothing is placed yet. Add furniture in Furnish and finish and it will be listed here, floor by floor and room by room.</p>;
   }
   return (
     <>
@@ -80,7 +80,7 @@ function ItemRow({ row, units }: { row: FurnitureRow; units: 'metric' | 'imperia
           label={`Price of ${row.name}`}
           testId={`price-${row.itemId}`}
           inputMode="decimal"
-          placeholder="not set"
+          placeholder="add a price"
           value={row.price !== undefined ? String(row.price) : ''}
           onCommit={(t) => {
             if (!t.trim()) return editItemCost(row.levelId, row.itemId, { price: undefined }, `Clear price of ${row.name.toLowerCase()}`);

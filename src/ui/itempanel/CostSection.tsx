@@ -22,7 +22,7 @@ export function CostSection({ item, change, name }: { item: PlacedItem; change: 
         <CommitInput
           label="Price in pounds"
           inputMode="decimal"
-          placeholder="not set"
+          placeholder="add a price"
           value={item.price !== undefined ? String(item.price) : ''}
           onCommit={(t) => {
             if (!t.trim()) return set('Clear price', { price: undefined });

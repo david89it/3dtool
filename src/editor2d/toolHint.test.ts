@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { toolHintText, type HintState } from './toolHint';
 import { deletedWording } from '../model/store';
 
-const base: HintState = { tool: 'select', mode: 'trace', selected: null, drawing: false, emptyFloor: false, touch: false };
+const base: HintState = { tool: 'select', mode: 'plan', selected: null, drawing: false, emptyFloor: false, touch: false };
 
 describe('toolHintText', () => {
   it('says how to start and how to finish a wall', () => {

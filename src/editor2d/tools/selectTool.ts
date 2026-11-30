@@ -4,6 +4,7 @@
 
 import type { Id, Level, Vec2 } from '../../model/types';
 import { useStore } from '../../model/store';
+import { isSurvey } from '../../ui/viewMode';
 import { dist, dot, perpL, norm, sub } from '../../geometry/vec';
 import { nodePos, settleNode, splitWall, wallsAt } from '../../geometry/wallGraph';
 import { snapPoint } from '../../geometry/snapping';
@@ -72,7 +73,7 @@ export const selectTool: ToolHandler = {
       pending = { kind: 'pin', wallId: pinWall };
       return;
     }
-    const markerId = store.showMarkers ? hitMarker(level, view, p.screen) : undefined;
+    const markerId = store.showMarkers && isSurvey() ? hitMarker(level, view, p.screen) : undefined;
     if (markerId) {
       const m = level.markers!.find((x) => x.id === markerId)!;
       store.select({ kind: 'marker', id: markerId });
@@ -109,7 +110,7 @@ export const selectTool: ToolHandler = {
       // Hover feedback only.
       const hoverNode = hitNode(level, view, p.screen, selectedWallNodes(level)) ?? hitNode(level, view, p.screen);
       const hoverWall = hoverNode ? undefined : hitWall(level, derived.joints, view, p.world);
-      const hoverMarker = store.showMarkers ? hitMarker(level, view, p.screen) : undefined;
+      const hoverMarker = store.showMarkers && isSurvey() ? hitMarker(level, view, p.screen) : undefined;
       const hoverNote = hitNote(level, view, p.screen)?.id;
       const hoverPin = hitStructuralPin(level, derived.dims, view, p.screen);
       ctx.setOverlay({ hoverNode, hoverWall, hoverMarker, hoverNote, hoverPin });

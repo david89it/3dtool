@@ -20,12 +20,15 @@ export function DescribeItemBox() {
 
   if (!enabled || !keySaved) {
     return (
-      <p className="note describe-hint" data-testid="describe-hint">
-        Add your Claude key in Settings to make items from a description or a shop link{' '}
-        <button title="Open Settings to add your Claude key" className="link-btn" onClick={() => useStore.getState().setSettingsOpen(true)}>
-          Open Settings
-        </button>
-      </p>
+      <button
+        type="button"
+        className="btn wide describe-hint"
+        data-testid="describe-hint"
+        title="Describe an item, or paste a shop link, and Claude makes it for you. Connect Claude in Settings first"
+        onClick={() => useStore.getState().setSettingsOpen(true)}
+      >
+        Describe with Claude…
+      </button>
     );
   }
 

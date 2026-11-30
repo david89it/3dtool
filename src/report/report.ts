@@ -46,7 +46,7 @@ export interface ReportDetails {
   openedFrom?: 'crash';
 }
 
-const MODE_NAME: Record<Mode, string> = { trace: 'Trace', openings: 'Openings', furnish: 'Furnish', advice: 'Advice', '3d': '3D' };
+const MODE_NAME: Record<Mode, string> = { plan: 'Plan', furnish: 'Furnish and finish', '3d': '3D' };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 

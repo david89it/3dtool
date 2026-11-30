@@ -16,7 +16,7 @@ function check(css: string): { depth: number; minDepth: number } {
 }
 
 describe('stylesheets', () => {
-  const files = ['src/ui/styles.css', 'src/view3d/view3d.css', ...readdirSync('src/print').filter((f) => f.endsWith('.css')).map((f) => `src/print/${f}`)];
+  const files = ['src/ui/tokens.css', 'src/ui/styles.css', 'src/ui/controls.css', 'src/ui/shell.css', 'src/view3d/view3d.css', ...readdirSync('src/print').filter((f) => f.endsWith('.css')).map((f) => `src/print/${f}`)];
   for (const f of files) {
     it(`${f} has balanced braces`, () => {
       expect(check(readFileSync(f, 'utf8'))).toEqual({ depth: 0, minDepth: 0 });

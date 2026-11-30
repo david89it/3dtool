@@ -4,7 +4,7 @@
 import { useStore, type Mode } from '../model/store';
 
 /** The 2D mode to return to when leaving 3D. */
-let last2DMode: Mode = 'trace';
+let last2DMode: Mode = 'plan';
 
 export function toggleThreeD(): void {
   const s = useStore.getState();

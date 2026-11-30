@@ -1,6 +1,5 @@
 import { countRender } from '../perf';
 import { useLevel, useStore } from '../model/store';
-import { AdvicePanel } from './AdvicePanel';
 import { OpeningPanel } from './OpeningPanel';
 import { ItemPanel } from './ItemPanel';
 import { MultiPanel } from './MultiPanel';
@@ -17,9 +16,7 @@ export function Inspector() {
   countRender('Inspector');
   const level = useLevel();
   const selection = useStore((s) => s.selection);
-  const mode = useStore((s) => s.mode);
   if (!level) return null;
-  if (mode === 'advice') return <AdvicePanel />;
   let body;
   if (selection?.kind === 'wall') {
     const w = level.walls.find((x) => x.id === selection.id);

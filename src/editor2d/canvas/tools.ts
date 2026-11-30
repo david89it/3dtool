@@ -4,7 +4,8 @@ import { selectTool } from '../tools/selectTool';
 import { traceTool } from '../tools/traceTool';
 import { calibrateTool } from '../tools/calibrateTool';
 import { moveImageTool } from '../tools/moveImageTool';
-import { openingSelectTool, placeOpeningTool } from '../tools/openingTools';
+import { placeOpeningTool } from '../tools/openingTools';
+import { planSelectTool } from '../tools/planSelectTool';
 import { placeArrowTool, placeMeasureTool, placeNoteTool } from '../tools/noteTools';
 import { furnishSelectTool, placeItemTool } from '../tools/itemTools';
 import type { ToolHandler } from '../tools/types';
@@ -28,11 +29,11 @@ export const TAP_TOOLS = new Set<Tool>(['draw', 'calibrate', 'placeOpening', 'pl
 export const LONG_PRESS_MS = 500;
 export const LONG_PRESS_SLOP_PX = 8;
 
-export const ALL_TOOLS = [...Object.values(TOOLS), openingSelectTool, furnishSelectTool];
+export const ALL_TOOLS = [...Object.values(TOOLS), planSelectTool, furnishSelectTool];
 
-/** Each mode has its own "select" behaviour; other tools are shared. */
+/** Each mode has its own "select" behaviour (Plan also picks doors and windows); other tools are shared. */
 export function toolFor(mode: Mode, tool: Tool): ToolHandler {
-  if (mode === 'openings' && tool === 'select') return openingSelectTool;
+  if (mode === 'plan' && tool === 'select') return planSelectTool;
   if (mode === 'furnish' && tool === 'select') return furnishSelectTool;
   return TOOLS[tool] ?? selectTool;
 }

@@ -8,6 +8,7 @@ import { useDialogEsc } from './useDialogEsc';
 import { useReportUi, saveReportTo } from '../report/state';
 import { isValidEmail } from '../report/address';
 import { RecoveredBackups } from './RecoveredBackups';
+import { AdvancedSettings, UnitsSettings } from './settings/AdvancedSettings';
 
 /** Params that are ratios, not lengths (e.g. 1.5 × the screen size). */
 const isFactor = (key: string) => /factor/i.test(key);
@@ -134,9 +135,9 @@ function ClaudeSettings() {
   const [key, setKey] = useState('');
   return (
     <section className="settings-section" aria-label="Ask Claude for advice">
-      <h3>Ask Claude for advice (optional)</h3>
+      <h3>Connect Claude (optional)</h3>
       <p className="note">
-        Get written suggestions for a floor from Claude. You need your own Anthropic API key. The key is kept only in
+        Claude can make items from a shop link and write suggestions for a floor. You need your own Anthropic API key. The key is kept only in
         this browser and is sent only to Anthropic. The layout checks work without it.
       </p>
       <label className="toggle">
@@ -276,11 +277,13 @@ export function SettingsDialog() {
             Done
           </button>
         </div>
-        <OnSiteSettings />
         <ClaudeSettings />
+        <UnitsSettings />
+        <OnSiteSettings />
         <ReportSettings />
         <RecoveredBackups />
         <RuleSettings />
+        <AdvancedSettings />
       </div>
     </div>
   );

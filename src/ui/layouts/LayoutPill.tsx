@@ -49,7 +49,7 @@ export function LayoutPill() {
         title="Layouts of this floor: try a different arrangement without losing this one (key: L)"
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <span className="layout-label">Layout</span> {name} ▾
+        {!/^layout/i.test(name) && <span className="layout-label">Layout </span>}{name} ▾
       </button>
       {open && (
         <div className="menu layout-menu" role="menu">

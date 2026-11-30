@@ -1,0 +1,401 @@
+/*
+  The shell: the slim top bar, the mode strip, the Checks panel and the plan's surroundings.
+  Row 1 (topbar): name and floors, the Ask bar, undo and redo, Share, Menu.
+  Row 2 (modebar): Plan / Furnish and finish / 3D, then Design-Survey, Checks and Budget.
+*/
+
+.app {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+/* ---- row 1 ---- */
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 420px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--topbar-h);
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  flex: none;
+  max-width: 200px;
+  font-weight: var(--fw-strong);
+  letter-spacing: -0.01em;
+}
+.logo {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--c-accent) 0 50%, #86a0f2 50% 100%);
+}
+.project-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-floors {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.levels {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.levels::-webkit-scrollbar {
+  display: none;
+}
+.level-tab {
+  min-height: var(--ctl);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--c-text-2);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-md);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.level-tab:hover {
+  background: var(--c-hover);
+  color: var(--c-text);
+}
+.level-tab.on {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+}
+.tab-option {
+  opacity: 0.7;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-1);
+}
+.undo-group,
+.undo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.undo-more {
+  width: 24px;
+  margin-left: -6px;
+}
+.share-btn {
+  gap: var(--sp-2);
+  margin-left: var(--sp-1);
+  display: inline-flex;
+  align-items: center;
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(52, 87, 213, 0.3);
+}
+.share-btn:hover:not(:disabled) {
+  background: var(--c-accent-hover);
+  border-color: var(--c-accent-hover);
+}
+
+/* The Ask bar */
+.askbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--ctl);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface-2);
+  color: var(--c-text-3);
+  font-size: var(--fs-md);
+  cursor: text;
+  text-align: left;
+}
+.askbar:hover {
+  background: var(--c-surface);
+  border-color: var(--c-line-strong);
+  box-shadow: var(--sh-1);
+}
+.askbar .ico {
+  flex: none;
+}
+.askbar-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- row 2 ---- */
+.modebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
+}
+.mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-lg);
+  background: var(--c-hover);
+}
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  min-height: calc(var(--ctl) - 2px);
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: calc(var(--r-lg) - 3px);
+  background: transparent;
+  color: var(--c-text-2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.mode:hover:not(.on) {
+  color: var(--c-text);
+}
+.mode.on {
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: var(--sh-1), 0 0 0 1px var(--c-line);
+}
+.mode.on .ico {
+  color: var(--c-accent);
+}
+.modebar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--ctl);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.chip-btn:hover {
+  background: var(--c-hover);
+  color: var(--c-text);
+}
+.chip-btn.on {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent-line);
+  color: var(--c-accent);
+}
+.view-switch {
+  margin-right: var(--sp-2);
+}
+.mode-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  display: inline-grid;
+  place-items: center;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+  color: #fff;
+  background: var(--c-text-3);
+}
+.mode-badge.error {
+  background: var(--c-danger);
+}
+.mode-badge.warning {
+  background: #d98a1c;
+}
+.mode-badge.tip {
+  background: var(--c-accent);
+}
+
+/* ---- Checks, floating over the plan ---- */
+.checks-panel {
+  position: fixed;
+  z-index: 25;
+  top: calc(var(--topbar-h) + var(--ctl) + var(--sp-4) + var(--sp-3));
+  right: var(--sp-4);
+  width: min(380px, calc(100vw - 2 * var(--sp-4)));
+  max-height: calc(100vh - var(--topbar-h) - var(--ctl) - var(--sp-6) - var(--sp-5));
+  display: flex;
+  flex-direction: column;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+  animation: pop-in var(--t) var(--ease);
+}
+.checks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--c-line);
+}
+.checks-head h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-strong);
+}
+.checks-body {
+  overflow-y: auto;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.checks-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.checks-section h3 {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+/* ---- the plan's surroundings ---- */
+.workspace {
+  --lw: 264px;
+  --rw: 328px;
+}
+.canvas-wrap {
+  background: var(--c-bg);
+}
+.panel-slot.left.closed,
+.panel-slot.left {
+  border-right: 1px solid var(--c-line);
+}
+.panel-head {
+  border-bottom-color: var(--c-line);
+}
+.tool-hint {
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+.layout-btn {
+  min-height: var(--ctl);
+}
+
+/* ---- narrower windows (an iPad upright, a small window) ---- */
+@media (max-width: 1100px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-left: var(--sp-3);
+  }
+  .askbar {
+    width: var(--ctl);
+    min-width: var(--ctl);
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--r-md);
+  }
+  .askbar-text,
+  .askbar-key {
+    display: none;
+  }
+  .brand {
+    max-width: 120px;
+  }
+  .share-btn .btn-text {
+    display: none;
+  }
+  .share-btn {
+    padding: 0;
+    width: var(--ctl);
+    justify-content: center;
+  }
+  .modebar {
+    padding: var(--sp-2) var(--sp-3);
+  }
+  /* The hint gets its own strip under the plan instead of lying over its labels. */
+  .app:has(.tool-hint) {
+    padding-bottom: 46px;
+  }
+  .app .tool-hint {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 5px 14px;
+    background: var(--c-surface);
+    border-top: 1px solid var(--c-line);
+    line-height: 1.35;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    z-index: 5;
+  }
+}
+@media (max-width: 860px) {
+  .mode {
+    padding: 0 var(--sp-3);
+  }
+  .chip-text,
+  .view-switch button {
+    font-size: var(--fs-sm);
+  }
+  .chip-btn .chip-text {
+    display: none;
+  }
+  .chip-btn {
+    padding: 0 var(--sp-2);
+  }
+  .brand .project-name {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .mode-label {
+    display: none;
+  }
+  .mode.on .mode-label {
+    display: inline;
+  }
+  .modebar {
+    flex-wrap: wrap;
+  }
+}

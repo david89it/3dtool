@@ -6,6 +6,7 @@ import { makeOpening } from '../geometry/openings';
 import { blankLevel } from '../geometry/testUtils';
 import {
   budgetCsv,
+  budgetHeadline,
   budgetText,
   buildBudget,
   costSettings,
@@ -66,23 +67,23 @@ describe('paint quantities', () => {
 
   it('a 4 x 3 m room, 2.7 m ceiling, one door and one window', () => {
     const L = room4x3();
-    const rows = decoratingForLevel(L, costSettings({}));
+    const rows = decoratingForLevel(L, costSettings({ costSettings: { paintPerLitre: 12 + 0.01 } }));
     expect(rows).toHaveLength(1);
     const r = rows[0];
     // (4 + 3) x 2 x 2.7 = 37.8 m2, minus a 0.9 x 2.1 door and a 1.2 x 1.2 window = 34.47 m2.
     expect(r.wallM2).toBeCloseTo(34.47, 2);
     expect(r.wallLitres).toBeCloseTo(5.745, 2);
-    expect(r.wallCost).toBeCloseTo(68.94, 2);
+    expect(r.wallCost).toBe(69); // 5.745 L at £12.01, whole pounds
     expect(r.ceilingM2).toBeCloseTo(12, 2);
     expect(r.ceilingLitres).toBeCloseTo(2, 2);
-    expect(r.ceilingCost).toBeCloseTo(24, 2);
+    expect(r.ceilingCost).toBe(24);
   });
 
   it('uses her own paint price, coverage and coats', () => {
     const s = costSettings({ costSettings: { paintPerLitre: 20, coverage: 10, coats: 3 } });
     const r = decoratingForLevel(room4x3(), s)[0];
     expect(r.wallLitres).toBeCloseTo((34.47 * 3) / 10, 2);
-    expect(r.wallCost).toBeCloseTo(((34.47 * 3) / 10) * 20, 1);
+    expect(r.wallCost).toBe(Math.round(((34.47 * 3) / 10) * 20));
   });
 });
 
@@ -97,9 +98,9 @@ describe('flooring', () => {
     L.rooms[0].floorFinish = 'floor-oak';
     const r = decoratingForLevel(L, costSettings({}))[0];
     expect(r.floorBuyM2).toBeCloseTo(13.2, 2);
-    expect(r.floorCost).toBeCloseTo(13.2 * 60, 2); // default oak £60 per m2
+    expect(r.floorCost).toBeUndefined(); // no built-in price: nothing until she types one
     const own = costSettings({ costSettings: { floorPerM2: { 'floor-oak': 100 }, flooringWastagePct: 20 } });
-    expect(decoratingForLevel(L, own)[0].floorCost).toBeCloseTo(12 * 1.2 * 100, 2);
+    expect(decoratingForLevel(L, own)[0].floorCost).toBe(Math.round(12 * 1.2 * 100));
   });
 });
 
@@ -112,7 +113,7 @@ describe('totals', () => {
       placed({ price: 100 }), // no status: an idea
       placed({ status: 'idea' }), // no price yet
     ];
-    const b = buildBudget(project(L));
+    const b = buildBudget(project(L, { costSettings: { paintPerLitre: 20, floorPerM2: { 'floor-oak': 100 } } }));
     const s = b.summary;
     expect(s.byStatus.bought).toEqual({ count: 1, total: 500 });
     expect(s.byStatus.shortlisted).toEqual({ count: 1, total: 200 });
@@ -121,9 +122,13 @@ describe('totals', () => {
     expect(s.unpriced).toBe(1);
     expect(b.furniture[0].rooms[0].room).toBe('Kitchen');
     expect(b.furniture[0].total).toBe(800);
-    expect(s.decoratingTotal).toBeCloseTo(68.94 + 24 + 13.2 * 60, 1);
-    expect(s.contingency).toBeCloseTo((s.furnitureTotal + s.decoratingTotal) * 0.1, 1);
-    expect(s.grandTotal).toBeCloseTo((s.furnitureTotal + s.decoratingTotal) * 1.1, 1);
+    // The kitchen's floor is the default (tiles), which she has not priced: only paint counts.
+    expect(s.decoratingTotal).toBe(Math.round(5.745 * 20) + Math.round(2 * 20));
+    expect(s.contingency).toBe(Math.round((s.furnitureTotal + s.decoratingTotal) * 0.1));
+    expect(s.grandTotal).toBe(s.furnitureTotal + s.decoratingTotal + s.contingency);
+    // 3 priced pieces + the paint price; the unpriced piece and the tile floor wait for a price.
+    expect(s.pricedItems).toBe(4);
+    expect(s.unpricedItems).toBe(2);
   });
 
   it('puts an item outside every room under "Not in a room"', () => {
@@ -132,14 +137,40 @@ describe('totals', () => {
     expect(buildBudget(project(L)).furniture[0].rooms[0].room).toBe('Not in a room');
   });
 
-  it('falls back to the defaults', () => {
+  it('has no built-in prices, only quantity defaults', () => {
     const s = costSettings({});
-    expect(s.paintPerLitre).toBe(12);
+    expect(s.paintPerLitre).toBeUndefined();
+    expect(s.floorPerM2).toEqual({});
     expect(s.coverage).toBe(12);
     expect(s.coats).toBe(2);
     expect(s.flooringWastagePct).toBe(10);
-    expect(s.floorPerM2['floor-pale-oak']).toBeGreaterThan(0);
     expect(DEFAULT_COST_SETTINGS.contingencyPct).toBe(10);
+  });
+});
+
+describe('old saved prices', () => {
+  it('keeps a price she typed and drops one equal to an old built-in guess', () => {
+    const s = costSettings({ costSettings: { paintPerLitre: 12, floorPerM2: { 'floor-oak': 60, 'floor-walnut': 120 } } });
+    expect(s.paintPerLitre).toBeUndefined();
+    expect(s.floorPerM2).toEqual({ 'floor-walnut': 120 });
+    expect(costSettings({ costSettings: { paintPerLitre: 18 } }).paintPerLitre).toBe(18);
+  });
+
+  it('the headline counts only what she priced, and the list says "add a price"', () => {
+    const L = room4x3();
+    L.items = [placed({ price: 500 }), placed({})];
+    const b = buildBudget(project(L));
+    expect(budgetHeadline(b.summary)).toBe('£500 from 1 priced item · 3 items without a price');
+    expect(budgetText(b, 'T')).toContain('add a price');
+  });
+
+  it('marks quantities with ≈ while a wall is still estimated', () => {
+    const L = room4x3();
+    L.walls[0].estimated = true;
+    const b = buildBudget(project(L));
+    expect(b.decorating[0].estimated).toBe(true);
+    expect(budgetText(b, 'T')).toContain('≈ ');
+    expect(budgetText(b, 'T')).toContain('estimates until measured');
   });
 });
 
@@ -193,5 +224,6 @@ describe('text, CSV and money', () => {
     expect(t).toContain('Kitchen (£500)');
     expect(t).toContain('Bought · £500');
     expect(t).toContain('Grand total:');
+    expect(t).toContain('WHAT TO ORDER');
   });
 });

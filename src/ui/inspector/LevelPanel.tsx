@@ -7,6 +7,7 @@ import { EditableLength } from '../EditableLength';
 import { needsStructuralBadge, STRUCTURAL_BADGE_TEXT } from '../../geometry/openings';
 import { noteLength } from '../../model/notes';
 import { TextField } from './shared';
+import { useSurvey } from '../viewMode';
 
 export function LevelPanel({ level }: { level: Level }) {
   const editLevel = useStore((s) => s.editLevel);
@@ -15,6 +16,8 @@ export function LevelPanel({ level }: { level: Level }) {
   const showMarkers = useStore((s) => s.showMarkers);
   const setShowMarkers = useStore((s) => s.setShowMarkers);
   const detected = useMemo(() => detectRooms(level), [level]);
+  const survey = useSurvey();
+  const mode = useStore((s) => s.mode);
   const estimatedWalls = level.walls.filter((w) => w.estimated).length;
 
   return (
@@ -69,6 +72,7 @@ export function LevelPanel({ level }: { level: Level }) {
       )}
 
       <h3>Rooms</h3>
+      {mode === 'furnish' && level.rooms.length > 0 && <p className="note">Pick a room, here or by tapping its floor, to choose its floor, walls and colours.</p>}
       {level.rooms.length === 0 && <p className="note">No closed rooms yet. Draw walls that meet up to make one.</p>}
       <ul className="room-list" data-testid="room-list">
         {level.rooms.map((r) => {
@@ -103,6 +107,8 @@ export function LevelPanel({ level }: { level: Level }) {
         </>
       )}
 
+      {survey && (
+        <>
       <h3>To measure on site</h3>
       {estimatedWalls > 0 && (
         <p className="note">
@@ -123,6 +129,8 @@ export function LevelPanel({ level }: { level: Level }) {
         <input type="checkbox" checked={showMarkers} onChange={(e) => setShowMarkers(e.target.checked)} />
         Show “measure me” pins on the plan
       </label>
+        </>
+      )}
     </div>
   );
 }

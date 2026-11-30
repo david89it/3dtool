@@ -1,0 +1,83 @@
+/*
+  Design tokens. One place for the type scale, spacing, colour, radii, elevation and motion.
+  styles.css, controls.css and shell.css read these; change a value here and the whole app follows.
+  Warm neutrals with one accent (a calm blue); amber is only for "estimate" and red only for danger.
+*/
+:root {
+  /* colour: neutrals */
+  --c-bg: #f5f4f1;
+  --c-surface: #ffffff;
+  --c-surface-2: #faf9f7;
+  --c-hover: #f1f0ec;
+  --c-line: #e7e5df;
+  --c-line-strong: #d6d3cb;
+  --c-text: #1b1c1f;
+  --c-text-2: #5c5f66;
+  --c-text-3: #8c8f96;
+  /* colour: the one accent */
+  --c-accent: #3457d5;
+  --c-accent-hover: #2a49b8;
+  --c-accent-soft: #edf0fc;
+  --c-accent-line: #c5d0f5;
+  /* colour: signals */
+  --c-amber: #a65d0a;
+  --c-amber-bg: #fff6e3;
+  --c-danger: #b3261e;
+  --c-ok: #2f7d4f;
+
+  /* type */
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'Segoe UI', sans-serif;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fw-regular: 450;
+  --fw-medium: 550;
+  --fw-strong: 650;
+
+  /* spacing (4 px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  /* elevation */
+  --sh-1: 0 1px 2px rgba(24, 24, 30, 0.06);
+  --sh-2: 0 4px 14px rgba(24, 24, 30, 0.08), 0 1px 2px rgba(24, 24, 30, 0.05);
+  --sh-3: 0 18px 44px rgba(24, 24, 30, 0.16), 0 2px 6px rgba(24, 24, 30, 0.06);
+
+  /* motion: 150 to 200 ms, ease-out */
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --t-fast: 150ms;
+  --t: 180ms;
+
+  /* controls: 36 px with a mouse, 44 px on anything touched (see html.is-touch below) */
+  --ctl: 36px;
+  --topbar-h: 52px;
+}
+
+/* Touch (an iPad, a phone): every control is at least 44 px. */
+html.is-touch {
+  --ctl: 44px;
+}
+@media (pointer: coarse) {
+  :root {
+    --ctl: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t: 0ms;
+  }
+}

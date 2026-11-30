@@ -29,7 +29,6 @@ export function toolHintText(h: HintState): string {
   if (tool === 'placeMeasure') return 'Click the start, then the end. Its length shows as you move. Esc cancels.';
   if (tool === 'placeArrow') return 'Click the start of the arrow, then the point it should show. Esc cancels.';
   if (tool === 'moveImage') return 'Drag the plan image to line it up. Lock it when you are done.';
-  if (mode === 'advice') return 'Click a problem in the list on the right to see where it is on the plan.';
 
   if (selected === 'item' || selected === 'items') {
     return touch
@@ -40,8 +39,7 @@ export function toolHintText(h: HintState): string {
   if (selected === 'opening') return 'Drag it along the wall to move it. Click a measurement to type a new one.';
   if (selected === 'note') return 'Drag the note to move it. Use Edit above it to change the words.';
 
-  if (h.emptyFloor && mode !== 'trace') return 'Draw the walls first (Trace). Then come back to add ' + (mode === 'openings' ? 'doors and windows.' : 'furniture.');
+  if (h.emptyFloor && mode !== 'plan') return 'Draw the walls first (Plan). Then come back to add furniture.';
   if (mode === 'furnish') return touch ? 'Pick something on the left, then tap the plan. Tap a piece to edit it.' : 'Pick something on the left, then click the plan. Click a piece to edit it; Shift-click picks several.';
-  if (mode === 'openings') return touch ? 'Drag a door or window from the left onto a wall. Tap one to edit it.' : 'Drag a door, window or opening from the left onto a wall. Click one to edit it.';
-  return touch ? 'Tap a wall to edit it. Draw walls on the left to add new ones.' : 'Click a wall to edit it. Drag to move it. Double-click to split it. Press W to draw new walls.';
+  return touch ? 'Tap a wall, door or window to edit it. Draw walls or drag doors and windows in from the left.' : 'Click a wall, door or window to edit it. Drag a door or window from the left onto a wall. Press W to draw walls.';
 }

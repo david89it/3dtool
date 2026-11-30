@@ -126,7 +126,7 @@ describe('details', () => {
     expect(d.version).toBe('abc1234');
     expect(d.when).toBe('2026-11-20 14:32 (Europe/London)');
     expect(d.floor).toBe('Ground floor');
-    expect(d.mode).toBe('Trace');
+    expect(d.mode).toBe('Plan');
     expect(d.selected).toBe('nothing');
     expect(d.touch).toBe('yes');
     expect(d.screen).toBe('2360 x 1640');

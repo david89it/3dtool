@@ -12,7 +12,7 @@ import { ModuleFields } from './itempanel/ModuleFields';
 import { SurroundFields } from './itempanel/SurroundFields';
 import { FinishPicker } from './itempanel/FinishPicker';
 import { ItemSource } from './itempanel/ItemSource';
-import { CostSection } from './itempanel/CostSection';
+import { BuyingSection } from './itempanel/BuyingSection';
 
 export function ItemPanel({ level, itemId }: { level: Level; itemId: string }) {
   const project = useStore((s) => s.project);
@@ -39,17 +39,17 @@ export function ItemPanel({ level, itemId }: { level: Level; itemId: string }) {
 
       {cat.builder === 'opening-surround' && <SurroundFields level={level} item={item} change={change} locked={!!item.locked} />}
 
-      <SizeFields item={item} cat={cat} change={change} name={name} />
-
       <FinishPicker item={item} change={change} name={name} hasFinish={itemParts(item, cat).some((p) => FINISHABLE.has(p.colorToken))} />
+
+      <SizeFields item={item} cat={cat} change={change} name={name} />
 
       <TurnFields item={item} name={name} change={change} />
 
+      <ItemIssues itemId={itemId} />
+
       <ClearanceList cat={cat} />
 
-      <CostSection item={item} change={change} name={name} />
-
-      <ItemIssues itemId={itemId} />
+      <BuyingSection item={item} change={change} name={name} />
 
       <ItemActions item={item} cat={cat} />
     </div>

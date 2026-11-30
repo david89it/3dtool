@@ -6,21 +6,21 @@ import type { Level } from '../model/types';
 
 function startDrawing() {
   const s = useStore.getState();
-  if (s.mode !== 'trace') s.setMode('trace');
+  if (s.mode !== 'plan') s.setMode('plan');
   s.setTool('draw');
 }
 
 function importImage() {
   const s = useStore.getState();
-  if (s.mode !== 'trace') s.setMode('trace');
+  if (s.mode !== 'plan') s.setMode('plan');
   useLayout.getState().setOpen('left', true);
   setTimeout(() => document.querySelector<HTMLElement>('[data-action="import-plan"]')?.click(), 120);
 }
 
 export function EmptyPlan({ level }: { level: Level }) {
   const mode = useStore((s) => s.mode);
-  const trace = mode === 'trace';
-  const title = trace ? 'Start by drawing the walls' : mode === 'openings' ? 'Doors and windows go on walls' : 'Furniture goes inside rooms';
+  const trace = mode === 'plan';
+  const title = trace ? 'Start by drawing the walls' : 'Furniture goes inside rooms';
   const body = trace
     ? 'Click to put down each corner of a room. Or trace over a picture of the floorplan.'
     : 'This floor has no walls yet. Draw them first, then come back here.';

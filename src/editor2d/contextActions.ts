@@ -31,7 +31,7 @@ export function openUpWallAction(wallId: Id): void {
     else error = r.error;
   });
   if (id) {
-    s.setMode('openings');
+    if (s.mode !== 'plan') s.setMode('plan');
     s.select({ kind: 'opening', id });
   } else if (error) s.toast(error, 'warn');
 }

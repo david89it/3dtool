@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../model/store';
-import { budgetCsv, budgetText, buildBudget, formatGBP } from '../model/costs';
+import { budgetCsv, budgetHeadline, budgetText, buildBudget, formatGBP } from '../model/costs';
 import { safeFileName, downloadText } from '../model/persistence';
 import { useBudgetUi, type BudgetTab } from './budgetUi';
-import { FurnitureTab } from './budget/FurnitureTab';
-import { DecoratingTab } from './budget/DecoratingTab';
-import { SummaryTab } from './budget/SummaryTab';
+import { SpendTab } from './budget/SpendTab';
+import { OrderTab } from './budget/OrderTab';
 
 const TABS: { id: BudgetTab; label: string }[] = [
-  { id: 'furniture', label: 'Furniture' },
-  { id: 'decorating', label: 'Decorating' },
-  { id: 'summary', label: 'Summary' },
+  { id: 'spend', label: 'Your spend' },
+  { id: 'order', label: 'What to order' },
 ];
 
 export function BudgetPanel() {
@@ -67,9 +65,10 @@ function PanelBody() {
             Close
           </button>
         </div>
-        <p>
-          Prices are in pounds. The paint, flooring and spare-money figures are rough UK guesses: change any of them below and the totals follow.
+        <p className="budget-headline" data-testid="budget-headline">
+          {budgetHeadline(budget.summary)}
         </p>
+        <p className="note">Only prices you typed are added up, in pounds. “What to order” lists quantities from your measurements.</p>
         <div className="budget-actions">
           <div className="segmented" role="tablist" aria-label="Budget sections">
             {TABS.map((t) => (
@@ -92,12 +91,11 @@ function PanelBody() {
           </div>
         )}
         <div className="budget-body">
-          {tab === 'furniture' && <FurnitureTab budget={budget} units={units} />}
-          {tab === 'decorating' && <DecoratingTab budget={budget} />}
-          {tab === 'summary' && <SummaryTab budget={budget} />}
+          {tab === 'spend' && <SpendTab budget={budget} units={units} />}
+          {tab === 'order' && <OrderTab budget={budget} />}
         </div>
         <p className="budget-grand" data-testid="budget-grand-bar">
-          Grand total: <strong>{formatGBP(budget.summary.grandTotal)}</strong>
+          Total with {budget.summary.contingencyPct}% spare money: <strong>{formatGBP(budget.summary.grandTotal)}</strong>
         </p>
       </div>
     </div>

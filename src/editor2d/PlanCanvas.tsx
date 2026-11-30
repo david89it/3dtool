@@ -1,6 +1,7 @@
 // The 2D plan. This component owns the state (view, overlay, editors, menu) and
 // wires it to the pieces in ./canvas: pointer handling, viewport, canvasApi,
 // the Konva stage and the small editors that float over it.
+import { useSurvey } from '../ui/viewMode';
 import { LayoutPill } from '../ui/layouts/LayoutPill';
 import { CompareView } from '../ui/layouts/CompareView';
 import { countRender } from '../perf';
@@ -50,6 +51,7 @@ export function PlanCanvas() {
   const selIds = useMemo(() => selectionIds(selection), [selection]);
   const units = useStore((s) => s.units);
   const showMarkers = useStore((s) => s.showMarkers);
+  const survey = useSurvey();
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
@@ -168,6 +170,7 @@ export function PlanCanvas() {
           mode={mode}
           units={units}
           showMarkers={showMarkers}
+          survey={survey}
           showAllClearances={showAllClearances}
           ghost={ghost}
           itemGhost={itemGhost}

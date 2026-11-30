@@ -160,7 +160,7 @@ function ViewFallback({ onRetry }: { onRetry: () => void }) {
     <div role="alert" data-testid="error-view" style={{ padding: 24, font: '16px/1.5 system-ui, sans-serif' }}>
       <p style={{ margin: '0 0 12px' }}>The 3D view had a problem. Your plan is not affected.</p>
       <div style={{ display: 'flex', gap: 10 }}>
-        <button type="button" style={primary} onClick={() => useStore.getState().setMode('trace')}>
+        <button type="button" style={primary} onClick={() => useStore.getState().setMode('plan')}>
           Back to the plan
         </button>
         <button type="button" style={btn} onClick={onRetry}>

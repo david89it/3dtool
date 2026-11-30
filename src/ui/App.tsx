@@ -21,6 +21,8 @@ import { ModeBar } from './ModeBar';
 import { LeftPanel } from './LeftPanel';
 import { Inspector } from './Inspector';
 import { Toasts } from './Toasts';
+import { SettingsDialog } from './SettingsDialog';
+import { ChecksPanel } from './checks/ChecksPanel';
 import { ErrorBoundary, SelectionBoundary } from './ErrorBoundary';
 import { Tour } from './Tour';
 import { Shortcuts } from './Shortcuts';
@@ -181,7 +183,7 @@ function useShortcuts() {
       }
       else if (e.key === 'Enter' && s.tool === 'draw') canvasApi.finishTrace();
       else if (e.key === 'v' || e.key === 'V') s.setTool('select');
-      else if ((e.key === 'w' || e.key === 'W') && s.mode === 'trace') s.setTool('draw');
+      else if ((e.key === 'w' || e.key === 'W') && s.mode === 'plan') s.setTool('draw');
       else if (e.key === 'f' || e.key === 'F') canvasApi.fit();
       else if ((e.key === 'r' || e.key === 'R' || e.code === 'KeyR') && (s.selection?.kind === 'item' || s.selection?.kind === 'items')) {
         // Alt (Option on a Mac, where e.key becomes "®") turns in 15° steps.
@@ -272,7 +274,9 @@ export function App() {
           {narrow && (left || (right && !hasSelection)) && <div className="panel-scrim" data-testid="panel-scrim" onPointerDown={() => useLayout.getState().closeAll()} />}
         </main>
       )}
+      <ChecksPanel />
       <Toasts />
+      <SettingsDialog />
       <Tour />
       <Shortcuts />
       <EmptyStart />

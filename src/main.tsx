@@ -12,7 +12,10 @@ import { loadReportTo, useReportUi } from './report/state';
 import { startTabLock } from './model/tabLock';
 import { startCopyReminder } from './model/copyReminder';
 import { pauseSaving } from './model/persistence';
+import './ui/tokens.css';
 import './ui/styles.css';
+import './ui/controls.css';
+import './ui/shell.css';
 
 async function boot() {
   // Is another tab already editing this plan? If so this one only looks, and writes nothing.
@@ -56,6 +59,13 @@ if (import.meta.env.DEV) {
       return markTourSeen();
     },
   };
+}
+
+// Anything touched gets 44 px controls (see tokens.css).
+try {
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.documentElement.classList.add('is-touch');
+} catch {
+  /* no touch detection: the pointer media query still applies */
 }
 
 installGlobalErrorToasts();

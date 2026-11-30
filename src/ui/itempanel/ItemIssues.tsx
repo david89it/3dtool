@@ -1,5 +1,5 @@
 import { useLevelIssues } from '../useIssues';
-import { IssueCard } from '../AdvicePanel';
+import { IssueCard } from '../checks/IssueCard';
 
 /** Layout problems that involve this item (from the same checks as Advice mode). */
 export function ItemIssues({ itemId }: { itemId: string }) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../model/store';
 import { historyRows, jumpPlan } from '../model/history';
+import { IconChevron, IconUndo } from './icons';
 
 /** Undo and redo until the plan is as it was after `target` changes. */
 export function jumpToHistory(target: number): void {
@@ -51,7 +52,7 @@ export function UndoButton() {
   return (
     <div className="undo-wrap" ref={wrap}>
       <button
-        className="btn"
+        className="icon-btn"
         onClick={() => {
           // A press-and-hold that opened the list is not also an undo.
           if (hold.current?.fired) {
@@ -74,10 +75,10 @@ export function UndoButton() {
         title={lastUndo ? `Undo: ${lastUndo.label} (Ctrl/⌘ Z). Hold to see the list` : 'Nothing to undo'}
         aria-label="Undo"
       >
-        ↶ <span className="btn-text">Undo</span>
+        <IconUndo />
       </button>
       <button
-        className="btn undo-more"
+        className="icon-btn undo-more"
         aria-label="Show recent changes"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -86,7 +87,7 @@ export function UndoButton() {
         disabled={past.length === 0 && future.length === 0}
         onClick={() => setOpen(!open)}
       >
-        ▾
+        <IconChevron />
       </button>
       {open && (
         <div className="history-menu" role="menu" aria-label="Recent changes" data-testid="undo-history">

@@ -18,6 +18,7 @@ import { ceilingAt, fitSurround, resizeFromEdge, round10, snapToOpening, snapToW
 import { surroundLayout } from '../../catalogue/builders';
 import { detectRooms } from '../../geometry/rooms';
 import { hitItem, hitItemHandle, itemHandles } from '../itemHit';
+import { hitRoom } from '../hitTest';
 import { expandToGroup, selectionIds, selectionOf } from '../../model/groups';
 import { toggleInSelection } from '../selectionActions';
 import { computeMoveGuides, guideWorld, itemRect, type GuideSet } from '../guides';
@@ -337,7 +338,12 @@ export const furnishSelectTool: ToolHandler = {
       return;
     }
     if (pend.kind === 'moveMany' && pend.clickId) store.select(selectionOf(p.alt ? [pend.clickId] : expandToGroup(ctx.level, pend.clickId)));
-    if (pend.kind === 'empty') store.select(null);
+    if (pend.kind === 'empty') {
+      // Tapping bare floor picks that room, so its finishes are one tap away; outside every room it deselects.
+      const room = hitRoom(ctx.derived.rooms, p.world);
+      const stored = room && ctx.level.rooms.find((r) => r.boundary.join('|') === room.nodeIds.join('|'));
+      store.select(stored ? { kind: 'room', id: stored.id } : null);
+    }
   },
 
   escape() {

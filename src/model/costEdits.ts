@@ -20,17 +20,23 @@ export function editItemCost(levelId: Id, itemId: Id, patch: CostFields, label: 
   });
 }
 
-/** Change one number in her cost settings. */
-export function editCostSetting(key: Exclude<keyof CostSettings, 'floorPerM2'>, value: number, label: string): void {
+/** Change one number in her cost settings. With undefined the paint price is cleared (back to "add a price"). */
+export function editCostSetting(key: Exclude<keyof CostSettings, 'floorPerM2'>, value: number | undefined, label: string): void {
   useStore.getState().commit(label, (draft) => {
-    draft.costSettings = { ...(draft.costSettings ?? {}), [key]: value };
+    const next = { ...(draft.costSettings ?? {}) } as Record<string, unknown>;
+    if (value === undefined) delete next[key];
+    else next[key] = value;
+    draft.costSettings = next as Partial<CostSettings>;
   });
 }
 
-/** Change the price per m² of one floor finish. */
-export function editFloorPrice(finishId: string, value: number, label: string): void {
+/** Change the price per m² of one floor finish; undefined clears it. */
+export function editFloorPrice(finishId: string, value: number | undefined, label: string): void {
   useStore.getState().commit(label, (draft) => {
     const cur = draft.costSettings ?? {};
-    draft.costSettings = { ...cur, floorPerM2: { ...(cur.floorPerM2 ?? {}), [finishId]: value } };
+    const floorPerM2 = { ...(cur.floorPerM2 ?? {}) };
+    if (value === undefined) delete floorPerM2[finishId];
+    else floorPerM2[finishId] = value;
+    draft.costSettings = { ...cur, floorPerM2 };
   });
 }

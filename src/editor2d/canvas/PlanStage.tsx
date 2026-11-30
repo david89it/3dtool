@@ -34,6 +34,8 @@ interface Props {
   mode: string;
   units: UnitSystem;
   showMarkers: boolean;
+  /** Survey (true) shows the plan image, ≈ marks and "?" pins; Design hides them. */
+  survey: boolean;
   showAllClearances: boolean;
   ghost: OpeningGhost | null;
   itemGhost: ItemGhost | null;
@@ -54,9 +56,9 @@ export function PlanStage(p: Props) {
         <ErrorBoundary scope="canvas">
           <Rect x={0} y={0} width={p.size.w} height={p.size.h} fill={COLORS.paper} />
           <Group x={view.x} y={view.y} scaleX={view.scale} scaleY={view.scale}>
-            {level.underlay && <UnderlayImage underlay={level.underlay} />}
-            {level.vectorUnderlay && <VectorUnderlayShape underlay={level.vectorUnderlay} />}
-            <RoomFills level={level} rooms={derived.rooms} selectedRoomId={selectedRoomId} translucent={!!level.underlay} />
+            {p.survey && level.underlay && <UnderlayImage underlay={level.underlay} />}
+            {p.survey && level.vectorUnderlay && <VectorUnderlayShape underlay={level.vectorUnderlay} />}
+            <RoomFills level={level} rooms={derived.rooms} selectedRoomId={selectedRoomId} translucent={p.survey && !!level.underlay} />
             <RoofShapes level={level} rooms={derived.rooms} scale={view.scale} />
             <ItemShapes
               level={level}
@@ -91,9 +93,10 @@ export function PlanStage(p: Props) {
             units={p.units}
             selection={selection}
             overlay={overlay}
-            showMarkers={p.showMarkers}
+            showMarkers={p.showMarkers && p.survey}
+            survey={p.survey}
             editingWallId={p.editingWallId}
-            showDims={mode !== 'openings' || !selectedOpeningId}
+            showDims={!selectedOpeningId}
             openingLabels={p.openingLabelList}
             ghost={ghost}
           />

@@ -12,7 +12,8 @@ import { followMountedItems } from './mounted';
 
 enablePatches();
 
-export type Mode = 'trace' | 'openings' | 'furnish' | 'advice' | '3d';
+/** Plan (walls, doors, rooms), Furnish and finish, and 3D. Checks and Budget are overlays, not modes. */
+export type Mode = 'plan' | 'furnish' | '3d';
 export type Tool =
   | 'select'
   | 'draw'
@@ -212,7 +213,7 @@ export const useStore = create<AppState>()((set, get) => ({
   ready: false,
   project: emptyProject,
   levelId: '',
-  mode: 'trace',
+  mode: 'plan',
   tool: 'select',
   selection: null,
   units: 'metric',

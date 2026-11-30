@@ -1,0 +1,414 @@
+/*
+  Controls: buttons, segmented switches, inputs, menus, dialogs and side panels, all drawn from the
+  tokens in tokens.css. Loaded after styles.css, so these win over the older rules of equal weight.
+*/
+
+button {
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+/* ---- buttons ---- */
+.btn,
+.icon-btn {
+  min-height: var(--ctl);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-md);
+  box-shadow: var(--sh-1);
+}
+.btn:hover:not(:disabled),
+.icon-btn:hover:not(:disabled) {
+  background: var(--c-hover);
+  border-color: var(--c-line-strong);
+}
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+.btn:disabled,
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn.primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(52, 87, 213, 0.3);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--c-accent-hover);
+  border-color: var(--c-accent-hover);
+}
+.btn.on {
+  background: var(--c-accent-soft);
+  border-color: var(--c-accent-line);
+  color: var(--c-accent);
+}
+.btn.small {
+  min-height: var(--ctl);
+  font-size: var(--fs-sm);
+}
+.icon-btn {
+  width: var(--ctl);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  box-shadow: none;
+  border-color: transparent;
+  background: transparent;
+  color: var(--c-text-2);
+}
+.icon-btn:hover:not(:disabled) {
+  color: var(--c-text);
+  background: var(--c-hover);
+  border-color: transparent;
+}
+.icon-btn .ico {
+  display: block;
+}
+/* Buttons that sit in the plan (zoom, floating tools) keep a card look. */
+.zoom-controls .icon-btn,
+.layout-btn {
+  background: var(--c-surface);
+  border-color: var(--c-line);
+  box-shadow: var(--sh-2);
+}
+
+/* ---- segmented switches ---- */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--c-hover);
+  overflow: visible;
+}
+.segmented button {
+  flex: 1;
+  min-height: calc(var(--ctl) - 4px);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: calc(var(--r-md) - 2px);
+  background: transparent;
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.segmented button:last-child {
+  border-right: 0;
+}
+.segmented button:hover:not(.on) {
+  color: var(--c-text);
+}
+.segmented button.on {
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: var(--sh-1), 0 0 0 1px var(--c-line);
+}
+.panel-section .segmented,
+.settings-section .segmented {
+  display: flex;
+}
+
+/* ---- fields ---- */
+.editable-input,
+.text-field,
+.modal input,
+select {
+  min-height: var(--ctl);
+  border-radius: var(--r-md);
+  font-size: var(--fs-md);
+}
+.text-field,
+select {
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+}
+.text-field:hover,
+select:hover {
+  border-color: var(--c-line-strong);
+}
+.text-field:focus {
+  border: 1px solid var(--c-accent);
+  box-shadow: 0 0 0 3px var(--c-accent-soft);
+}
+.editable {
+  min-height: var(--ctl);
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-line);
+  font-weight: var(--fw-medium);
+}
+.editable:hover {
+  border-color: var(--c-accent);
+}
+.toggle,
+.list-btn {
+  min-height: var(--ctl);
+}
+.list-btn {
+  border-radius: var(--r-md);
+}
+.list-btn:hover {
+  background: var(--c-hover);
+}
+.field-label {
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+.note {
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+
+/* ---- menus and popovers ---- */
+.menu {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+  padding: var(--sp-2);
+  animation: pop-in var(--t) var(--ease);
+}
+.menu button {
+  min-height: var(--ctl);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-md);
+}
+.menu button:hover {
+  background: var(--c-hover);
+}
+.menu hr {
+  border-top-color: var(--c-line);
+  margin: var(--sp-2) 0;
+}
+.pop-menu {
+  min-width: 260px;
+}
+.pop-menu.left {
+  left: 0;
+  right: auto;
+}
+.menu-heading {
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+.menu-units {
+  margin: var(--sp-1) var(--sp-2) var(--sp-2);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- dialogs ---- */
+.modal-backdrop {
+  background: rgba(24, 24, 30, 0.28);
+  animation: fade-in var(--t) var(--ease);
+}
+.modal {
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+  animation: rise-in var(--t) var(--ease);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast {
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+}
+
+/* ---- side panels ---- */
+.leftpanel,
+.inspector,
+.panel-slot {
+  background: var(--c-surface);
+}
+.panel-section {
+  padding: var(--sp-4);
+  gap: var(--sp-3);
+  border-bottom-color: var(--c-line);
+}
+.panel-section h2 {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-strong);
+  letter-spacing: -0.01em;
+}
+.panel-section h3 {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
+  letter-spacing: 0.06em;
+  color: var(--c-text-3);
+}
+.panel-head-name,
+.panel-rail-name {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--c-text-3);
+}
+.tool-btn,
+.palette-item {
+  border-radius: var(--r-md);
+  border-color: var(--c-line);
+  background: var(--c-surface);
+  box-shadow: var(--sh-1);
+}
+.tool-btn:hover,
+.palette-item:hover {
+  border-color: var(--c-line-strong);
+  background: var(--c-surface-2);
+}
+.tool-btn.on,
+.palette-item.on {
+  border-color: var(--c-accent-line);
+  background: var(--c-accent-soft);
+}
+.tool-label {
+  font-weight: var(--fw-strong);
+}
+.tool-desc {
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+}
+.tool-btn kbd,
+.askbar-key {
+  font: var(--fs-xs) ui-monospace, 'SF Mono', monospace;
+  color: var(--c-text-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  padding: 1px 5px;
+  background: var(--c-surface-2);
+}
+
+/* ---- Buying (collapsed in an item's details) ---- */
+details.buying {
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+details.buying > summary {
+  min-height: var(--ctl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  cursor: pointer;
+  font-weight: var(--fw-medium);
+  list-style: none;
+}
+details.buying > summary::-webkit-details-marker {
+  display: none;
+}
+details.buying > summary::after {
+  content: '›';
+  color: var(--c-text-3);
+  transition: transform var(--t-fast) var(--ease);
+}
+details.buying[open] > summary::after {
+  transform: rotate(90deg);
+}
+details.buying > summary .muted {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+}
+details.buying > .cost-section {
+  padding: 0 var(--sp-3) var(--sp-3);
+}
+
+/* ---- Budget ---- */
+.budget-headline {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-strong);
+  color: var(--c-text);
+  letter-spacing: -0.01em;
+}
+
+/* Room finishes inside the room's details: the room chips and the heading repeat what is above. */
+.room-finishes .room-chips,
+.room-finishes > .panel-section > h2 {
+  display: none;
+}
+.room-head {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+/* ---- furniture categories: one scrolling row, so the list below keeps its room ---- */
+.cat-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--sp-4) * -1);
+  padding: 0 var(--sp-4);
+}
+.cat-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cat-tabs button {
+  flex: none;
+  min-height: var(--ctl);
+  min-width: 0;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  border-color: var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+.cat-tabs button:hover:not(.on) {
+  background: var(--c-hover);
+  color: var(--c-text);
+}
+.cat-tabs button.on {
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  border-color: var(--c-accent-line);
+}
+.describe-hint {
+  color: var(--c-accent);
+}
+
+/* Dialog fields: a quiet outline, the accent only while typing. */
+.modal input.text-field,
+.modal input.editable-input,
+.modal .budget-setting input {
+  border: 1px solid var(--c-line);
+}
+.modal input.text-field:focus,
+.modal input.editable-input:focus,
+.modal .budget-setting input:focus {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px var(--c-accent-soft);
+}
+.modal .budget-headline {
+  color: var(--c-text);
+}
+.menu-units button {
+  white-space: nowrap;
+}

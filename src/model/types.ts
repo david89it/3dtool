@@ -22,8 +22,8 @@ export interface Project {
   // woodwork finish, keyed by ROOM NAME so a scheme saved on one option can be
   // applied to any other option or floor with the same room names.
   schemes?: FinishScheme[];
-  // EXTENSION (costs): her own prices for the budget and shopping list. Any
-  // missing value uses a rough UK default from src/model/costs.ts.
+  // EXTENSION (costs): her own prices for the budget and shopping list. A missing price
+  // stays unset (no built-in guesses); missing quantity settings use defaults from src/model/costs.ts.
   costSettings?: Partial<CostSettings>;
   // EXTENSION (report a problem): the email address problem reports go to. Set ONLY by the
   // encrypted seed (scripts/encrypt-seed.mjs, from the REPORT_EMAIL secret), so it never appears
@@ -33,7 +33,7 @@ export interface Project {
 
 // EXTENSION: see Project.costSettings. Money is in pounds.
 export interface CostSettings {
-  paintPerLitre: number; // £ per litre of paint
+  paintPerLitre?: number; // £ per litre of paint; unset until she types one
   coverage: number; // m² one litre covers, for one coat
   coats: number; // coats on walls and ceilings
   flooringWastagePct: number; // extra flooring to buy for cuts, in %

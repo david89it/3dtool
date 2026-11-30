@@ -3,7 +3,7 @@
 
 import { create } from 'zustand';
 
-export type BudgetTab = 'furniture' | 'decorating' | 'summary';
+export type BudgetTab = 'spend' | 'order';
 
 interface BudgetUi {
   open: boolean;
@@ -15,6 +15,6 @@ interface BudgetUi {
 export const useBudgetUi = create<BudgetUi>((set) => ({
   open: false,
   setOpen: (open) => set({ open }),
-  tab: 'furniture',
+  tab: 'spend',
   setTab: (tab) => set({ tab }),
 }));

@@ -4,6 +4,7 @@ import { usePalette } from './paletteState';
 import { paletteCommands } from './paletteCommands';
 import { buildIndex, makeSearcher, type SearchKind } from './searchIndex';
 import { runEntry } from './paletteActions';
+import { askFreeTextOffers } from './askBar';
 
 const KIND_LABEL: Record<SearchKind, string> = { room: 'Room', item: 'On the plan', catalogue: 'Add', command: 'Action' };
 
@@ -23,7 +24,10 @@ function PaletteBody() {
 
   const search = useMemo(() => makeSearcher(buildIndex(project, paletteCommands())), [project]);
   const results = useMemo(() => search(query, recent), [search, query, recent]);
-  const shown = Math.min(active, Math.max(results.length - 1, 0));
+  // Features that plug into the bar (see askBar.ts) can offer to handle the typed words; those rows come last.
+  const asks = askFreeTextOffers(query);
+  const total = results.length + asks.length;
+  const shown = Math.min(active, Math.max(total - 1, 0));
 
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -31,6 +35,12 @@ function PaletteBody() {
 
   const close = () => usePalette.getState().setOpen(false);
   const pick = (i: number) => {
+    const ask = asks[i - results.length];
+    if (ask) {
+      close();
+      void ask.run();
+      return;
+    }
     const e = results[i];
     if (!e) return;
     usePalette.getState().remember(e.id);
@@ -41,10 +51,10 @@ function PaletteBody() {
   const onKeyDown = (ev: React.KeyboardEvent) => {
     if (ev.key === 'ArrowDown') {
       ev.preventDefault();
-      setActive((shown + 1) % Math.max(results.length, 1));
+      setActive((shown + 1) % Math.max(total, 1));
     } else if (ev.key === 'ArrowUp') {
       ev.preventDefault();
-      setActive((shown - 1 + results.length) % Math.max(results.length, 1));
+      setActive((shown - 1 + total) % Math.max(total, 1));
     } else if (ev.key === 'Enter') {
       ev.preventDefault();
       pick(shown);
@@ -65,7 +75,7 @@ function PaletteBody() {
           aria-expanded="true"
           aria-controls="palette-list"
           aria-label="Search rooms, items, things to add and actions"
-          placeholder="Search rooms, furniture and actions…"
+          placeholder="Ask or search: rooms, furniture, actions…"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -74,7 +84,7 @@ function PaletteBody() {
           onKeyDown={onKeyDown}
         />
         <ul id="palette-list" className="palette-list" role="listbox" aria-label="Results" ref={listRef} data-testid="palette-list">
-          {results.length === 0 && <li className="note palette-empty">Nothing found. Try another word.</li>}
+          {total === 0 && <li className="note palette-empty">Nothing found. Try another word.</li>}
           {results.map((e, i) => (
             <li key={e.id} role="option" aria-selected={i === shown}>
               <button type="button" className={i === shown ? 'palette-row on' : 'palette-row'} tabIndex={-1} onPointerEnter={() => setActive(i)} onClick={() => pick(i)}>
@@ -84,6 +94,18 @@ function PaletteBody() {
               </button>
             </li>
           ))}
+          {asks.map((a, j) => {
+            const i = results.length + j;
+            return (
+              <li key={`ask:${j}`} role="option" aria-selected={i === shown}>
+                <button type="button" className={i === shown ? 'palette-row on' : 'palette-row'} tabIndex={-1} onPointerEnter={() => setActive(i)} onClick={() => pick(i)}>
+                  <span className="palette-label">{a.label}</span>
+                  {a.detail && <span className="palette-detail">{a.detail}</span>}
+                  <span className="palette-kind ask">Ask</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
         <p className="note palette-hint">{query.trim() ? 'Up and down to choose, Enter to go, Esc to close.' : 'Recent picks first, then actions. Type to search everything.'}</p>
       </div>

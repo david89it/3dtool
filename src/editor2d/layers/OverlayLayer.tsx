@@ -30,6 +30,8 @@ interface Props {
   selection: Selection;
   overlay: Overlay;
   showMarkers: boolean;
+  /** Survey shows the ≈ marks and dashed estimate chips; Design (and the print, which leaves this off) is calm. Defaults to true. */
+  survey?: boolean;
   editingWallId?: string;
   showDims: boolean;
   openingLabels: OpeningLabel[];
@@ -46,15 +48,16 @@ const DimLabel = memo(function DimLabel({ d, view, text, active, estimated }: { 
       <Tag
         fill={active ? COLORS.accent : '#ffffff'}
         opacity={active ? 1 : 0.92}
-        cornerRadius={4}
-        stroke={estimated ? COLORS.amber : '#d4d4d8'}
+        cornerRadius={6}
+        stroke={estimated ? COLORS.amber : '#e3e1db'}
         strokeWidth={1}
         dash={estimated ? [3, 2] : undefined}
         pointerDirection="none"
       />
       <Text
         text={text}
-        fontSize={12}
+        fontSize={11.5}
+        fontStyle="500"
         fontFamily={FONT}
         padding={4}
         fill={active ? '#ffffff' : COLORS.label}
@@ -66,6 +69,7 @@ const DimLabel = memo(function DimLabel({ d, view, text, active, estimated }: { 
 export function OverlayLayer(props: Props) {
   countRender('OverlayLayer');
   const { level, view, rooms, dims, units, selection, overlay, showMarkers } = props;
+  const survey = props.survey ?? true;
   const selectedWall = selection?.kind === 'wall' ? level.walls.find((w) => w.id === selection.id) : undefined;
   const handleIds = new Set<string>();
   if (selectedWall) {
@@ -84,7 +88,7 @@ export function OverlayLayer(props: Props) {
         .map((r) => {
           const stored = level.rooms.find((x) => x.boundary.join('|') === r.nodeIds.join('|'));
           const p = toScreen(view, r.label);
-          const estimated = r.edges.some((e) => level.walls.find((w) => w.id === e.wallId)?.estimated);
+          const estimated = survey && r.edges.some((e) => level.walls.find((w) => w.id === e.wallId)?.estimated);
           const name = stored?.name ?? 'Room';
           const area = `${estimated ? '≈ ' : ''}${formatArea(r.area, units)}`;
           const small = r.area * view.scale * view.scale < 9000;
@@ -115,8 +119,9 @@ export function OverlayLayer(props: Props) {
           if (!w) return null;
           const active = selectedWall?.id === d.wallId;
           if (!active && d.length * view.scale < minLabelPx) return null;
-          const text = `${w.estimated ? '≈ ' : ''}${formatLength(d.length, units)}`;
-          return <DimLabel key={d.wallId} d={d} view={view} text={text} active={active} estimated={!!w.estimated} />;
+          const est = survey && !!w.estimated;
+          const text = `${est ? '≈ ' : ''}${formatLength(d.length, units)}`;
+          return <DimLabel key={d.wallId} d={d} view={view} text={text} active={active} estimated={est} />;
         })}
 
       {[...handleIds].map((id) => {

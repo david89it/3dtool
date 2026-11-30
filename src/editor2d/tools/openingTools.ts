@@ -1,4 +1,4 @@
-// Openings mode.
+// Doors and windows in Plan.
 // - select: click a door, window or opening to select it; drag it along its
 //   wall or onto another wall; click its measurements to type them.
 // - placeOpening: after clicking a palette item, move over a wall to see
@@ -14,7 +14,7 @@ import { dist } from '../../geometry/vec';
 import { hitRoom, hitWall } from '../hitTest';
 import { hitStructuralPin } from '../pins';
 import { hitOpeningLabel, openingLabels, type OpeningLabel } from '../openingLabels';
-import { DRAG_START_PX, type ToolCtx, type ToolHandler } from './types';
+import { DRAG_START_PX, type PointerInfo, type ToolCtx, type ToolHandler } from './types';
 import { OPENING_DEFAULTS } from '../../geometry/openings';
 
 const PLACE_TOL_PX = 40;
@@ -106,6 +106,13 @@ function selectedOpeningLabels(ctx: ToolCtx): { labels: OpeningLabel[]; id: stri
   const sel = useStore.getState().selection;
   if (sel?.kind !== 'opening') return null;
   return { id: sel.id, labels: openingLabels(ctx.level, ctx.derived.joints, ctx.derived.dims, ctx.view, sel.id) };
+}
+
+/** True when a press at `p` lands on a door, window or opening (or on a measurement of the selected one). */
+export function pressIsOnOpening(ctx: ToolCtx, p: PointerInfo): boolean {
+  const sel = selectedOpeningLabels(ctx);
+  if (sel && hitOpeningLabel(sel.labels, p.screen)) return true;
+  return !!hitOpening(ctx.level, ctx.derived.joints, p.world, 8 / ctx.view.scale);
 }
 
 export const openingSelectTool: ToolHandler = {

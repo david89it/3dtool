@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSurvey } from './viewMode';
 import { useStore } from '../model/store';
 import { formatLength, parseLength, type LengthContext, lengthHint } from '../model/units';
 
@@ -15,7 +16,10 @@ interface Props {
 }
 
 /** A number she can click and type over. Shown in her units, stored in mm. */
-export function EditableLength({ value, onChange, label, ctx = 'length', min = 1, max = 50000, estimated, validate }: Props) {
+export function EditableLength({ value, onChange, label, ctx = 'length', min = 1, max = 50000, estimated: estimatedProp, validate }: Props) {
+  // Design keeps the plan calm: the ≈ marks only show in Survey.
+  const survey = useSurvey();
+  const estimated = estimatedProp && survey;
   const units = useStore((s) => s.units);
   const [text, setText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +43,7 @@ export function EditableLength({ value, onChange, label, ctx = 'length', min = 1
     }
     setText(null);
     setError(null);
-    if (Math.abs(mm - value) > 0.01 || estimated) onChange(mm);
+    if (Math.abs(mm - value) > 0.01 || estimatedProp) onChange(mm);
   };
 
   if (text === null) {

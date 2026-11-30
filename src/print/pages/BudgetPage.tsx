@@ -1,12 +1,15 @@
 import type { PackModel } from './model';
-import { formatGBP, sizeText, STATUSES, STATUS_LABEL } from '../../model/costs';
+import { approx, budgetHeadline, formatGBP, formatLitres, formatM2, QUANTITY_NOTE, sizeText, STATUSES, STATUS_LABEL } from '../../model/costs';
 
 export function BudgetPage({ m }: { m: PackModel }) {
   const { units, budget } = m;
   return (
     <section className="print-page flow" data-testid="print-budget">
       <h2>Budget</h2>
-      <h3>Summary</h3>
+      <p data-testid="print-budget-headline">
+        <strong>{budgetHeadline(budget.summary)}</strong>
+      </p>
+      <h3>Your spend (only prices that were entered)</h3>
       <table className="print-table">
         <tbody>
           {STATUSES.map((st) => (
@@ -22,7 +25,7 @@ export function BudgetPage({ m }: { m: PackModel }) {
             <td className="num">{formatGBP(budget.summary.furnitureTotal)}</td>
           </tr>
           <tr>
-            <td>Decorating: wall paint, ceiling paint and flooring</td>
+            <td>Decorating you have priced: wall paint, ceiling paint and flooring</td>
             <td className="num">{formatGBP(budget.summary.decoratingTotal)}</td>
           </tr>
           <tr>
@@ -31,7 +34,7 @@ export function BudgetPage({ m }: { m: PackModel }) {
           </tr>
           <tr>
             <td>
-              <strong>Grand total</strong>
+              <strong>Grand total (with spare money)</strong>
             </td>
             <td className="num">
               <strong>{formatGBP(budget.summary.grandTotal)}</strong>
@@ -68,7 +71,7 @@ export function BudgetPage({ m }: { m: PackModel }) {
                     <td>{sizeText(r.dims, units)}</td>
                     <td>{STATUS_LABEL[r.status]}</td>
                     <td>{r.supplier ?? ''}</td>
-                    <td className="num">{r.price !== undefined ? formatGBP(r.price) : 'not set'}</td>
+                    <td className="num">{r.price !== undefined ? formatGBP(r.price) : 'add a price'}</td>
                   </tr>
                 )),
               ]),
@@ -76,7 +79,50 @@ export function BudgetPage({ m }: { m: PackModel }) {
           </tbody>
         </table>
       )}
-      <p className="print-small">Prices are in pounds. Paint and flooring are rough estimates from room sizes.</p>
+      <h3>What to order</h3>
+      {budget.decorating.length === 0 ? (
+        <p>No rooms yet.</p>
+      ) : (
+        <table className="print-table">
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Wall paint</th>
+              <th>Ceiling paint</th>
+              <th>Flooring to buy (with waste)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {budget.decorating.map((d) => {
+              const ap = approx(d.estimated);
+              return (
+                <tr key={`${d.levelId}-${d.room}-${d.floorM2}`}>
+                  <td>
+                    {d.floor}: {d.room}
+                  </td>
+                  <td>
+                    {ap}
+                    {formatM2(d.wallM2)}, {ap}
+                    {formatLitres(d.wallLitres)}
+                  </td>
+                  <td>
+                    {ap}
+                    {formatM2(d.ceilingM2)}, {ap}
+                    {formatLitres(d.ceilingLitres)}
+                  </td>
+                  <td>
+                    {d.floorFinishName}: {ap}
+                    {formatM2(d.floorBuyM2)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      <p className="print-small">
+        Prices are in pounds and only ones that were typed in are added up. {budget.summary.anyEstimated ? QUANTITY_NOTE : 'Quantities follow the plan’s measurements.'}
+      </p>
     </section>
   );
 }
