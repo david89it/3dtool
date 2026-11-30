@@ -31,6 +31,8 @@ export interface CommandInfo {
   id: string;
   label: string;
   keywords: string[];
+  /** A quieter second line, e.g. "Connect Claude to use this". */
+  detail?: string;
 }
 
 /** The room of a floor that a point is in (the smallest if rooms nest), by its wall centrelines. */
@@ -71,7 +73,7 @@ export function buildIndex(project: Project, commands: CommandInfo[]): SearchEnt
   for (const c of allCatalogue(project)) {
     out.push({ id: `cat:${c.id}`, kind: 'catalogue', label: `Add: ${c.name}`, keywords: [...c.aliases, CATEGORY_LABEL[c.category]], catalogueId: c.id });
   }
-  for (const c of commands) out.push({ id: c.id, kind: 'command', label: c.label, keywords: c.keywords, commandId: c.id });
+  for (const c of commands) out.push({ id: c.id, kind: 'command', label: c.label, ...(c.detail ? { detail: c.detail } : {}), keywords: c.keywords, commandId: c.id });
   return out;
 }
 

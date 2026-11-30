@@ -439,7 +439,7 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
       g.rotateY(rot);
       const c = localToPlan(it, cat, p.pos[0], p.pos[2]);
       g.translate(c.x * MM, (level.elevation + p.pos[1]) * MM, c.y * MM);
-      push(groups, partMaterialKey(cat, it.finish, p.colorToken), boxProjectUVs(g.index ? g.toNonIndexed() : g));
+      push(groups, partMaterialKey(it.tint ? { ...cat, tint: it.tint } : cat, it.finish, p.colorToken), boxProjectUVs(g.index ? g.toNonIndexed() : g));
     }
   }
 

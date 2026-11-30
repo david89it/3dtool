@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { menuItem, surveyView } from './shell';
+import { menuItem, surveyView, goToFloor } from './shell';
 import { zipSync, strToU8 } from 'three/examples/jsm/libs/fflate.module.js';
 import { fixtureDxf, fixtureUsda } from '../src/import/fixture';
 
@@ -88,7 +88,7 @@ test('import a RoomPlan scan as a new option, and a DXF drawing', async ({ page 
   await freshStart(page);
 
   // Empty loft: import the scan there.
-  await page.getByRole('button', { name: 'Loft', exact: true }).click();
+  await goToFloor(page, 'Loft');
   await menuItem(page, 'Import a scan…');
   const zip = zipSync({ 'Room.usda': strToU8(fixtureUsda()) });
   await page.getByTestId('scan-input').setInputFiles({ name: 'loft.usdz', mimeType: 'model/vnd.usdz+zip', buffer: Buffer.from(zip) });
@@ -104,7 +104,7 @@ test('import a RoomPlan scan as a new option, and a DXF drawing', async ({ page 
   await expect(page.getByTestId('room-list')).not.toContainText('Scanned room');
 
   // On the first floor, add it as a new option: the original stays as Option A.
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   await menuItem(page, 'Import a scan…');
   await page.getByTestId('scan-input').setInputFiles({ name: 'first.usdz', mimeType: 'model/vnd.usdz+zip', buffer: Buffer.from(zip) });
   await page.getByRole('button', { name: 'Add as a new option (keeps your plan)' }).click();

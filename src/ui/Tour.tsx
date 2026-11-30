@@ -87,7 +87,8 @@ export function Tour() {
 
   if (step === null || !def) return null;
 
-  const beside = !!rect && rect.width < window.innerWidth * 0.6;
+  const small = !!rect && rect.width < window.innerWidth * 0.6;
+  const beside = small && !def.corner;
   const W = 340;
   const roomRight = beside && window.innerWidth - rect!.right > W + 24;
   const style: React.CSSProperties = beside
@@ -100,7 +101,7 @@ export function Tour() {
 
   return (
     <div className="tour-layer" aria-live="polite">
-      {beside && rect && (
+      {small && rect && (
         <div className="tour-ring" style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }} />
       )}
       <div className={done ? 'tour-card done' : 'tour-card'} role="dialog" aria-label="Quick tour" style={style} data-testid="tour" data-step={def.id}>

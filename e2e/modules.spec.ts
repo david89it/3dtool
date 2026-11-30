@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { goToFloor } from './shell';
 
 // Modular storage: fixed-size modules that grow across and stack up.
 
@@ -41,7 +42,7 @@ test('modular storage: find by USM, add modules across and stack them', async ({
     })),
   );
   await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   await page.getByLabel('Search furniture').fill('usm');
   await page.getByTestId('catalogue-modular-storage').click();
   await clickPlan(page, { x: 2200, y: 4300 });

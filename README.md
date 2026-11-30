@@ -97,6 +97,15 @@ The screen was rebuilt around her goal ("make this flat lovely and check it is s
 
 **Touch.** Controls are 36 px with a mouse and 44 px on anything touched (`html.is-touch`, `tokens.css`).
 
+## Using it: Claude as a design helper
+
+Needs a Claude key (Menu, Settings, paste your key). Without one the entries below say "Connect Claude to use this" and open Settings. Everything is a suggestion first, and every change is one Undo step.
+
+- **Furnish this room.** In **Furnish & finish**, click a room's floor. In the details panel type a sentence ("cosy reading corner and a dining table for 4") and press *Furnish this room* (or Ctrl/⌘ K, *Furnish this room...*). Claude sees the room's outline, its doors (with the floor they swing over), windows, what is already there and the catalogue. The suggestion appears faint with a dashed outline. *Keep all* adds it, *Try another* shows the next layout (the numbers jump between layouts; after the last it asks for new ones), *Cancel* (or Esc) throws it away. Pieces that would not fit, block a door or overlap something are moved a little or left out, and the bar says how many.
+- **Colours from a photo.** In Furnish & finish drop or paste an inspiration photo, or choose *Colours from a photo...* in the room panel (or the Ask bar). Pick *this room* or *all of the floor*. Claude proposes wall, ceiling and woodwork colours, a floor finish and pattern from the existing lists, and fabric colours for sofas, armchairs and beds. *Before / After* flips between them; *Keep* or *Cancel*. A small thumbnail and the palette stay in the plan, and the scheme is saved under colour schemes as "Photo: ...".
+- **Type a request in the Ask bar.** Ctrl/⌘ K, then words like "paint the kitchen walls sage", "make the bedroom floor herringbone oak", "add a lamp next to the sofa", "turn the desk round", "remove the rug", "show me 3D", and pick the *Ask Claude* row. A message says what was done ("Painted Kitchen walls Sage green") with *Undo*. Claude can only paint, change floors, add, move, turn and remove pieces, switch mode, select a room and start furnishing; it cannot touch walls or structure, and anything unsafe is skipped with the reason. Ordinary search works without a key.
+- **Floors.** If the floor tabs do not all fit, the rest are under *More floors*; the floor you are on is always shown.
+
 ## Using it (Phase 1)
 
 | Do this | How |
@@ -292,6 +301,7 @@ src/view3d         3D scene (walls, floors, furniture), walkthrough, finishes
 src/catalogue      (phase 3)
 src/rules          (phase 4)
 src/advice         (phase 4, optional)
+src/ai             furnish a room, colours from a photo, Ask bar commands (Claude)
 e2e/               Playwright smoke tests
 ```
 

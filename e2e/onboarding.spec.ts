@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { shareItem } from './shell';
+import { goToFloor, shareItem } from './shell';
 
 // Wave D: room starters (with a ghost preview), the learn-by-doing tour and the look-book.
 // The seed flat's Reception (first floor) is the living room: it has two pieces already.
@@ -55,7 +55,7 @@ test.describe('room starters', () => {
     const before = (await items(page)).length;
     const undoBefore = await undoCount(page);
     await cards.first().click();
-    const bar = page.getByTestId('ghost-bar');
+    const bar = page.getByTestId('furnish-bar');
     await expect(bar).toBeVisible();
     await expect(bar.getByRole('button', { name: 'Use this' })).toBeVisible();
     expect((await items(page)).length).toBe(before);
@@ -70,8 +70,8 @@ test.describe('room starters', () => {
     // Use this adds every piece in one undo step.
     const issuesBefore = await page.getByTestId('checks-button').innerText();
     await cards.first().click();
-    await page.getByTestId('ghost-bar').getByRole('button', { name: 'Use this' }).click();
-    await expect(page.getByTestId('ghost-bar')).toHaveCount(0);
+    await page.getByTestId('furnish-bar').getByRole('button', { name: 'Use this' }).click();
+    await expect(page.getByTestId('furnish-bar')).toHaveCount(0);
     const placed = (await items(page)).slice(before);
     expect(placed.length).toBeGreaterThanOrEqual(3);
     expect(placed.map((i) => i.catalogueId)).toEqual(expect.arrayContaining(['table-coffee']));
@@ -82,7 +82,7 @@ test.describe('room starters', () => {
     await page.screenshot({ path: SHOT + 'starter-placed.png' });
 
     // One undo takes all of it back.
-    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await page.locator('header.topbar').getByRole('button', { name: 'Undo', exact: true }).click();
     expect((await items(page)).length).toBe(before);
     expect(errors).toEqual([]);
   });
@@ -115,12 +115,12 @@ test.describe('first-run tour', () => {
     await expect(tour.getByTestId('tour-ask')).toContainText('Tap a different floor');
     await page.waitForTimeout(250);
     await page.screenshot({ path: SHOT + 'tour-floor.png' });
-    await page.getByRole('navigation', { name: 'Floors' }).getByRole('button', { name: 'Half-landing' }).click();
+    await goToFloor(page, 'Half-landing');
     await expect(tour).toContainText('Nice.');
 
     // 2. Tap a room (it also moves to Furnish & finish).
     await expect(tour).toContainText('Tap a room');
-    await page.getByRole('navigation', { name: 'Floors' }).getByRole('button', { name: 'First floor' }).click();
+    await goToFloor(page, 'First floor');
     await expect(page.getByRole('button', { name: 'Furnish and finish', exact: true })).toHaveAttribute('aria-pressed', 'true');
     const reception = await page.evaluate(() => {
       const L = (window as any).__flatplan.store.getState().project.levels.find((l: any) => l.id === 'lvl-first');
@@ -138,7 +138,7 @@ test.describe('first-run tour', () => {
     await expect(page.getByTestId('start-room')).toBeVisible();
     await page.screenshot({ path: SHOT + 'tour-starter.png' });
     await page.getByTestId('start-room').locator('button.starter-card').first().click();
-    await page.getByTestId('ghost-bar').getByRole('button', { name: 'Use this' }).click();
+    await page.getByTestId('furnish-bar').getByRole('button', { name: 'Use this' }).click();
     await expect(tour).toContainText('Move it around');
 
     // 4. Drag a piece.
@@ -200,7 +200,8 @@ test.describe('look-book', () => {
     // Give the sofa a price and a link: the look-book shows them only when she entered them.
     await openReception(page);
     await page.locator('button.starter-card').first().click();
-    await page.getByTestId('ghost-bar').getByRole('button', { name: 'Use this' }).click();
+    await page.getByTestId('furnish-bar').getByRole('button', { name: 'Use this' }).click();
+    await expect(page.getByTestId('furnish-bar')).toHaveCount(0);
     await page.evaluate(() => {
       const st = (window as any).__flatplan.store;
       st.getState().editLevel('Price', (L: any) => {

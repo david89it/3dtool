@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openBudget, openBuying } from './shell';
+import { openBudget, openBuying, goToFloor } from './shell';
 
 // Budget and shopping list: place two items, price them, mark one bought,
 // open the Budget panel and check the totals and the decorating rows.
@@ -80,7 +80,7 @@ test('budget: price two items, mark one bought, check the totals and the decorat
   );
 
   await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
 
   // A sofa in the Reception: price, shop, link, Bought.
   await page.getByLabel('Search furniture').fill('sofa');

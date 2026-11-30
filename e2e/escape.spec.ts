@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openChecks } from './shell';
+import { openChecks, goToFloor } from './shell';
 
 // Way out in a fire: mark the front door from the opening panel, and check the
 // rule neither fires on the seed nor breaks Advice mode. Wall-hung pieces
@@ -23,7 +23,7 @@ test('front door of the flat can be marked, and the seed has no escape warning',
   page.on('pageerror', (e) => errors.push(e.message));
   await freshStart(page);
 
-  await page.getByRole('button', { name: 'Ground floor', exact: true }).click();
+  await goToFloor(page, 'Ground floor');
   await page.getByRole('button', { name: 'Plan', exact: true }).click();
   const doorId = await page.evaluate(() => {
     const s = (window as any).__flatplan.store.getState();
@@ -49,7 +49,7 @@ test('front door of the flat can be marked, and the seed has no escape warning',
   expect(await marked()).toBe(false);
 
   // Checks on the bedroom floor: the seed's bedrooms leave by the stair, so nothing about the way out.
-  await page.getByRole('button', { name: 'Second floor', exact: true }).click();
+  await goToFloor(page, 'Second floor');
   await openChecks(page);
   await expect(page.getByTestId('advice-panel')).toBeVisible();
   const texts = await page.getByTestId('advice-panel').allTextContents();

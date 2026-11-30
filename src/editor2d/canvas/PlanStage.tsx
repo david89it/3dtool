@@ -20,7 +20,7 @@ import { OverlayLayer } from '../layers/OverlayLayer';
 import { ItemOverlay, ItemShapes } from '../layers/ItemLayer';
 import { HighlightShapes } from '../layers/HighlightLayer';
 import { GuideShapes } from '../layers/GuideLayer';
-import { GhostLayer } from '../ghost/GhostLayer';
+import { AiGhosts, MoodTint } from '../../ai/AiGhosts';
 
 interface Props {
   stageRef: RefObject<Konva.Stage | null>;
@@ -60,6 +60,7 @@ export function PlanStage(p: Props) {
             {p.survey && level.underlay && <UnderlayImage underlay={level.underlay} />}
             {p.survey && level.vectorUnderlay && <VectorUnderlayShape underlay={level.vectorUnderlay} />}
             <RoomFills level={level} rooms={derived.rooms} selectedRoomId={selectedRoomId} translucent={p.survey && !!level.underlay} />
+            <MoodTint level={level} rooms={derived.rooms} />
             <RoofShapes level={level} rooms={derived.rooms} scale={view.scale} />
             <ItemShapes
               level={level}
@@ -70,7 +71,7 @@ export function PlanStage(p: Props) {
               showAllClearances={p.showAllClearances}
               ghost={itemGhost}
             />
-            <GhostLayer project={project} levelId={level.id} />
+            <AiGhosts level={level} project={project} />
             <WallShapes
               level={level}
               joints={derived.joints}

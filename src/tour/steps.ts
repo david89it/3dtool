@@ -52,6 +52,8 @@ export interface TourStep {
   ask: string;
   /** CSS selectors of the control the card points at: the first one on the page wins. */
   target: string[];
+  /** Keep the card in the bottom corner (the target opens menus the card would cover). */
+  corner?: boolean;
   /** Switch to this mode when the step starts. */
   mode?: Mode;
   /** Already true when the step arrives (e.g. only one floor): it is skipped. */
@@ -69,6 +71,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Each floor has its own plan. The tabs at the top move between them.',
     ask: 'Tap a different floor.',
     target: ['nav[aria-label="Floors"]'],
+    corner: true,
     mode: 'plan',
     skip: (s) => s.levelCount < 2,
     done: (s, from) => s.levelId !== from.levelId,

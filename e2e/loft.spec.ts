@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { surveyView } from './shell';
+import { surveyView, goToFloor } from './shell';
 
 // Loft under a pitched roof: add a sloped ceiling from the room panel and see the
 // 1.5 m line on the plan, then check 3D builds. Chimney breasts are pieces on the seed.
@@ -25,7 +25,7 @@ test('sloped ceiling: add in the room panel, see the 1.5 m line, build 3D', asyn
   await freshStart(page);
   await surveyView(page); // the ≈ marks on estimated values only show in Survey
 
-  await page.getByRole('button', { name: 'Loft', exact: true }).click();
+  await goToFloor(page, 'Loft');
   await page.evaluate(() => {
     const s = (window as any).__flatplan.store.getState();
     const L = s.project.levels.find((l: any) => l.id === s.levelId);
@@ -97,7 +97,7 @@ test('sloped ceiling: add in the room panel, see the 1.5 m line, build 3D', asyn
 
 test('the seed has chimney breast pieces that say measure me', async ({ page }) => {
   await freshStart(page);
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   const id = await page.evaluate(() => {
     const s = (window as any).__flatplan.store.getState();
     const L = s.project.levels.find((l: any) => l.id === s.levelId);

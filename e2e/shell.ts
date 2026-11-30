@@ -42,3 +42,14 @@ export async function openBuying(page: Page) {
   const buying = page.getByTestId('buying-section');
   if ((await buying.getAttribute('open')) === null) await buying.locator('summary').click();
 }
+
+/** Go to a floor by name: its tab, or under "More floors" when the tabs do not all fit. */
+export async function goToFloor(page: Page, name: string) {
+  const tab = page.getByRole('navigation', { name: 'Floors' }).getByRole('button', { name: new RegExp('^' + name) });
+  if ((await tab.count()) === 0) {
+    await page.getByTestId('floor-more').click();
+    await page.getByRole('menu', { name: 'More floors' }).getByRole('menuitem', { name: new RegExp('^' + name) }).click();
+    return;
+  }
+  await tab.click();
+}

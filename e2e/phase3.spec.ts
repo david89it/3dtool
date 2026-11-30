@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { goToFloor } from './shell';
 
 // Phase 3 main loop: find a niche item by search, place it against a wall,
 // change its state, resize/turn/duplicate/lock furniture, add a custom item.
@@ -46,7 +47,7 @@ test('phase 3: find, place, fold down, resize, turn, duplicate, lock, custom ite
   );
 
   await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
-  await page.getByRole('button', { name: 'Second floor', exact: true }).click();
+  await goToFloor(page, 'Second floor');
 
   // "wall bed" finds the Murphy bed through its aliases.
   await page.getByLabel('Search furniture').fill('wall bed');
@@ -70,7 +71,7 @@ test('phase 3: find, place, fold down, resize, turn, duplicate, lock, custom ite
   expect(all[0].pos).toEqual(bed.pos);
 
   // A sofa in the reception: type a width.
-  await page.getByRole('button', { name: 'First floor', exact: true }).click();
+  await goToFloor(page, 'First floor');
   await page.getByLabel('Search furniture').fill('sofa');
   await page.getByTestId('catalogue-sofa-3').click();
   await clickPlan(page, { x: 2200, y: 4300 });
