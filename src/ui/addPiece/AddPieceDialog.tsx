@@ -86,7 +86,7 @@ export function AddPieceDialog({ onClose }: { onClose: () => void }) {
         )}
         {manual ? (
           <>
-            <ManualForm initialName={phase.k === 'input' ? detectInput(text, false).text : ''} onAdd={finish} />
+            <ManualForm initialName={phase.k === 'input' ? detectInput(text, false).text : ''} onAdd={finish} onCancel={onClose} />
             {ai && (
               <button type="button" className="link-btn" onClick={() => setManual(false)}>
                 Use a link or photo instead
@@ -95,6 +95,7 @@ export function AddPieceDialog({ onClose }: { onClose: () => void }) {
           </>
         ) : phase.k === 'result' ? (
           <PieceResult
+            onCancel={onClose}
             desc={phase.desc}
             source={{ text: phase.input.text, ...(phase.input.url ? { url: phase.input.url } : {}), kind: phase.input.kind }}
             onChange={(desc) => setPhase({ ...phase, desc })}
@@ -127,11 +128,13 @@ export function AddPieceDialog({ onClose }: { onClose: () => void }) {
             )}
           </>
         )}
-        <div className="modal-actions">
-          <button title="Close without adding (Esc)" type="button" className="btn" onClick={onClose}>
-            Cancel
-          </button>
-        </div>
+        {!manual && phase.k !== 'result' && (
+          <div className="modal-actions">
+            <button title="Close without adding (Esc)" type="button" className="btn" onClick={onClose}>
+              Cancel
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

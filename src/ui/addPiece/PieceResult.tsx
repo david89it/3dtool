@@ -23,7 +23,7 @@ function sizeLine(w: number, d: number, h: number, round: boolean, units: 'metri
 }
 
 /** What Claude found: name, sizes she can still change, colour, and where the sizes came from. */
-export function PieceResult({ desc, source, onChange, onAdd }: { desc: ItemDescription; source: PieceSource; onChange: (d: ItemDescription) => void; onAdd: (place: boolean) => void }) {
+export function PieceResult({ desc, source, onChange, onAdd, onCancel }: { desc: ItemDescription; source: PieceSource; onChange: (d: ItemDescription) => void; onAdd: (place: boolean) => void; onCancel?: () => void }) {
   const units = useStore((s) => s.units);
   const base = CATALOGUE.find((c) => c.id === desc.baseItemId);
   const round = !!base && isRound(base);
@@ -82,7 +82,7 @@ export function PieceResult({ desc, source, onChange, onAdd }: { desc: ItemDescr
         </p>
       )}
       {desc.notes && <p className="note">{desc.notes}</p>}
-      <PieceButtons disabled={!desc.name.trim()} onPlace={() => onAdd(true)} onSave={() => onAdd(false)} />
+      <PieceButtons disabled={!desc.name.trim()} onPlace={() => onAdd(true)} onSave={() => onAdd(false)} onCancel={onCancel} />
     </div>
   );
 }

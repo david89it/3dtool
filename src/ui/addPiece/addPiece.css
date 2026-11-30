@@ -98,3 +98,22 @@
 .piece-actions {
   justify-content: flex-end;
 }
+/* Cancel sits on the left of the same row as Save and Place. */
+.piece-actions .piece-cancel {
+  margin-right: auto;
+}
+/* An estimate is a gentle nudge, not an error. */
+.piece-found .note.warn {
+  color: var(--text-muted, #6b6f76);
+}
+.piece-found .note.warn::after {
+  content: '';
+}
+.piece-found .swatch-chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}

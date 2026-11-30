@@ -31,7 +31,7 @@ const CLEAR_FIELDS: Field[] = [
 ];
 
 /** Name, shape, sizes and group: the plain form, for when she types the sizes herself or has no Claude key. */
-export function ManualForm({ initialName = '', onAdd }: { initialName?: string; onAdd: (item: CatalogueItem, place: boolean) => void }) {
+export function ManualForm({ initialName = '', onAdd, onCancel }: { initialName?: string; onAdd: (item: CatalogueItem, place: boolean) => void; onCancel?: () => void }) {
   const units = useStore((s) => s.units);
   const [name, setName] = useState(initialName);
   const [mount, setMount] = useState<CatalogueItem['mount']>('floor');
@@ -132,7 +132,7 @@ export function ManualForm({ initialName = '', onAdd }: { initialName?: string; 
           {error}
         </p>
       )}
-      <PieceButtons onPlace={() => submit(true)} onSave={() => submit(false)} />
+      <PieceButtons onPlace={() => submit(true)} onSave={() => submit(false)} onCancel={onCancel} />
     </form>
   );
 }
