@@ -50,12 +50,18 @@ function Shot({ job }: { job: Job }) {
 
   useLayoutEffect(() => {
     if (!cam) return;
-    (camera as THREE.PerspectiveCamera).fov = OVERVIEW_FOV;
+    const own = job.req.camera;
+    (camera as THREE.PerspectiveCamera).fov = own ? own.fovV : OVERVIEW_FOV;
     (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
-    camera.position.copy(cam.position);
-    camera.lookAt(cam.centre);
+    if (own) {
+      camera.position.set(...own.position);
+      camera.lookAt(new THREE.Vector3(...own.target));
+    } else {
+      camera.position.copy(cam.position);
+      camera.lookAt(cam.centre);
+    }
     camera.updateMatrixWorld();
-  }, [cam, camera]);
+  }, [cam, camera, job.req.camera]);
 
   useFrame(({ scene }) => {
     if (done.current) return;
@@ -83,7 +89,7 @@ function Shot({ job }: { job: Job }) {
       <color attach="background" args={['#ece8e1']} />
       {/* Soft sky light and one warm sun, as in the 3D view (without the slow image-based fill). */}
       <hemisphereLight args={['#f6f4ef', '#e6dfd3', 1.5]} />
-      <ambientLight intensity={0.3} />
+      <ambientLight intensity={job.req.camera ? 0.7 : 0.3} />
       <directionalLight position={[centre.x + 14, centre.y + 22, centre.z + 12]} intensity={2.2} color="#fff4e2" />
       {visible.map((L) => (
         <LevelMesh
@@ -91,7 +97,7 @@ function Shot({ job }: { job: Job }) {
           level={L}
           project={project}
           lightsOn={false}
-          cutHeight={L.id === level.id || L.elevation >= level.elevation - 1 ? CUTAWAY_HEIGHT : undefined}
+          cutHeight={!job.req.camera && (L.id === level.id || L.elevation >= level.elevation - 1) ? CUTAWAY_HEIGHT : undefined}
         />
       ))}
       <SoftGround min={[min.x * MM, min.y * MM]} max={[max.x * MM, max.y * MM]} y={Math.min(...visible.map((l) => l.elevation)) * MM} />

@@ -9,6 +9,7 @@ import { TextField } from './shared';
 import { SlopeSection } from './SlopeSection';
 import { FinishPanel } from '../../view3d/FinishPanel';
 import { useSurvey } from '../viewMode';
+import { StartRoom } from '../starters/StartRoom';
 
 /** The loft is the one floor with sloped ceilings; elsewhere the controls stay out of the way until Survey. */
 const isLoftLike = (level: Level, room: Level['rooms'][number]) => (room.slopes?.length ?? 0) > 0 || /loft|attic/i.test(level.name);
@@ -29,6 +30,7 @@ export function RoomPanel({ level, roomId }: { level: Level; roomId: string }) {
           <h2>{room.name || 'Room'}</h2>
           <span className="muted">{detected ? formatArea(detected.area, units) : ''}</span>
         </div>
+        {detected && <StartRoom level={level} room={room} detected={detected} />}
         <div className="room-finishes">
           <FinishPanel level={level} roomId={roomId} onPickRoom={(id) => useStore.getState().select({ kind: 'room', id })} />
         </div>

@@ -1,138 +1,143 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { useStore, type Mode } from '../model/store';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useStore } from '../model/store';
 import { markTourSeen } from '../model/persistence';
-import { PUBLIC_BUILD } from '../model/firstRun';
+import { useClaude } from '../advice/claudeStatus';
+import { nextStep, snapOf, TOUR_STEPS, type TourSnap } from '../tour/steps';
+import './tour.css';
 
-interface Step {
-  mode: Mode;
-  /** CSS selector of the control the card points at. */
-  target: string;
-  title: string;
-  body: string;
-}
+const getSnap = (): TourSnap => snapOf(useStore.getState(), useStore.getState().adviceKeySaved);
 
-export const TOUR_STEPS: Step[] = [
-  {
-    mode: 'plan',
-    target: '[data-tour="view-switch"]',
-    title: '1 · Set the scale',
-    body: PUBLIC_BUILD
-      ? 'Design keeps the plan calm. Switch to Survey to import a plan image, then click “Set scale” and click two points whose real distance you know.'
-      : 'Design keeps the plan calm. Switch to Survey to see the floorplan underneath and its scale. If you import a new one, click “Set scale”, then click two points whose real distance you know.',
-  },
-  {
-    mode: 'plan',
-    target: '[data-tour="draw-walls"]',
-    title: '2 · Trace walls',
-    body: 'Choose “Draw walls” and click to place corners. Lines snap straight and to existing corners. Click any measurement on the plan to type an exact length.',
-  },
-  {
-    mode: 'plan',
-    target: '[aria-label="Doors and windows"]',
-    title: '3 · Open a wall',
-    body: 'Drag a door, window or opening onto a wall. To open the kitchen into the reception, click that wall and choose “Open up this wall”.',
-  },
-  {
-    mode: 'furnish',
-    target: '[data-tour="furnish-search"]',
-    title: '4 · Add furniture',
-    body: 'Search for anything, like “wall bed” or “bike”, then drag it onto the plan. The shaded areas show the space it needs, and Checks tell you when things are too tight.',
-  },
-  {
-    mode: '3d',
-    target: '[data-tour="mode-3d"]',
-    title: '5 · Walk through',
-    body: 'Press Tab or choose 3D to see the flat in 3D. Choose “Walk” to look around at eye height, with W A S D or the arrow keys. Stairs take you up and down.',
-  },
-];
-
-function useTargetRect(selector: string | undefined, tick: number) {
+function useTargetRect(selectors: string[] | undefined, tick: number) {
   const [rect, setRect] = useState<DOMRect | null>(null);
   useLayoutEffect(() => {
-    if (!selector) return;
-    let frame = 0;
+    if (!selectors) return;
     const update = () => {
-      const el = document.querySelector(selector);
+      const el = selectors.map((q) => document.querySelector(q)).find((e) => !!e);
       setRect(el ? el.getBoundingClientRect() : null);
     };
     update();
-    // Panels can mount a moment after the mode switch.
-    frame = window.setTimeout(update, 120);
+    // Panels can mount a moment after the mode switch or a selection.
+    const timer = window.setTimeout(update, 150);
     window.addEventListener('resize', update);
     return () => {
-      window.clearTimeout(frame);
+      window.clearTimeout(timer);
       window.removeEventListener('resize', update);
     };
-  }, [selector, tick]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectors?.join('|'), tick]);
   return rect;
 }
 
-/** First-run tour: five short cards pointing at the real controls. It never blocks the plan. */
+/** Closes the tour and remembers it was seen (finished or skipped). */
+export function closeTour() {
+  useStore.getState().setTourStep(null);
+  void markTourSeen();
+}
+
+/**
+ * First-run tour. Each card asks her to do one thing and moves on by itself when she has.
+ * It never blocks the plan, can be skipped at any time, and restarts from Menu > Help.
+ */
 export function Tour() {
   const step = useStore((s) => s.tourStep);
-  const mode = useStore((s) => s.mode);
-  const s = step === null ? undefined : TOUR_STEPS[step];
-  const rect = useTargetRect(s?.target, (step ?? 0) * 10 + (mode === s?.mode ? 1 : 0));
+  const selection = useStore((s) => s.selection);
+  const claude = useClaude();
+  const def = step === null ? undefined : TOUR_STEPS[step];
+  const from = useRef<TourSnap | null>(null);
+  const [done, setDone] = useState(false);
+  const rect = useTargetRect(def?.target, (step ?? 0) * 10 + (selection ? 1 : 0) + (done ? 2 : 0));
 
+  const advance = useCallback(() => {
+    const cur = useStore.getState().tourStep;
+    if (cur === null) return;
+    const next = nextStep(cur, getSnap());
+    if (next === null) closeTour();
+    else useStore.getState().setTourStep(next);
+  }, []);
+
+  // Arriving at a step: skip it if it is already true, otherwise switch mode and remember where she started.
   useEffect(() => {
-    if (s && useStore.getState().mode !== s.mode) useStore.getState().setMode(s.mode);
-  }, [s]);
+    setDone(false);
+    from.current = null;
+    if (step === null || !def) return;
+    if (def.skip?.(getSnap())) {
+      advance();
+      return;
+    }
+    if (def.mode && useStore.getState().mode !== def.mode) useStore.getState().setMode(def.mode);
+    from.current = getSnap();
+  }, [step, def, advance]);
 
-  if (step === null || !s) return null;
+  // Watching for her to do it.
+  useEffect(() => {
+    if (!def) return;
+    const check = () => {
+      if (from.current && def.done(getSnap(), from.current)) setDone(true);
+    };
+    check();
+    return useStore.subscribe(check);
+  }, [def]);
 
-  const close = () => {
-    useStore.getState().setTourStep(null);
-    void markTourSeen();
-  };
-  const last = step === TOUR_STEPS.length - 1;
+  // A short "Nice." before the next card.
+  useEffect(() => {
+    if (!done) return;
+    const t = window.setTimeout(advance, 900);
+    return () => window.clearTimeout(t);
+  }, [done, advance]);
 
-  // Card beside the target if there is room, otherwise below it; always on screen.
+  if (step === null || !def) return null;
+
+  const beside = !!rect && rect.width < window.innerWidth * 0.6;
   const W = 340;
-  let left = 24;
-  let top = 140;
-  if (rect) {
-    const roomRight = window.innerWidth - rect.right > W + 24;
-    left = roomRight ? rect.right + 16 : Math.max(16, Math.min(rect.left, window.innerWidth - W - 16));
-    top = roomRight ? Math.max(76, Math.min(rect.top, window.innerHeight - 260)) : Math.min(rect.bottom + 12, window.innerHeight - 260);
-  }
+  const roomRight = beside && window.innerWidth - rect!.right > W + 24;
+  const style: React.CSSProperties = beside
+    ? {
+        width: W,
+        left: roomRight ? rect!.right + 16 : Math.max(16, Math.min(rect!.left, window.innerWidth - W - 16)),
+        top: roomRight ? Math.max(76, Math.min(rect!.top, window.innerHeight - 300)) : Math.min(rect!.bottom + 12, window.innerHeight - 300),
+      }
+    : { width: W, left: 16, bottom: 16 };
 
   return (
     <div className="tour-layer" aria-live="polite">
-      {rect && (
-        <div
-          className="tour-ring"
-          style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }}
-        />
+      {beside && rect && (
+        <div className="tour-ring" style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }} />
       )}
-      <div className="tour-card" role="dialog" aria-label="Quick tour" style={{ left, top, width: W }} data-testid="tour">
+      <div className={done ? 'tour-card done' : 'tour-card'} role="dialog" aria-label="Quick tour" style={style} data-testid="tour" data-step={def.id}>
         <div className="tour-progress" aria-hidden>
           {TOUR_STEPS.map((_, i) => (
-            <span key={i} className={i === step ? 'dot on' : 'dot'} />
+            <span key={i} className={i === step ? 'dot on' : i < step ? 'dot past' : 'dot'} />
           ))}
         </div>
-        <h2>{s.title}</h2>
-        <p>{s.body}</p>
+        <h2>{def.title}</h2>
+        <p>{def.body}</p>
+        {def.optional ? (
+          done || claude.connected ? (
+            <p className="tour-ask ok">Connected. Claude is ready.</p>
+          ) : null
+        ) : (
+          <p className={done ? 'tour-ask ok' : 'tour-ask'} data-testid="tour-ask">
+            {done ? 'Nice.' : def.ask}
+          </p>
+        )}
         <div className="modal-actions">
-          <button title="Close the tour. It stays in the Menu" className="btn" onClick={close}>
+          <button title="Close the tour. It stays in the Menu under Help" className="btn" onClick={closeTour}>
             Skip tour
           </button>
-          {step > 0 && (
-            <button title="Go back one step" className="btn" onClick={() => useStore.getState().setTourStep(step - 1)}>
-              Back
+          {def.optional ? (
+            <>
+              <button className="btn" onClick={closeTour}>
+                Not now
+              </button>
+              <button className="btn primary" onClick={() => useStore.getState().setSettingsOpen(true)} title="Add your Claude key in Settings">
+                Connect Claude
+              </button>
+            </>
+          ) : (
+            <button className="btn" title="Move on without doing this one" onClick={advance}>
+              Skip this step
             </button>
           )}
-          <button
-            className="btn primary"
-            title={last ? 'Close the tour and start tracing' : 'Next step of the tour'}
-            onClick={() => {
-              if (last) {
-                close();
-                useStore.getState().setMode('plan');
-              } else useStore.getState().setTourStep(step + 1);
-            }}
-          >
-            {last ? 'Start planning' : 'Next'}
-          </button>
         </div>
       </div>
     </div>

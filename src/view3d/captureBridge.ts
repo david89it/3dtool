@@ -14,6 +14,8 @@ export interface OverviewRequest {
   levelId: string;
   width?: number;
   height?: number;
+  /** A camera inside the flat (world metres) instead of the overview: full-height walls, no cut-away. */
+  camera?: { position: [number, number, number]; target: [number, number, number]; fovV: number };
 }
 
 export const view3dBridge: {

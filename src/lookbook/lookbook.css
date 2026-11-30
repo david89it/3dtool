@@ -1,0 +1,238 @@
+/* The look-book: warm paper, a serif headline, big pictures and a lot of white space.
+   Pages use the print pack's .print-page box (A4 landscape) so printing works the same way. */
+
+.look-root .look-progress {
+  display: block;
+  width: 220px;
+  height: 6px;
+  margin-top: var(--sp-2, 8px);
+  accent-color: var(--c-accent, #3457d5);
+}
+.print-page.look-page {
+  --look-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --look-ink: #26231f;
+  --look-soft: #7a746a;
+  background: #fbf9f5;
+  color: var(--look-ink);
+  font-size: 10.5pt;
+  height: 190mm;
+  padding: 12mm 14mm;
+}
+.look-page h1,
+.look-page h2 {
+  font-family: var(--look-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.look-page h3 {
+  margin: 0 0 2mm;
+  font-size: 8.5pt;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--look-soft);
+}
+.look-kicker {
+  margin: 0 0 2mm;
+  font-size: 8.5pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--look-soft);
+}
+.look-small {
+  margin: 0;
+  font-size: 9.5pt;
+  color: var(--look-soft);
+}
+
+/* Cover */
+.look-cover {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 14mm;
+  align-items: stretch;
+}
+.look-cover-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.look-cover h1 {
+  margin: 0;
+  font-size: 40pt;
+  line-height: 1.08;
+}
+.look-rule {
+  width: 22mm;
+  height: 0;
+  margin: 8mm 0 5mm;
+  border-top: 1.5px solid var(--look-ink);
+}
+.look-date {
+  margin: 0 0 3mm;
+  font-family: var(--look-serif);
+  font-size: 14pt;
+}
+.look-cover-pic {
+  background: #ece7de;
+  overflow: hidden;
+}
+.look-cover-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* A room */
+.look-room {
+  display: grid;
+  grid-template-columns: 118mm 1fr;
+  grid-template-rows: auto 1fr auto;
+  column-gap: 9mm;
+  row-gap: 4mm;
+}
+.look-room header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 5mm;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e3ddd1;
+  padding-bottom: 3mm;
+}
+.look-room header .look-kicker {
+  flex-basis: 100%;
+  margin: 0;
+}
+.look-room h2 {
+  margin: 0;
+  font-size: 26pt;
+  line-height: 1.1;
+}
+.look-area {
+  margin: 0;
+  color: var(--look-soft);
+}
+.look-pic {
+  margin: 0;
+}
+.look-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.look-pic figcaption {
+  margin-top: 1mm;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--look-soft);
+}
+.look-plan img {
+  border: 1px solid #e3ddd1;
+  background: #ffffff;
+}
+.look-wait {
+  display: grid;
+  place-items: center;
+  min-height: 30mm;
+  margin: 0;
+  background: #f1ede5;
+  color: var(--look-soft);
+  font-size: 9pt;
+}
+.look-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  min-width: 0;
+}
+.look-finishes dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5mm 5mm;
+  align-items: start;
+}
+.look-finishes dt {
+  color: var(--look-soft);
+  font-size: 9pt;
+  padding-top: 0.4mm;
+}
+.look-finishes dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 5mm;
+}
+.look-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5mm;
+}
+.look-chip {
+  width: 5mm;
+  height: 5mm;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  flex: none;
+}
+.look-stills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3mm;
+  align-content: start;
+  min-width: 0;
+}
+.look-stills .look-hero {
+  grid-column: 1 / -1;
+}
+.look-furniture {
+  grid-column: 1 / -1;
+  border-top: 1px solid #e3ddd1;
+  padding-top: 3mm;
+}
+.look-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 3;
+  column-gap: 8mm;
+  font-size: 9pt;
+  line-height: 1.35;
+}
+.look-items li {
+  display: block;
+  margin: 0 0 1.2mm;
+  break-inside: avoid;
+}
+.look-item-name {
+  display: block;
+  font-weight: 600;
+}
+.look-item-meta {
+  display: block;
+  color: var(--look-soft);
+}
+.look-item-meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #c9c2b4;
+}
+
+@media print {
+  .print-page.look-page {
+    height: 188mm;
+    padding: 6mm 4mm;
+    overflow: hidden;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .look-pic img,
+  .look-cover-pic img,
+  .look-chip {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

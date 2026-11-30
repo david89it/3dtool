@@ -16,6 +16,8 @@ A short map of the code and the habits that keep it easy to change. Start with
 | `src/print` | The engineer and landlord pack. `PrintPack.tsx` composes; `usePackState.ts` has the data hooks; `pages/` is one component per page; `pack.ts` and `compare.ts` are pure logic. |
 | `src/view3d` | 3D scene, walk physics, finishes. Smart camera maths `cameraViews.ts` (walk start, room stills), `overviewFit.ts` (overview camera), `itemLooks.ts` (default furniture materials), `quality.ts` (automatic quality), `ViewsPanel`, `WalkMiniPlan`. |
 | `src/advice`, `src/report`, `src/import`, `src/sitemeasure` | Optional Claude advice (`claudeStatus.ts`: the shared `useClaude()` entry point), report-a-problem, scan and DXF import, on-site measuring. |
+| `src/starters`, `src/tour`, `src/lookbook` | Room starters (`recipes.ts` layouts as data, `plan.ts` deterministic rule-checked placement), the first-run tour steps (pure), and the look-book (`data.ts` pure, media hook, pages). Their UI is `ui/starters/`, `ui/Tour.tsx` and `lookbook/Lookbook.tsx`. |
+| `src/editor2d/ghost` | A generic ghost preview of draft furniture with Use this / Cancel (`showGhost`). |
 | `e2e` | One Playwright spec per feature. |
 
 ## Conventions
@@ -57,6 +59,9 @@ A short map of the code and the habits that keep it easy to change. Start with
   table in `canvas/tools.ts`. Pointer, wheel or keyboard handling goes in a
   hook in `src/editor2d/canvas/`, not back into `PlanCanvas.tsx`.
 - **A top-bar button or menu entry.** `src/ui/topbar/` (`AppMenu.tsx` for the Menu, `ShareMenu.tsx` for Share). Keep the bar to name, floors, Ask bar, undo/redo, Share and Menu.
+- **A starter layout.** Add a `Variant` to `src/starters/recipes.ts` (pieces in a wall frame), and a case to `starters.test.ts`. Rooms are matched by name in `roomKindOf`.
+- **A tour step.** Add a `TourStep` to `src/tour/steps.ts` with a `done` check on `TourSnap`, and a case to `steps.test.ts`.
+- **Furniture an assistant proposes.** Call `showGhost` from `src/editor2d/ghost` with draft `PlacedItem`s; do not draw your own preview.
 - **A feature in the Ask or search bar.** Call `registerAskExtension` (`src/ui/askBar.ts`) once at start-up: `commands()` adds palette actions, `freeText(query)` offers to handle typed words (shown as an *Ask* row).
 - **Survey-only detail.** Read `useSurvey()` / `isSurvey()` (`src/ui/viewMode.ts`); Design is the default and must stay calm.
 - **A design token.** `src/ui/tokens.css`; use the variables in new CSS rather than raw colours.

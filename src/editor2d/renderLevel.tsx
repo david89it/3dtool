@@ -12,12 +12,13 @@ import { useStore } from '../model/store';
 import { computeJoints } from '../geometry/joints';
 import { detectRooms } from '../geometry/rooms';
 import { wallDimensions } from '../geometry/dimensions';
-import { fitView, type View } from './view';
+import { fitRect, fitView, type View } from './view';
 import { RoomFills } from './layers/RoomLayer';
 import { RoofShapes } from './layers/RoofLayer';
 import { WallShapes } from './layers/WallLayer';
 import { StairShapes } from './layers/StairLayer';
 import { OverlayLayer } from './layers/OverlayLayer';
+import { ItemShapes } from './layers/ItemLayer';
 import { openingLabels, type OpeningLabel } from './openingLabels';
 import { COLORS, FONT } from './theme';
 
@@ -32,6 +33,12 @@ export interface RenderOptions {
    * polygons in plan mm. Drawn as dashed red outlines over the plan.
    */
   ghostWalls?: Vec2[][];
+  /** Zoom to this outline (plan mm), e.g. one room, instead of the whole floor. */
+  focus?: Vec2[];
+  /** Draw the furniture too (the look-book does; the print pack does not). */
+  furniture?: boolean;
+  /** Leave out the wall lengths and scale bar for a calmer picture. */
+  clean?: boolean;
 }
 
 /** A floor with nothing but its walls, notes and stairs in view (no photo, no "measure me" pins). */
@@ -41,6 +48,12 @@ function printable(level: Level): Level {
 
 export function hasPrintableWalls(level: Level): boolean {
   return level.walls.length > 0;
+}
+
+function boundsOf(pts: Vec2[]): { min: Vec2; max: Vec2 } {
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  return { min: { x: Math.min(...xs), y: Math.min(...ys) }, max: { x: Math.max(...xs), y: Math.max(...ys) } };
 }
 
 function ScaleBar({ view, height }: { view: View; height: number }) {
@@ -78,15 +91,21 @@ function PrintScene({
   height,
   onStage,
   ghostWalls,
+  focus,
+  furniture,
+  clean,
 }: {
   ghostWalls?: Vec2[][];
+  focus?: Vec2[];
+  furniture?: boolean;
+  clean?: boolean;
   level: Level;
   project: Project;
   width: number;
   height: number;
   onStage: (s: Konva.Stage | null) => void;
 }) {
-  const view = fitView(level, width, height);
+  const view = focus && focus.length > 0 ? fitRect(boundsOf(focus), width, height, 40) : fitView(level, width, height);
   const joints = computeJoints(level);
   const rooms = detectRooms(level, joints);
   const dims = wallDimensions(level, joints, rooms);
@@ -106,6 +125,7 @@ function PrintScene({
         <Group x={view.x} y={view.y} scaleX={view.scale} scaleY={view.scale}>
           <RoomFills level={level} rooms={rooms} translucent={false} />
           <RoofShapes level={level} rooms={rooms} scale={view.scale} />
+          {furniture && <ItemShapes level={level} project={project} selectedIds={[]} showClearances={false} showAllClearances={false} ghost={null} />}
           <WallShapes level={level} joints={joints} ghost={null} />
           <StairShapes stairs={level.stairs} project={project} />
           {(ghostWalls ?? []).map((pts, i) => (
@@ -132,12 +152,12 @@ function PrintScene({
           selection={null}
           overlay={{}}
           showMarkers={false}
-          showDims
-          openingLabels={labels}
+          showDims={!clean}
+          openingLabels={clean ? [] : labels}
           ghost={null}
           minLabelPx={22}
         />
-        <ScaleBar view={view} height={height} />
+        {!clean && <ScaleBar view={view} height={height} />}
       </Layer>
     </Stage>
   );
@@ -160,7 +180,7 @@ export async function renderLevelImage(levelId: string, opts: RenderOptions): Pr
   try {
     flushSync(() => {
       root.render(
-        <PrintScene level={level} project={project} width={opts.width} height={opts.height} onStage={(s) => void (stage = s)} ghostWalls={opts.ghostWalls} />,
+        <PrintScene level={level} project={project} width={opts.width} height={opts.height} onStage={(s) => void (stage = s)} ghostWalls={opts.ghostWalls} focus={opts.focus} furniture={opts.furniture} clean={opts.clean} />,
       );
     });
     const st = stage as Konva.Stage | null;

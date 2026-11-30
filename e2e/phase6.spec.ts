@@ -32,14 +32,11 @@ test('phase 6: the tour runs on first visit and is remembered', async ({ page })
   page.on('pageerror', (e) => errors.push(e.message));
   await freshStart(page, '');
   const tour = page.getByTestId('tour');
-  await expect(tour).toContainText('Set the scale');
-  await tour.getByRole('button', { name: 'Next' }).click();
-  await expect(tour).toContainText('Trace walls');
-  await tour.getByRole('button', { name: 'Next' }).click();
-  await expect(tour).toContainText('Open a wall');
-  await expect(page.getByRole('button', { name: 'Plan', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await tour.getByRole('button', { name: 'Back' }).click();
-  await expect(tour).toContainText('Trace walls');
+  await expect(tour).toContainText('Pick a floor');
+  // The tour waits for her to do the thing; "Skip this step" moves on without it.
+  await tour.getByRole('button', { name: 'Skip this step' }).click();
+  await expect(tour).toContainText('Tap a room');
+  await expect(page.getByRole('button', { name: 'Furnish and finish', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await tour.getByRole('button', { name: 'Skip tour' }).click();
   await expect(tour).toHaveCount(0);
   await page.waitForTimeout(300);
@@ -48,7 +45,7 @@ test('phase 6: the tour runs on first visit and is remembered', async ({ page })
   await expect(page.getByTestId('tour')).toHaveCount(0);
   // It can be started again from the Menu.
   await menuItem(page, 'Show the tour again');
-  await expect(page.getByTestId('tour')).toContainText('Set the scale');
+  await expect(page.getByTestId('tour')).toContainText('Pick a floor');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('tour')).toHaveCount(0);
   expect(errors).toEqual([]);

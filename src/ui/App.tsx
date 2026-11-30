@@ -25,6 +25,7 @@ import { SettingsDialog } from './SettingsDialog';
 import { ChecksPanel } from './checks/ChecksPanel';
 import { ErrorBoundary, SelectionBoundary } from './ErrorBoundary';
 import { Tour } from './Tour';
+import { GhostBar } from '../editor2d/ghost';
 import { Shortcuts } from './Shortcuts';
 import { markTourSeen } from '../model/persistence';
 import { useSiteMeasure } from '../sitemeasure/state';
@@ -36,6 +37,7 @@ import { CopyReminder } from './CopyReminder';
 import { TabOverlay } from './TabOverlay';
 import { isEditorTab, useTabRole } from '../model/tabLock';
 import { usePrint } from '../print/state';
+import { useLookbook } from '../lookbook/state';
 
 // three.js only loads when she first opens 3D, so the plan editor starts fast.
 const View3D = lazy(() => import('../view3d/View3D').then((m) => ({ default: m.View3D })));
@@ -96,6 +98,13 @@ function DeferredPalette() {
       <CommandPalette />
     </Deferred>
   );
+}
+
+const Lookbook = lazy(() => import('../lookbook/Lookbook').then((m) => ({ default: m.Lookbook })));
+
+function DeferredLookbook() {
+  const open = useLookbook((s) => s.open);
+  return <Deferred when={open}>{<Lookbook />}</Deferred>;
 }
 
 function DeferredPrint() {
@@ -278,6 +287,7 @@ export function App() {
       <Toasts />
       <SettingsDialog />
       <Tour />
+      <GhostBar />
       <Shortcuts />
       <EmptyStart />
       <CopyReminder />
@@ -287,6 +297,7 @@ export function App() {
       <DeferredPalette />
     </div>
     <DeferredPrint />
+    <DeferredLookbook />
     <TabOverlay />
     </>
   );

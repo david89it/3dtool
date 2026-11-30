@@ -78,7 +78,7 @@ The screen was rebuilt around her goal ("make this flat lovely and check it is s
 | Advice mode | **Checks**: the button with the badge count, top right of the mode strip. It opens a panel over the plan (Esc closes it) and never changes mode |
 | Budget (£ button) | **Budget** button next to Checks. Two parts: *Your spend* (only prices you typed) and *What to order* (quantities) |
 | Layout pill | Unchanged |
-| File menu, Versions, Settings, units, Help, Report a problem | One **Menu** (the dots, top right). **Share** (next to it) has *Print or save as PDF*, *Export this floor as a picture* and *Save a copy* |
+| File menu, Versions, Settings, units, Help, Report a problem | One **Menu** (the dots, top right). **Share** (next to it) has *Look-book (PDF)*, *Print or save as PDF*, *Export this floor as a picture* and *Save a copy* |
 | The search icon | The **Ask or search…** bar (Ctrl/⌘ K). Features can plug into it, see `src/ui/askBar.ts` |
 | "Start again from the agent's plan" | Settings → Advanced |
 | m / ft buttons | Menu → Units (also in Settings) |
@@ -88,6 +88,12 @@ The screen was rebuilt around her goal ("make this flat lovely and check it is s
 **Item details** put the look (colour) and size first. Cost, shop, link and status are folded under **Buying** (it shows the price when set). Without a Claude key, Furnish shows one *Describe with Claude…* button that opens Settings.
 
 **Budget.** There are no built-in prices. The headline reads "£X from N priced items · M items without a price" and only adds what you typed (item prices, £ per litre of paint, £ per m² of each floor in use). Rows without a price say "add a price". *What to order* lists wall and ceiling m², litres of paint per room and flooring m² to buy including waste; quantities from estimated walls start with ≈. Spare money is a separate line, a percentage of what you priced.
+
+**Start this room.** In Furnish & finish, select a room with fewer than three pieces and the right panel offers *Start this room*: two to four furnished layouts that suit its name (living room: sofa, coffee table, rug, armchair and TV unit; bedroom: bed, bedsides and wardrobe; dining room: a table for four or six, or a round one, with chairs; office: desk, chair and shelving; kitchen: a dining nook if there is space). Click one to see it as a faint preview on the plan, then *Use this* or *Cancel*. Pieces go against the longest free wall, clear of door swings, the space in front of doors, windows and what is already there. One Undo takes the whole layout back.
+
+**First-run tour.** The first time, a small card asks you to do six things, one at a time, and moves on when you have: pick a floor, tap a room, try a starter (or add a sofa), drag or rotate a piece, change the floor finish, open 3D. The last card is optional: *Connect Claude*, so you can describe a room and have Claude furnish it. *Skip tour* (or Esc) closes it for good; Menu → Help → *Show the tour again* restarts it.
+
+**Look-book.** Share → *Look-book (PDF)…* builds a magazine-style document: a cover with the project name and date, then a page per room with the plan, three photographs from the 3D views, the floor and wall finishes, and the furniture list. Prices and shop links appear only for pieces where you entered them. It takes a few seconds to a minute to take the pictures (a bar shows progress); then *Print or save as PDF* and choose Save as PDF.
 
 **Touch.** Controls are 36 px with a mouse and 44 px on anything touched (`html.is-touch`, `tokens.css`).
 
@@ -205,7 +211,7 @@ mark things to measure on site; the right panel lists them per floor.
 
 | Do this | How |
 | --- | --- |
-| Quick tour | Shows on the first visit (5 short steps). File → *Show the tour again* repeats it |
+| Quick tour | Shows on the first visit (it asks you to do each step). Menu → Help → *Show the tour again* repeats it |
 | Keyboard shortcuts | Press **?** or the **?** button in the top bar. Esc closes |
 | Compare layouts | *Options ▾* next to the floor tabs → *Duplicate as a new option*. Switch between Option A and Option B from the same menu; rename or delete an option there |
 | 3D overview | Walls are cut away at 1.2 m so you can see in. Untick *Cut-away walls* for full height. Walk always uses full height |

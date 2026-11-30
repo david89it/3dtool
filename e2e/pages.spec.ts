@@ -60,10 +60,10 @@ test('public site starts empty, the tour works, and nothing private is in it', a
   // The first-run tour still works.
   const tour = page.getByTestId('tour');
   await expect(tour).toBeVisible();
-  await expect(tour).toContainText('1 · Set the scale');
-  await expect(tour).not.toContainText('already underneath');
-  await tour.getByRole('button', { name: 'Next' }).click();
-  await expect(tour).toContainText('2 · Trace walls');
+  // One floor and no rooms: it starts by asking her to draw a room.
+  await expect(tour).toContainText('Draw your first room');
+  await tour.getByRole('button', { name: 'Skip this step' }).click();
+  await expect(tour).toContainText('Tap a room');
   await tour.getByRole('button', { name: 'Skip tour' }).click();
   await expect(tour).toBeHidden();
 

@@ -2,6 +2,7 @@ import { useStore } from '../../model/store';
 import { downloadDataUrl, safeFileName } from '../../model/persistence';
 import { canvasApi } from '../../editor2d/canvasApi';
 import { usePrint } from '../../print/state';
+import { useLookbook } from '../../lookbook/state';
 import { saveCopyToFile } from '../saveCopy';
 import { IconShare } from '../icons';
 import { MenuItem, PopMenu } from './PopMenu';
@@ -13,7 +14,7 @@ function exportFloorPng() {
   if (url) downloadDataUrl(url, `${safeFileName(s.project.name)}-${safeFileName(level?.name ?? 'plan')}.png`);
 }
 
-/** Share: the print pack and picture export for now; a look-book joins them later. */
+/** Share: the look-book, the engineer's print pack, a picture of the floor, or a copy of the plan. */
 export function ShareMenu() {
   return (
     <PopMenu
@@ -31,6 +32,15 @@ export function ShareMenu() {
     >
       {(close) => (
         <>
+          <MenuItem
+            title="A magazine-style PDF: a page per room with photos, finishes and furniture"
+            onPick={() => {
+              close();
+              useLookbook.getState().setOpen(true);
+            }}
+          >
+            Look-book (PDF)…
+          </MenuItem>
           <MenuItem
             onPick={() => {
               close();

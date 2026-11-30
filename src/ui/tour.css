@@ -1,0 +1,91 @@
+/* First-run tour: a calm card that asks for one thing at a time. */
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.tour-ring {
+  position: fixed;
+  border: 2px solid var(--c-accent);
+  border-radius: var(--r-md);
+  box-shadow: 0 0 0 6px var(--c-accent-soft);
+  transition: all var(--t) var(--ease);
+}
+.tour-card {
+  position: fixed;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-width: calc(100vw - 2 * var(--sp-4));
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+}
+.tour-card h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-strong);
+}
+.tour-card p {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+.tour-card .tour-ask {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-accent);
+  font-weight: var(--fw-medium);
+}
+.tour-card .tour-ask::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: tour-pulse 1.4s ease-in-out infinite;
+}
+.tour-card .tour-ask.ok {
+  color: var(--c-ok);
+}
+.tour-card .tour-ask.ok::before {
+  animation: none;
+}
+.tour-card .modal-actions {
+  margin-top: var(--sp-1);
+}
+.tour-progress {
+  display: flex;
+  gap: var(--sp-2);
+}
+.tour-progress .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-line-strong);
+}
+.tour-progress .dot.past {
+  background: var(--c-accent-line);
+}
+.tour-progress .dot.on {
+  background: var(--c-accent);
+}
+@keyframes tour-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-ring {
+    transition: none;
+  }
+  .tour-card .tour-ask::before {
+    animation: none;
+  }
+}

@@ -5,7 +5,7 @@ file-size conventions are in [`docs/architecture.md`](docs/architecture.md). It 
 purpose: read this, then only the files your task names. Update the
 "State" and "Log" sections at the end of every piece of work.
 
-Last updated: 2026-11-30, after the v2 shell (wave A).
+Last updated: 2026-11-30, after v2 wave D (starters, tour, look-book).
 
 ## 1. What this is
 
@@ -267,6 +267,7 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 
 ## 8. Log (newest first, one line each)
 
+- 2026-11-30 · v2 wave D (onboarding and starters). **Room starters**: `src/starters/` (`recipes.ts` the layouts as data, `frame.ts` wall frames, `plan.ts` deterministic placement checked by the rules engine, `index.ts` `startersFor`), shown as "Start this room" cards in the room details (`ui/starters/*`) when a room has fewer than 3 pieces. **Ghost preview**: `src/editor2d/ghost/` is generic (`showGhost({ title, items, onKeep })`; `GhostLayer` in `PlanStage`, `GhostBar` in `App`); Use this is one undo step. **Tour**: `src/tour/steps.ts` (pure steps and "did she do it" checks) and `ui/Tour.tsx`: floor, draw a room (only on an empty plan), tap a room, starter or sofa, drag, floor finish, 3D, then optional Connect Claude; remembered per browser, `?notour` suppresses it, restart in Menu > Help. **Look-book**: Share > Look-book (PDF) (`src/lookbook/`: `data.ts` pure, `useLookbookMedia.ts` plan crops via `renderLevelImage({ focus, furniture, clean })` and three stills per room through `Offscreen3D` with the new `camera` option and `roomStills`, print styles reused). Tests: `starters.test.ts`, `steps.test.ts`, `lookbook/data.test.ts`, `e2e/onboarding.spec.ts`; pictures `docs/v2/D-*.png`. See DECISIONS.
 - 2026-11-30 · v2-A shell · Slim top bar (`ui/TopBar.tsx` + `ui/topbar/*`: name, floors, Ask bar, Undo/Redo, Share, Menu), three modes (`Mode = 'plan' | 'furnish' | '3d'`; Plan merges Trace and Openings via `editor2d/tools/planSelectTool.ts`), Checks as a floating panel with a badge (`ui/checks/*`, `checksUi.ts`), Budget as an overlay, Design/Survey switch (`ui/viewMode.ts`, localStorage `flatplan.viewmode`), room finishes in the room details in Furnish & finish (reuses `view3d/FinishPanel`; tapping bare floor in Furnish selects the room), item details with Buying folded (`itempanel/BuyingSection.tsx`), Start again in Settings > Advanced, the Claude-key note replaced by a *Describe with Claude…* button, Ask bar extension point (`ui/askBar.ts`), design tokens (`tokens.css`, `controls.css`, `shell.css`), calmer plan colours (`editor2d/theme.ts`). Owner decision applied: **no built-in prices** (`model/costs.ts`): totals add only prices she typed; Budget split into *Your spend* and *What to order*; headline "£X from N priced items · M items without a price"; old saved prices equal to the old defaults count as unset. Tests: `e2e/v2-shell.spec.ts`, `askBar.test.ts`, `costs.test.ts`; pictures in `docs/v2/A-*.png`. See DECISIONS.
 - 2026-11-30 · v2 wave B (3D delight). Walk starts in the chosen (else biggest)
   room at the door, facing the longest view or a window (`cameraViews.ts`), with

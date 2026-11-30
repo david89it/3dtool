@@ -46,7 +46,11 @@ export function fitView(level: Level | undefined, width: number, height: number)
     const c = b ? b.min : { x: 0, y: 0 };
     b = { min: { x: c.x - 4000, y: c.y - 3000 }, max: { x: c.x + 4000, y: c.y + 3000 } };
   }
-  const pad = 70;
+  return fitRect(b, width, height);
+}
+
+/** A view that fits a rectangle of the plan (mm) in a picture of this size, with a margin. */
+export function fitRect(b: { min: Vec2; max: Vec2 }, width: number, height: number, pad = 70): View {
   const w = Math.max(1, b.max.x - b.min.x);
   const h = Math.max(1, b.max.y - b.min.y);
   const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min((width - pad * 2) / w, (height - pad * 2) / h)));

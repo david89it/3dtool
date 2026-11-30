@@ -20,6 +20,7 @@ import { OverlayLayer } from '../layers/OverlayLayer';
 import { ItemOverlay, ItemShapes } from '../layers/ItemLayer';
 import { HighlightShapes } from '../layers/HighlightLayer';
 import { GuideShapes } from '../layers/GuideLayer';
+import { GhostLayer } from '../ghost/GhostLayer';
 
 interface Props {
   stageRef: RefObject<Konva.Stage | null>;
@@ -69,6 +70,7 @@ export function PlanStage(p: Props) {
               showAllClearances={p.showAllClearances}
               ghost={itemGhost}
             />
+            <GhostLayer project={project} levelId={level.id} />
             <WallShapes
               level={level}
               joints={derived.joints}

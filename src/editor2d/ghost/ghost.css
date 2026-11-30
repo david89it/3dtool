@@ -1,0 +1,47 @@
+/* The bar under a ghost preview: what is shown, and Cancel / Use this. */
+.ghost-bar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-5);
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: min(640px, calc(100vw - 2 * var(--sp-4)));
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+  animation: ghost-in var(--t) var(--ease);
+}
+.ghost-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.ghost-text strong {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-strong);
+}
+.ghost-text span {
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+@media (max-width: 560px) {
+  .ghost-bar {
+    flex-wrap: wrap;
+  }
+  .ghost-text {
+    flex-basis: 100%;
+  }
+}
