@@ -267,6 +267,17 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 
 ## 8. Log (newest first, one line each)
 
+- 2026-11-30 · v2 wave B (3D delight). Walk starts in the chosen (else biggest)
+  room at the door, facing the longest view or a window (`cameraViews.ts`), with
+  a mini-plan to jump rooms. "Views": three stills per room (doorway/corner,
+  corner, raised magazine view; 65 degree lens) plus "Take photos of this room".
+  Furniture gets default real materials (`itemLooks.ts`; a finish or tint still
+  wins). Overview is a ~40 degree fitted view (`overviewFit.ts`) with a soft
+  contact shadow instead of a ground slab. Quality is automatic (`quality.ts`:
+  device check plus FPS sampling; `QualitySetting` / `useQualitySetting()` are for
+  Menu > Settings). Daylight is folded. `src/advice/claudeStatus.ts` has
+  `useClaude()`. Print pack uses the same lighting and camera fit.
+
 - 2026-11-28 · layouts · Per-floor layouts she can try: pill on the plan (`ui/layouts/LayoutPill.tsx`) with Try an alternative, rename, make main (`model/layouts.ts`), delete, and key L to flip; side-by-side Compare (`CompareView.tsx`). Built on the old options (`schemes.ts`, names now "Layout A"). Tests `layouts.test.ts`, `e2e/layouts.spec.ts`. See DECISIONS.
 - 2026-11-28 · floors · Fixed blocky patches on walls in 3D: z-fighting between the seed's chimney walls and the chimney piece (piece materials now use polygon offset), plus shadow bias that follows the texel size (`view3d/shadowBias.ts`). Floor patterns for wood: straight, wide plank, herringbone, chevron, basket weave, with direction (`Room.floorPattern/floorAngle`, `model/floorPatterns.ts`, `view3d/floorTextures.ts`, `FloorPatternPicker.tsx`, Floor tab in Finishes); budget adds extra wood and a laying note. Tests `floorPatterns.test.ts`, `shadowBias.test.ts`, `e2e/floorpattern.spec.ts`; pictures in `docs/render/`.
 - 2026-11-27 · refactor · No behaviour change. Split the big files: rules registry into `rules/groups/*`, Inspector into `ui/inspector/*`, ItemPanel into `ui/itempanel/*`, PlanCanvas into hooks and parts in `editor2d/canvas/*`, PrintPack into `print/pages/*` plus `usePackState.ts`, TopBar into `ui/topbar/*`, Budget tabs into `ui/budget/*`, catalogue data into `catalogue/data/*`, persistence into `savedProject`/`autosave`/`projectFile`, versions into `versionImages`/`versionJobs`, seed builders into `seedBuild`. Removed unused functions. Version jobs (`runJob`, `autoSnapshot`...) now import from `model/versionJobs`. Map: `docs/architecture.md`.

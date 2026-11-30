@@ -14,8 +14,8 @@ A short map of the code and the habits that keep it easy to change. Start with
 | `src/rules` | Layout rules. `groups/<group>.ts` hold the rules, `registry.ts` joins them, `types.ts` and `helpers.ts` are shared, `engine.ts` runs them, `fixers.ts` nudges items. |
 | `src/ui` | Panels and dialogs. Big panels are folders of one component per section: `inspector/`, `itempanel/`, `budget/`, `topbar/`. The top-level file (`Inspector.tsx`, `ItemPanel.tsx`, `BudgetPanel.tsx`, `TopBar.tsx`) only chooses and composes. |
 | `src/print` | The engineer and landlord pack. `PrintPack.tsx` composes; `usePackState.ts` has the data hooks; `pages/` is one component per page; `pack.ts` and `compare.ts` are pure logic. |
-| `src/view3d` | 3D scene, walk physics, finishes. |
-| `src/advice`, `src/report`, `src/import`, `src/sitemeasure` | Optional Claude advice, report-a-problem, scan and DXF import, on-site measuring. |
+| `src/view3d` | 3D scene, walk physics, finishes. Smart camera maths `cameraViews.ts` (walk start, room stills), `overviewFit.ts` (overview camera), `itemLooks.ts` (default furniture materials), `quality.ts` (automatic quality), `ViewsPanel`, `WalkMiniPlan`. |
+| `src/advice`, `src/report`, `src/import`, `src/sitemeasure` | Optional Claude advice (`claudeStatus.ts`: the shared `useClaude()` entry point), report-a-problem, scan and DXF import, on-site measuring. |
 | `e2e` | One Playwright spec per feature. |
 
 ## Conventions

@@ -1157,3 +1157,13 @@ no guides while resizing or turning; rays do not see through gaps made by openin
 - Floor patterns are a per-room choice (`Room.floorPattern`, `Room.floorAngle`, EXTENSION). A pattern applies to wood finishes only (oak, pale oak, walnut, and the two existing herringbone and chevron floors). A room without the field gets the pattern its finish has by itself, so old projects look the same. The colour still comes from the finish.
 - Patterns: straight, wide plank, herringbone, chevron, basket weave. Direction: along, across, diagonal. Versailles was left out: its panels need borders and inlays that do not repeat as one small tile.
 - Budget: a laid pattern adds extra wood to buy (herringbone 10%, chevron 15%, basket weave 5%, on top of the cutting allowance) and a plain note that fitters usually charge more. The price per m² is still hers to set per finish. The 2D plan does not draw floor finishes, so there is no pattern hint there. Colour schemes keep the pattern and direction.
+
+## 3D delight, wave B (2026-11-30)
+
+- Walk and stills choose views by scoring sightlines (depth across the lens, a bonus for a window), never by a fixed yaw, so nobody starts facing a wall. Doors win as the start point unless they only see a wall. Furniture outlines are avoided.
+- Thumbnails for Views are drawn off screen into a render target (no flicker) but only when walls are full height (walking or in a still); in the overview, which cuts walls to 1.2 m, a small diagram shows the camera and its cone instead.
+- Furniture materials are a 3D-only look table keyed by catalogue id and kind; the plan colours and the data model are unchanged, and her finish or a described item's tint always wins.
+- The big ground plane is gone: the sun's shadow on it was the "hard slab". A blurred contact shadow sits under the flat, on a warm background.
+- Quality is Auto by default: touch/iPad, software or weak GPU, little memory or test automation start Fast; a Beautiful view under 24 fps (median, after warm-up) drops to Fast once. It never goes up by itself. A stored Fast or Beautiful is the manual override (Auto removes it).
+- Fast/Beautiful left the main panel (Advanced fold, and `<QualitySetting/>` for Settings). Daylight is a fold, closed by default.
+- Every AI feature should use `useClaude()` / `claudeClient()` (`src/advice/claudeStatus.ts`); the key still lives in `keyStore.ts`.

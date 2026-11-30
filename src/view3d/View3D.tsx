@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import type { Level } from '../model/types';
+import type { Vec2 } from '../model/types';
 import { useStore } from '../model/store';
 import { LevelMesh } from './LevelMesh';
-import { WalkRig, touchInput, walkState } from './WalkRig';
+import { WalkRig, walkState } from './WalkRig';
 import { CUTAWAY_HEIGHT, levelBoundsMm, MM } from './sceneBuild';
 import { activeLevelsResolved } from '../model/schemes';
 import { FinishPanel, type FaceSel } from './FinishPanel';
 import { wallSideRooms } from '../model/faces';
-import { wallDir } from './wallProfile';
 import { roomViewBridge, type RoomView3D } from './captureBridge';
 import { SunRig, SunHeatmap } from './SunRig';
 import { SunPanel } from './SunPanel';
@@ -19,7 +16,17 @@ import { StudioEnvironment } from './StudioEnvironment';
 import { BeautifulPost } from './postfx';
 import { PhotoRig } from './Photo';
 import { QualityPanel } from './QualityPanel';
-import { useProfile } from './quality';
+import { useProfile, useQuality } from './quality';
+import { OrbitRig, type RoomFrame } from './OrbitRig';
+import { StillRig, type StillGoal } from './StillRig';
+import { SoftGround } from './SoftGround';
+import { Probe } from './Probe';
+import { FaceHighlight } from './FaceHighlight';
+import { Joystick, LookPad } from './TouchControls';
+import { WalkMiniPlan, miniRooms } from './WalkMiniPlan';
+import { ViewsPanel } from './ViewsPanel';
+import { useRoomViews } from './useRoomViews';
+import { walkStart } from './cameraViews';
 import './view3d.css';
 
 // The plan's north offset lives in sun.ts (PLAN_UP_BEARING); re-exported here for older imports.
@@ -28,196 +35,36 @@ export { PLAN_UP_BEARING } from './sun';
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 export const compassName = (deg: number) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 
-declare global {
-  interface Window {
-    __flatplan3d?: {
-      ready: boolean;
-      fps: number;
-      camera: { x: number; y: number; z: number };
-      view: string;
-      /** Dev only: point the camera (radians) for screenshots. */
-      look: (yaw: number, pitch: number) => void;
-    };
-  }
-}
-
-function levelCentre(level: Level): THREE.Vector3 {
-  const b = levelBoundsMm(level);
-  const cx = b ? (b.min.x + b.max.x) / 2 : 0;
-  const cy = b ? (b.min.y + b.max.y) / 2 : 0;
-  return new THREE.Vector3(cx * MM, level.elevation * MM, cy * MM);
-}
-
-/** A room to look into from above (plan mm), with a counter so asking twice moves the camera twice. */
-interface RoomFrame {
-  levelId: string;
-  polygon: { x: number; y: number }[];
+type View = 'orbit' | 'walk' | 'still';
+interface Spawn {
+  stand: Vec2;
+  face: Vec2;
   n: number;
-}
-
-function OrbitRig({ level, frame }: { level: Level; frame: RoomFrame | null }) {
-  const controls = useRef<OrbitControlsImpl>(null);
-  const camera = useThree((s) => s.camera);
-  useEffect(() => {
-    // A steep three-quarter view from the front (street) side, framing the floor,
-    // or just the one room when she asked to frame it.
-    const room = frame && frame.levelId === level.id && frame.polygon.length > 0 ? frame.polygon : null;
-    let c = levelCentre(level);
-    let span: number;
-    if (room) {
-      const xs = room.map((p) => p.x);
-      const ys = room.map((p) => p.y);
-      c = new THREE.Vector3(((Math.min(...xs) + Math.max(...xs)) / 2) * MM, (level.elevation + 600) * MM, ((Math.min(...ys) + Math.max(...ys)) / 2) * MM);
-      span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * MM;
-    } else {
-      const b = levelBoundsMm(level);
-      span = b ? Math.max(b.max.x - b.min.x, b.max.y - b.min.y) * MM : 8;
-    }
-    const dist = room ? Math.max(3.5, span * 1.7) : Math.max(8, span * 1.55);
-    const pitch = ((room ? 52 : 58) * Math.PI) / 180;
-    const yaw = (20 * Math.PI) / 180; // a little from the right so walls read in depth
-    camera.position.set(
-      c.x + Math.sin(yaw) * Math.cos(pitch) * dist,
-      c.y + Math.sin(pitch) * dist,
-      c.z + Math.cos(yaw) * Math.cos(pitch) * dist,
-    );
-    camera.lookAt(c);
-    if (controls.current) {
-      controls.current.target.copy(c);
-      controls.current.update();
-    }
-  }, [level.id, camera, frame?.n]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <OrbitControls ref={controls} makeDefault maxPolarAngle={Math.PI / 2.02} minDistance={1.5} maxDistance={60} enableDamping />;
-}
-
-/** Frame counter and a small test hook (dev builds only). */
-function Probe({ view }: { view: string }) {
-  const frames = useRef(0);
-  const since = useRef(performance.now());
-  const fps = useRef(0);
-  useFrame(({ camera }) => {
-    frames.current += 1;
-    const now = performance.now();
-    if (now - since.current >= 1000) {
-      fps.current = (frames.current * 1000) / (now - since.current);
-      frames.current = 0;
-      since.current = now;
-    }
-    if (import.meta.env.DEV) {
-      window.__flatplan3d = {
-        ready: true,
-        fps: Math.round(fps.current),
-        camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
-        view,
-        look: (yaw, pitch) => camera.rotation.set(pitch, yaw, 0, 'YXZ'),
-      };
-    }
-  });
-  return null;
-}
-
-function Joystick() {
-  const base = useRef<HTMLDivElement>(null);
-  const [knob, setKnob] = useState({ x: 0, y: 0 });
-  const id = useRef<number | null>(null);
-  const update = (e: React.PointerEvent) => {
-    const r = base.current!.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2);
-    const dy = e.clientY - (r.top + r.height / 2);
-    const max = r.width / 2;
-    const l = Math.hypot(dx, dy);
-    const k = l > max ? max / l : 1;
-    setKnob({ x: dx * k, y: dy * k });
-    touchInput.move = { x: (dx * k) / max, y: -(dy * k) / max };
-  };
-  const end = () => {
-    id.current = null;
-    setKnob({ x: 0, y: 0 });
-    touchInput.move = { x: 0, y: 0 };
-  };
-  return (
-    <div
-      ref={base}
-      className="joystick"
-      aria-label="Move"
-      onPointerDown={(e) => {
-        id.current = e.pointerId;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        update(e);
-      }}
-      onPointerMove={(e) => id.current === e.pointerId && update(e)}
-      onPointerUp={end}
-      onPointerCancel={end}
-    >
-      <div className="joystick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
-    </div>
-  );
-}
-
-function LookPad() {
-  const last = useRef<{ x: number; y: number } | null>(null);
-  return (
-    <div
-      className="lookpad"
-      aria-label="Look around"
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        last.current = { x: e.clientX, y: e.clientY };
-      }}
-      onPointerMove={(e) => {
-        if (!last.current) return;
-        touchInput.look.dx += e.clientX - last.current.x;
-        touchInput.look.dy += e.clientY - last.current.y;
-        last.current = { x: e.clientX, y: e.clientY };
-      }}
-      onPointerUp={() => (last.current = null)}
-      onPointerCancel={() => (last.current = null)}
-    />
-  );
-}
-
-/** A thin tinted sheet over the selected wall face, drawn only while a face is selected (never on hover). */
-function FaceHighlight({ level, face, cut }: { level: Level; face: FaceSel; cut?: number }) {
-  const wall = level.walls.find((w) => w.id === face.wallId);
-  const spec = useMemo(() => {
-    if (!wall) return null;
-    const { a, d, length } = wallDir(level, wall);
-    if (length < 1) return null;
-    const h = Math.min(wall.height ?? level.ceilingHeight, cut ?? Infinity);
-    const sign = face.side === 'L' ? 1 : -1;
-    const n = { x: -d.y * sign, y: d.x * sign };
-    const off = wall.thickness / 2 + 4;
-    const mid = { x: a.x + d.x * (length / 2) + n.x * off, y: a.y + d.y * (length / 2) + n.y * off };
-    return {
-      position: [mid.x * MM, (level.elevation + h / 2) * MM, mid.y * MM] as [number, number, number],
-      // The plane's normal (+z) must point out of the face: yaw so +z maps to (n.x, n.y) in (x, z).
-      rotationY: Math.atan2(n.x, n.y),
-      size: [length * MM, h * MM] as [number, number],
-    };
-  }, [level, wall, face.side, cut]);
-  if (!spec) return null;
-  return (
-    <mesh position={spec.position} rotation={[0, spec.rotationY, 0]} raycast={() => null} renderOrder={5}>
-      <planeGeometry args={spec.size} />
-      <meshBasicMaterial color="#2563eb" transparent opacity={0.28} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
-    </mesh>
-  );
 }
 
 export function View3D() {
   const project = useStore((s) => s.project);
   const levelId = useStore((s) => s.levelId);
   const level = project.levels.find((l) => l.id === levelId) ?? project.levels[0];
-  const [view, setView] = useState<'orbit' | 'walk'>('orbit');
+  const [view, setView] = useState<View>('orbit');
   const [lightsOn, setLightsOn] = useState(false);
   const [roomId, setRoomId] = useState<string | null>(null);
   const [face, setFace] = useState<FaceSel | null>(null);
   const [locked, setLocked] = useState(false);
   const [cutaway, setCutaway] = useState(true);
   const [frame, setFrame] = useState<RoomFrame | null>(null);
-  const [spawn, setSpawn] = useState<{ stand: { x: number; y: number }; face: { x: number; y: number }; n: number } | null>(null);
+  const [spawn, setSpawn] = useState<Spawn | null>(null);
+  const [goal, setGoal] = useState<StillGoal | null>(null);
+  const [activeStill, setActiveStill] = useState<number | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNote, setPhotoNote] = useState('');
   const profile = useProfile();
+  const quality = useQuality((s) => s.quality);
   const touch = useMemo(() => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches, []);
+
+  const views = useRoomViews(level, project, roomId, view !== 'orbit');
+  const viewsRef = useRef(views);
+  viewsRef.current = views;
 
   useEffect(() => {
     const onChange = () => setLocked(!!document.pointerLockElement);
@@ -227,12 +74,25 @@ export function View3D() {
 
   useEffect(() => () => void (window.__flatplan3d = undefined), []);
 
+  /** Stand in a room at the door, facing its longest view or a window. */
+  const walkIn = (room: NonNullable<typeof views.room> | undefined, fallback?: { stand: Vec2; face: Vec2 }) => {
+    const s = room ? walkStart(level, room, views.blockers) : fallback;
+    setSpawn(s ? { ...s, n: Date.now() } : null);
+    setGoal(null);
+    setActiveStill(null);
+    setView('walk');
+  };
+
   // "Frame this room" and "Walk in here" from the plan arrive through the bridge.
   useEffect(() => {
     const take = (r: RoomView3D) => {
       if (r.levelId !== level.id) return;
-      if (r.kind === 'walk' && r.stand && r.face) {
-        setSpawn({ stand: r.stand, face: r.face, n: Date.now() });
+      if (r.kind === 'walk') {
+        const v = viewsRef.current;
+        const key = JSON.stringify(r.polygon);
+        const room = v.detected.find((d) => JSON.stringify(d.inner) === key);
+        const s = room ? walkStart(level, room, v.blockers) : r.stand && r.face ? { stand: r.stand, face: r.face } : null;
+        setSpawn(s ? { ...s, n: Date.now() } : null);
         setView('walk');
       } else if (r.kind === 'frame') {
         setFrame({ levelId: r.levelId, polygon: r.polygon, n: Date.now() });
@@ -246,30 +106,50 @@ export function View3D() {
     return () => {
       if (roomViewBridge.handler === take) roomViewBridge.handler = null;
     };
-  }, [level.id]);
+  }, [level.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const goToStill = (i: number) => {
+    const still = viewsRef.current.stills[i];
+    if (!still) return;
+    setGoal({ still, floorMm: level.elevation, n: Date.now() });
+    setActiveStill(i);
+    setView('still');
+  };
+
+  const takePhotos = async () => {
+    setPhotoBusy(true);
+    setPhotoNote('Taking three photos…');
+    const saved = await views.takePhotos(goToStill, quality);
+    setPhotoNote(saved === views.stills.length ? `Saved ${saved} photos. Check your downloads.` : 'Sorry, the photos could not be made on this device. Try Fast quality under Advanced.');
+    setPhotoBusy(false);
+  };
 
   // In the overview, hide floors above the one she is looking at so she can see in.
   // Only the active option of each floor is built (compare mode).
   const shown = useMemo(() => activeLevelsResolved(project), [project]);
-  const visible = useMemo(
-    () => (view === 'walk' ? shown : shown.filter((l) => l.elevation <= level.elevation + 1)),
-    [view, shown, level.elevation],
-  );
+  const visible = useMemo(() => (view !== 'orbit' ? shown : shown.filter((l) => l.elevation <= level.elevation + 1)), [view, shown, level.elevation]);
   // Cut-away: in the overview, walls stop at 1.2 m so rooms and furniture read clearly.
   const cut = view === 'orbit' && cutaway ? CUTAWAY_HEIGHT : undefined;
-  const centre = useMemo(() => levelCentre(level), [level]);
+  const footprint = useMemo(() => {
+    const b = levelBoundsMm(level);
+    return {
+      min: [(b?.min.x ?? 0) * MM, (b?.min.y ?? 0) * MM] as [number, number],
+      max: [(b?.max.x ?? 0) * MM, (b?.max.y ?? 0) * MM] as [number, number],
+      y: Math.min(...visible.map((l) => l.elevation), level.elevation) * MM,
+    };
+  }, [level, visible]);
   // What the sun's shadow camera must cover: the floors in view, in world metres.
   const shadowBox = useMemo(() => {
-    const b = levelBoundsMm(level);
     const lo = Math.min(...visible.map((l) => l.elevation), level.elevation);
     const pad = 500;
     return new THREE.Box3(
-      new THREE.Vector3(((b?.min.x ?? 0) - pad) * MM, lo * MM, ((b?.min.y ?? 0) - pad) * MM),
-      new THREE.Vector3(((b?.max.x ?? 0) + pad) * MM, (level.elevation + level.ceilingHeight) * MM, ((b?.max.y ?? 0) + pad) * MM),
+      new THREE.Vector3(footprint.min[0] - pad * MM, lo * MM, footprint.min[1] - pad * MM),
+      new THREE.Vector3(footprint.max[0] + pad * MM, (level.elevation + level.ceilingHeight) * MM, footprint.max[1] + pad * MM),
     );
-  }, [level, visible]);
+  }, [level, visible, footprint]);
 
   if (!level) return null;
+  const still = view === 'still' && goal ? goal.still : null;
 
   return (
     <div className="view3d" data-testid="view3d">
@@ -283,6 +163,14 @@ export function View3D() {
             // Neutral tone mapping keeps paint and timber colours true to the swatches.
             gl.toneMapping = THREE.NeutralToneMapping;
             gl.toneMappingExposure = 0.85;
+            // Automatic quality: a software or very basic graphics chip means Fast.
+            try {
+              const ctx = gl.getContext();
+              const ext = ctx.getExtension('WEBGL_debug_renderer_info');
+              if (ext) useQuality.getState().noteGpu(String(ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL)));
+            } catch {
+              /* the chip stays unknown */
+            }
           }}
         >
           <StudioEnvironment />
@@ -314,30 +202,23 @@ export function View3D() {
             />
           ))}
           {face && face.levelId === level.id && <FaceHighlight level={level} face={face} cut={cut} />}
-          {/* Ground plane around the building */}
-          <mesh rotation-x={-Math.PI / 2} position={[centre.x, -0.02, centre.z]} receiveShadow>
-            <planeGeometry args={[80, 80]} />
-            <meshStandardMaterial color="#c8c5bf" roughness={1} envMapIntensity={0.5} />
-          </mesh>
-          {view === 'orbit' ? (
-            <OrbitRig level={level} frame={frame} />
-          ) : (
-            <WalkRig
-              levels={shown}
-              project={project}
-              startLevel={level}
-              spawn={spawn}
-              touch={!!touch}
-              onLevelChange={(id) => useStore.getState().setLevel(id)}
-            />
+          {view === 'orbit' && <SoftGround min={footprint.min} max={footprint.max} y={footprint.y} />}
+          {view === 'orbit' && <OrbitRig level={level} frame={frame} cut={!!cut} lowest={footprint.y / MM} />}
+          {view === 'still' && goal && <StillRig goal={goal} />}
+          {view === 'walk' && (
+            <WalkRig levels={shown} project={project} startLevel={level} spawn={spawn} touch={!!touch} onLevelChange={(id) => useStore.getState().setLevel(id)} />
           )}
           <Probe view={view} />
         </Canvas>
 
         <div className="view3d-hud" role="status">
-          {view === 'orbit' ? (
-            <span>Drag to turn, scroll or pinch to zoom. Click a floor to choose its finish.</span>
-          ) : (
+          {view === 'orbit' && <span>Drag to turn, scroll or pinch to zoom. Click a floor to choose its finish.</span>}
+          {view === 'still' && still && (
+            <span>
+              <strong>{still.label}</strong> · {views.roomName}
+            </span>
+          )}
+          {view === 'walk' && (
             <span>
               <strong>{level.name}</strong> ·{' '}
               {touch
@@ -347,12 +228,24 @@ export function View3D() {
                   : 'Click the view to look around with the mouse. W A S D or arrow keys to walk.'}
             </span>
           )}
-          {view === 'walk' && (
+          {view === 'still' && still && (
+            <button
+              className="btn small"
+              onClick={() => {
+                setSpawn({ stand: still.eye, face: { x: still.eye.x + still.dir.x * 1000, y: still.eye.y + still.dir.y * 1000 }, n: Date.now() });
+                setView('walk');
+              }}
+            >
+              Look around from here
+            </button>
+          )}
+          {view !== 'orbit' && (
             <button className="btn small" onClick={() => setView('orbit')}>
               Back to overview
             </button>
           )}
         </div>
+        {view === 'walk' && <WalkMiniPlan rooms={miniRooms(level, views.detected)} onGo={(r) => walkIn(r)} />}
         {view === 'walk' && touch && (
           <>
             <LookPad />
@@ -368,26 +261,28 @@ export function View3D() {
             <button title="Look at the flat from outside" role="radio" aria-checked={view === 'orbit'} className={view === 'orbit' ? 'on' : ''} onClick={() => setView('orbit')}>
               Overview
             </button>
-            <button title="Walk through the flat at eye height" role="radio" aria-checked={view === 'walk'} className={view === 'walk' ? 'on' : ''} onClick={() => { setSpawn(null); setView('walk'); }}>
+            <button title="Walk through the flat at eye height" role="radio" aria-checked={view === 'walk'} className={view === 'walk' ? 'on' : ''} onClick={() => walkIn(views.room)}>
               Walk
             </button>
           </div>
           <p className="note">
-            {view === 'walk'
-              ? 'You walk at about 1.4 m/s with your eyes 1.6 m above the floor. Stairs take you between floors.'
-              : 'Floors above this one are hidden so you can see in. Tab goes back to the plan.'}
+            {view === 'walk' ? 'Your eyes are 1.6 m above the floor. Stairs take you between floors.' : 'Floors above this one are hidden so you can see in. Tab goes back to the plan.'}
           </p>
-          {view === 'orbit' && (
-            <label className="toggle">
-              <input type="checkbox" checked={cutaway} onChange={(e) => setCutaway(e.target.checked)} data-testid="cutaway" />
-              Cut-away walls (1.2 m high)
-            </label>
-          )}
         </section>
 
-        <QualityPanel levelName={level.name} />
+        <ViewsPanel
+          roomName={views.roomName}
+          poly={views.room?.inner ?? []}
+          stills={views.stills}
+          thumbs={views.thumbs}
+          active={view === 'still' ? activeStill : null}
+          busy={photoBusy}
+          note={photoNote}
+          onPick={goToStill}
+          onPhotos={() => void takePhotos()}
+        />
 
-        <SunPanel project={project} level={level} lightsOn={lightsOn} onLights={setLightsOn} />
+        <QualityPanel levelName={level.name} cutaway={cutaway} onCutaway={setCutaway} />
 
         <FinishPanel
           level={level}
@@ -399,6 +294,8 @@ export function View3D() {
           face={face}
           onFace={setFace}
         />
+
+        <SunPanel project={project} level={level} lightsOn={lightsOn} onLights={setLightsOn} />
       </aside>
     </div>
   );

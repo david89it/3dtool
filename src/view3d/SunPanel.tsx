@@ -90,8 +90,10 @@ export function SunPanel({
   };
 
   return (
-    <section className="panel-section" aria-label="Daylight">
-      <h2>Daylight</h2>
+    <details className="panel-section fold" aria-label="Daylight" data-testid="daylight">
+      <summary data-testid="daylight-summary">
+        <h2>Daylight and sun hours</h2>
+      </summary>
       <div className="radio-list" role="radiogroup" aria-label="Sun">
         <label className="toggle">
           <input type="radio" name="sun-mode" checked={ui.mode === 'real'} onChange={() => set({ mode: 'real' })} data-testid="sun-real" />
@@ -167,7 +169,7 @@ export function SunPanel({
         Ceiling lights on
       </label>
       <SunHours project={project} level={level} />
-    </section>
+    </details>
   );
 }
 

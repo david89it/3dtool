@@ -48,7 +48,22 @@ const TOKENS: Record<string, Token> = {
   masonry: { color: '#e9e6df', roughness: 0.95, tex: 'plaster', bump: 0.4 },
   joinery: { color: '#e7e1d6', roughness: 0.45, clearcoat: 0.2 },
   hinoki: { color: '#dcc092', roughness: 0.6, tex: 'wood', bump: 0.25 },
+  // Defaults for furniture (see itemLooks.ts): a pale oak, a darker walnut, upholstery in
+  // warm neutrals, and metal that is brushed or brass rather than mirror-bright.
+  oak: { color: '#cfa972', roughness: 0.5, tex: 'wood', bump: 0.25, clearcoat: 0.2 },
+  walnut: { color: '#80583a', roughness: 0.5, tex: 'wood', bump: 0.25, clearcoat: 0.25 },
+  oatmeal: { color: '#cdc1aa', roughness: 1, tex: 'fabric', bump: 1.2 },
+  stonegrey: { color: '#aba59b', roughness: 1, tex: 'fabric', bump: 1.2 },
+  sage: { color: '#97a68c', roughness: 1, tex: 'fabric', bump: 1.2 },
+  clay: { color: '#b98462', roughness: 1, tex: 'fabric', bump: 1 },
+  charcoal: { color: '#585d63', roughness: 1, tex: 'fabric', bump: 1 },
+  brushed: { color: '#c2c4c8', roughness: 0.42, metalness: 0.9 },
+  brass: { color: '#c6a661', roughness: 0.32, metalness: 0.95 },
+  blackmetal: { color: '#2d3034', roughness: 0.45, metalness: 0.7 },
 };
+
+/** Is there a material for this token? (For tests and the look table.) */
+export const hasToken = (token: string): boolean => token in TOKENS;
 
 const tokenCache = new Map<string, THREE.Material>();
 

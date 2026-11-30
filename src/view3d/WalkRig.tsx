@@ -11,6 +11,7 @@ import { add, mul } from '../geometry/vec';
 import { eyeHeightFor, floorHeightAt, headroomAllows, levelObstacles, levelUnderFeet, resolveCollision, stairRamps, WALK_SPEED, type Obstacles } from './walkPhysics';
 import { slopeZones, zoneHeightAt, type SlopeZone } from '../geometry/roof';
 import { biggestRoom, MM } from './sceneBuild';
+import { DEFAULT_FOV } from './OrbitRig';
 
 const scratch = new THREE.Vector3();
 
@@ -24,6 +25,8 @@ export const walkState = {
   pos: { x: 0, y: 0 } as Vec2,
   feet: 0,
   levelId: '',
+  /** Which way you face (radians; forward at yaw t is (-sin t, -cos t) on the plan), for the mini-plan. */
+  yaw: 0,
 };
 
 const KEYS: Record<string, [number, number]> = {
@@ -77,11 +80,15 @@ export function WalkRig({ levels, project, startLevel, touch, onLevelChange, spa
     walkState.pos = spawn ? { ...spawn.stand } : room ? { ...room.label } : { x: 0, y: 0 };
     walkState.feet = startLevel.elevation;
     walkState.levelId = startLevel.id;
+    const lens = camera as THREE.PerspectiveCamera;
+    lens.fov = DEFAULT_FOV;
+    lens.updateProjectionMatrix();
     camera.rotation.order = 'YXZ';
     // Forward at yaw t is (-sin t, -cos t) on the plan.
     const yaw = spawn ? Math.atan2(-(spawn.face.x - spawn.stand.x), -(spawn.face.y - spawn.stand.y)) : 0;
     camera.rotation.set(0, yaw, 0);
     look.current = { yaw, pitch: 0 };
+    walkState.yaw = yaw;
     camera.position.set(walkState.pos.x * MM, (walkState.feet + eyeHeightFor(headroomAt(walkState.pos, walkState.feet))) * MM, walkState.pos.y * MM);
     // On entering Walk, and again when "Walk in here" sends a new place to stand.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,6 +149,7 @@ export function WalkRig({ levels, project, startLevel, touch, onLevelChange, spa
     }
     walkState.feet = floorHeightAt(walkState.pos, walkState.feet, levels, ramps);
     camera.position.set(walkState.pos.x * MM, (walkState.feet + eyeHeightFor(headroomAt(walkState.pos, walkState.feet))) * MM, walkState.pos.y * MM);
+    walkState.yaw = camera.rotation.y;
     const now = levelUnderFeet(walkState.feet, levels);
     if (now && now.id !== walkState.levelId) {
       walkState.levelId = now.id;

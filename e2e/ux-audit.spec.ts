@@ -37,6 +37,8 @@ async function audit(page: Page): Promise<Finding[]> {
       if (r.width === 0 || r.height === 0) return false;
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+      // Inside a closed <details> (folded panel sections) nothing is shown.
+      if (typeof el.checkVisibility === 'function' && !el.checkVisibility()) return false;
       return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
     };
     const describe = (el: Element) => {
