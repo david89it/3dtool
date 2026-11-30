@@ -268,6 +268,16 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 ## 8. Log (newest first, one line each)
 
 - 2026-11-30 · v2-A shell · Slim top bar (`ui/TopBar.tsx` + `ui/topbar/*`: name, floors, Ask bar, Undo/Redo, Share, Menu), three modes (`Mode = 'plan' | 'furnish' | '3d'`; Plan merges Trace and Openings via `editor2d/tools/planSelectTool.ts`), Checks as a floating panel with a badge (`ui/checks/*`, `checksUi.ts`), Budget as an overlay, Design/Survey switch (`ui/viewMode.ts`, localStorage `flatplan.viewmode`), room finishes in the room details in Furnish & finish (reuses `view3d/FinishPanel`; tapping bare floor in Furnish selects the room), item details with Buying folded (`itempanel/BuyingSection.tsx`), Start again in Settings > Advanced, the Claude-key note replaced by a *Describe with Claude…* button, Ask bar extension point (`ui/askBar.ts`), design tokens (`tokens.css`, `controls.css`, `shell.css`), calmer plan colours (`editor2d/theme.ts`). Owner decision applied: **no built-in prices** (`model/costs.ts`): totals add only prices she typed; Budget split into *Your spend* and *What to order*; headline "£X from N priced items · M items without a price"; old saved prices equal to the old defaults count as unset. Tests: `e2e/v2-shell.spec.ts`, `askBar.test.ts`, `costs.test.ts`; pictures in `docs/v2/A-*.png`. See DECISIONS.
+- 2026-11-30 · v2 wave B (3D delight). Walk starts in the chosen (else biggest)
+  room at the door, facing the longest view or a window (`cameraViews.ts`), with
+  a mini-plan to jump rooms. "Views": three stills per room (doorway/corner,
+  corner, raised magazine view; 65 degree lens) plus "Take photos of this room".
+  Furniture gets default real materials (`itemLooks.ts`; a finish or tint still
+  wins). Overview is a ~40 degree fitted view (`overviewFit.ts`) with a soft
+  contact shadow instead of a ground slab. Quality is automatic (`quality.ts`:
+  device check plus FPS sampling; `QualitySetting` / `useQualitySetting()` are for
+  Menu > Settings). Daylight is folded. `src/advice/claudeStatus.ts` has
+  `useClaude()`. Print pack uses the same lighting and camera fit.
 
 - 2026-11-28 · layouts · Per-floor layouts she can try: pill on the plan (`ui/layouts/LayoutPill.tsx`) with Try an alternative, rename, make main (`model/layouts.ts`), delete, and key L to flip; side-by-side Compare (`CompareView.tsx`). Built on the old options (`schemes.ts`, names now "Layout A"). Tests `layouts.test.ts`, `e2e/layouts.spec.ts`. See DECISIONS.
 - 2026-11-28 · floors · Fixed blocky patches on walls in 3D: z-fighting between the seed's chimney walls and the chimney piece (piece materials now use polygon offset), plus shadow bias that follows the texel size (`view3d/shadowBias.ts`). Floor patterns for wood: straight, wide plank, herringbone, chevron, basket weave, with direction (`Room.floorPattern/floorAngle`, `model/floorPatterns.ts`, `view3d/floorTextures.ts`, `FloorPatternPicker.tsx`, Floor tab in Finishes); budget adds extra wood and a laying note. Tests `floorPatterns.test.ts`, `shadowBias.test.ts`, `e2e/floorpattern.spec.ts`; pictures in `docs/render/`.

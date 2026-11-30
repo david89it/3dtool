@@ -40,6 +40,8 @@ async function audit(page: Page, min: number): Promise<Finding[]> {
       if (cs.visibility === 'hidden' || cs.display === 'none') return false;
       // The inside of a folded section (Buying) is not on screen until she opens it.
       if (el.closest('details:not([open])') && el.tagName !== 'SUMMARY') return false;
+      // Inside a closed <details> (folded panel sections) nothing is shown.
+      if (typeof el.checkVisibility === 'function' && !el.checkVisibility()) return false;
       return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
     };
     const describe = (el: Element) => {

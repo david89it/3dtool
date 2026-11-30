@@ -21,7 +21,9 @@ test('real sun: midsummer, time slider, sun hours per room', async ({ page }) =>
   await expect(page.getByTestId('view3d')).toBeVisible({ timeout: 30_000 });
   await page.waitForFunction(() => (window as any).__flatplan3d?.ready, null, { timeout: 30_000 });
 
-  // Real sun is the default; pick midsummer.
+  // Daylight is folded away by default; open it. Real sun is the default; pick midsummer.
+  await expect(page.getByTestId('daylight')).not.toHaveAttribute('open', '');
+  await page.getByTestId('daylight-summary').click();
   await expect(page.getByTestId('sun-real')).toBeChecked();
   await page.getByTestId('sun-date-summer').click();
   await expect(page.getByTestId('sun-date-input')).toHaveValue(/-06-21$/);
