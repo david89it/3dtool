@@ -174,6 +174,7 @@ export function newPlacedItem(cat: CatalogueItem, pos: Vec2, rotationDeg = 0): P
     ...(names.length ? { state: names[0] } : {}),
     ...(cat.price !== undefined ? { price: cat.price } : {}),
     ...(cat.source?.kind === 'link' && cat.source.url ? { link: cat.source.url } : {}),
+    ...(cat.measureNote && cat.source && cat.source.sizeConfidence !== 'stated' ? { estimated: true } : {}),
   };
 }
 

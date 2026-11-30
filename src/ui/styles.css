@@ -1691,24 +1691,6 @@ kbd {
   color: #7c3aed;
 }
 
-/* Describe a piece (Furnish panel) */
-.describe-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #fff;
-}
-.describe-text {
-  resize: vertical;
-  min-height: 56px;
-  font: inherit;
-}
-.describe-hint {
-  margin: 0;
-}
 .link-btn {
   padding: 0;
   border: 0;
@@ -1718,25 +1700,6 @@ kbd {
   cursor: pointer;
   font: inherit;
   min-height: 44px;
-}
-.describe-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.describe-title {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-}
-.describe-colour {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 .note.warn {
   color: var(--danger);

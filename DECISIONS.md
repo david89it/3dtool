@@ -1199,6 +1199,16 @@ no guides while resizing or turning; rays do not see through gaps made by openin
 - **Floor tabs.** The tabs that fit show, the rest go under "More floors"; the current floor is always visible. Widths are measured from an invisible copy of the tabs.
 
 
+## Add your own piece: one entry, one box (owner request)
+- **One button, "＋ Add your own piece", at the top of Furnish.** It replaces "Describe with Claude…" and "Add custom item…". Wording check: the list group stays "Your items", the mode stays "Furnish & finish", and the empty-search note says "add your own piece".
+- **One smart input instead of separate fields.** The kind is detected, not asked for: a shop page link (web_fetch), a picture link (URL image block, including image CDNs such as Shopify files, Cloudinary and Contentful), a dropped, pasted or chosen photo or screenshot (base64 JPEG, long edge at most 1568 px, which is the size Claude reads at full detail), or words. A photo may carry words. A page link next to a photo sends both because she gave both; otherwise a page link sends no picture and a photo wins over a picture link, so only one image is ever sent.
+- **One line of guidance, never more.** Default "Best results: the shop's product page link — we read the exact sizes." It changes with the input (photo: sizes are not visible; page link; sizes typed; Pinterest).
+- **Pinterest is refused before any request** (nothing can be read there): the line says so as soon as the link is typed. Blocked or unreadable shop pages say "That shop doesn't let us read its page. Drop a screenshot of the product page instead — it works just as well." and the Choose photo button turns primary. A screenshot of a product page works because the prompt tells Claude to read printed names and sizes and mark them `stated`.
+- **Estimates are marked the existing way:** "≈" in the headline and "measure me" in the source line, plus `measureNote` on the item and `estimated` on the placed piece (the same convention as the chimney breast). Once she types a size herself it counts as hers and the mark goes.
+- **No key:** the box is replaced by the sizes form (name, shape, W/D/H, group; price, stands on and space needed are under "More options"). The hint "Connect Claude to read links and photos" opens Settings. "Enter sizes myself" is always available. Both forms of the item are built by the shared `catalogue/customItem.ts` (round tables, drums, wall pieces), not duplicated.
+- **Model unchanged:** `FAST_MODEL`, `server-side-fallback-2026-07-01`, `fallbacks: 'default'`, `effort: low` with a JSON schema, the `pause_turn` loop (3 turns), JSON from the last text block.
+- **"Place it" arms placement** like any catalogue item; "Save to Your items" only keeps it (the old behaviour).
+
 ## Which Claude model does what, and prompt caching (owner decision)
 - **Claude Opus 5.5 (`ADVICE_MODEL`):** "Furnish this room" (spatial reasoning, where a bad layout breaks the experience) and the floor advice.
 - **Claude Sonnet 5.5 (`FAST_MODEL`):** photo → colours, Ask bar commands, and sizing from a description or shop link. These are reading-and-converting jobs into a fixed JSON format.

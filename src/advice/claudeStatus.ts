@@ -18,6 +18,9 @@ import { ADVICE_MODEL, loadApiKey } from './keyStore';
 /** What to show beside an AI button while there is no key. */
 export const CONNECT_CLAUDE = 'Connect Claude to use this';
 
+/** The same, beside the "Add your own piece" box. */
+export const CONNECT_CLAUDE_READ = 'Connect Claude to read links and photos';
+
 /** Thrown by `client()` when no key is saved. The message is plain words for a toast. */
 export class ClaudeNotConnected extends Error {
   constructor() {

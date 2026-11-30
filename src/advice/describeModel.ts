@@ -37,6 +37,8 @@ export interface ItemDescription {
 
 export interface DescribeInput {
   text: string;
+  /** A photo or screenshot (already resized), sent to Claude as a base64 image. */
+  photo?: { b64: string; mime: string };
   /** A direct picture link, sent to Claude as an image. */
   imageUrl?: string;
   /** A shop product page, which Claude opens with the web fetch tool. */
@@ -55,16 +57,9 @@ export function classifyLink(raw: string | undefined): 'image' | 'page' | 'inval
   if (!url) return 'invalid';
   const u = new URL(url);
   if (IMAGE_EXT.test(u.pathname)) return 'image';
-  if (/(?:^|\.)pinimg\.com$/i.test(u.hostname) || /^(?:i\.imgur\.com|images\.unsplash\.com)$/i.test(u.hostname)) return 'image';
+  if (/(?:^|\.)pinimg\.com$/i.test(u.hostname) || /^(?:i\.imgur\.com|images\.unsplash\.com|images\.ctfassets\.net|res\.cloudinary\.com)$/i.test(u.hostname)) return 'image';
+  if (/(?:^|\.)(?:cdn\.shopify\.com|scene7\.com)$/i.test(u.hostname) && /\/(?:files|is\/image)\//i.test(u.pathname)) return 'image';
   return 'page';
-}
-
-/** The wording under a new item: how sure its size is, and where it came from. */
-export function confidenceLabel(conf: string, kind: 'description' | 'image' | 'link' = 'description'): string {
-  if (conf === 'stated' && kind === 'link') return 'Sizes from the shop page';
-  if (conf === 'stated') return 'Size as you described it';
-  if (conf === 'typical') return 'A typical size for this kind of item';
-  return 'A rough guess. Check it against the real thing';
 }
 
 const catalogueIds = () => CATALOGUE.map((c) => c.id);
@@ -206,7 +201,7 @@ function resizeRange(base: CatalogueItem | undefined, axis: keyof Dims, v: numbe
  * Turn a checked description into a catalogue item for project.catalogueOverrides.
  * Shape and clearances come from the base item, scaled to the sizes.
  */
-export function buildAiItem(desc: ItemDescription, source: { text?: string; url?: string; kind?: 'image' | 'link' }, id: string = `ai-${uid('c')}`): CatalogueItem {
+export function buildAiItem(desc: ItemDescription, source: { text?: string; url?: string; kind?: 'image' | 'link' | 'photo' }, id: string = `ai-${uid('c')}`): CatalogueItem {
   const base = CATALOGUE.find((c) => c.id === desc.baseItemId);
   const dims = { ...desc.dims };
   const baseNames = base?.states ? Object.keys(base.states) : [];
@@ -228,7 +223,7 @@ export function buildAiItem(desc: ItemDescription, source: { text?: string; url?
 
   const ownName = desc.name.toLowerCase();
   const aliases = [...new Set([ownName, ...desc.aliases, 'my item'])];
-  const kind = source.url ? (source.kind ?? 'image') : 'description';
+  const kind = source.kind ?? (source.url ? 'image' : 'description');
   return {
     id,
     name: desc.name,
@@ -243,6 +238,7 @@ export function buildAiItem(desc: ItemDescription, source: { text?: string; url?
     clearance: useBase ? base!.clearance.map((c) => ({ ...c })) : [],
     rules: useBase && base!.rules ? [...base!.rules] : ['door-swing', 'loft-headroom'],
     ...(desc.colorHex ? { tint: desc.colorHex } : {}),
+    ...(desc.sizeConfidence !== 'stated' ? { measureNote: 'Measure me: this size is an estimate, not one from the maker. Check it against the real piece.' } : {}),
     source: {
       kind,
       ...(source.text ? { text: source.text } : {}),

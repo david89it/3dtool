@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { newPlacedItem } from '../catalogue/catalogue';
-import { buildAiItem, classifyLink, confidenceLabel, validateDescription } from './describeModel';
+import { buildAiItem, classifyLink, validateDescription } from './describeModel';
 import { describeItem } from './describeItem';
+import { sourceNote } from './pieceInput';
 
 const good = {
   name: 'Tan leather lounge chair',
@@ -18,7 +19,7 @@ const good = {
 
 describe('classifyLink', () => {
   it('treats picture addresses as images, query strings allowed', () => {
-    for (const u of ['https://x.com/a.jpg', 'https://x.com/a.JPEG?w=300', 'https://x.com/a.png', 'https://x.com/a.webp#z', 'https://x.com/a.gif', 'https://i.pinimg.com/736x/ab/cd/ef']) {
+    for (const u of ['https://x.com/a.jpg', 'https://x.com/a.JPEG?w=300', 'https://x.com/a.png', 'https://x.com/a.webp#z', 'https://x.com/a.gif', 'https://i.pinimg.com/736x/ab/cd/ef', 'https://cdn.shopify.com/s/files/1/0001/chair', 'https://res.cloudinary.com/x/image/upload/chair']) {
       expect(classifyLink(u), u).toBe('image');
     }
   });
@@ -81,7 +82,7 @@ describe('describeItem with a shop page', () => {
   });
   it('reports a failed fetch in plain words', async () => {
     const { client } = mock(msg([badFetch, { type: 'text', text: 'Sorry, I could not open it.' }]));
-    await expect(describeItem('k', { text: '', pageUrl: URL1 }, client)).rejects.toThrow(/shop page could not be opened.*picture link/);
+    await expect(describeItem('k', { text: '', pageUrl: URL1 }, client)).rejects.toThrow(/doesn.t let us read its page.*screenshot/);
   });
   it('takes the JSON from the last text block', async () => {
     const { client } = mock(msg([{ type: 'text', text: 'Let me fetch that.' }, okFetch, { type: 'text', text: 'Here you go' }, JSON_TEXT(PAGE_ANSWER)]));
@@ -114,10 +115,38 @@ describe('shop page items', () => {
     expect(validateDescription({ ...good, price: -5 }).price).toBeUndefined();
     expect(validateDescription({ ...good, price: null }).price).toBeUndefined();
   });
-  it('says "Sizes from the shop page" only for a shop link', () => {
-    expect(confidenceLabel('stated', 'link')).toBe('Sizes from the shop page');
-    expect(confidenceLabel('stated', 'description')).toMatch(/described/);
-    expect(confidenceLabel('typical', 'link')).toMatch(/typical/);
-    expect(confidenceLabel('guess')).toMatch(/guess/);
+  it('says where the sizes came from', () => {
+    expect(sourceNote('stated', 'page')).toBe('Sizes from the shop page');
+    expect(sourceNote('stated', 'description')).toMatch(/gave/);
+    expect(sourceNote('typical', 'page')).toMatch(/Typical/);
+    expect(sourceNote('guess', 'photo')).toBe('Estimated from the photo');
+  });
+});
+
+describe('describeItem with a photo', () => {
+  const photo = { b64: 'QUJD', mime: 'image/jpeg' };
+  it('sends a base64 image block and the words, with no tool', async () => {
+    const { client, calls } = mock(msg([JSON_TEXT(good)]));
+    await describeItem('k', { text: 'this chair, but 80 cm wide', photo }, client);
+    const c = calls[0].messages[0].content;
+    expect(c[0]).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } });
+    expect(c[1].text).toContain('80 cm wide');
+    expect(calls[0].tools).toBeUndefined();
+    expect(calls[0].betas).toEqual(['server-side-fallback-2026-07-01']);
+    expect(calls[0].output_config.effort).toBe('low');
+  });
+  it('a photo wins over a picture link: only one image is sent', async () => {
+    const { client, calls } = mock(msg([JSON_TEXT(good)]));
+    await describeItem('k', { text: '', photo, imageUrl: 'https://x.com/a.jpg' }, client);
+    expect(calls[0].messages[0].content.filter((b: any) => b.type === 'image')).toHaveLength(1);
+  });
+  it('sends the photo and the page together only when both were given', async () => {
+    const both = mock(msg([JSON_TEXT(PAGE_ANSWER)]));
+    await describeItem('k', { text: '', photo, pageUrl: URL1 }, both.client);
+    expect(both.calls[0].tools).toHaveLength(1);
+    expect(both.calls[0].messages[0].content[0].type).toBe('image');
+    const pageOnly = mock(msg([JSON_TEXT(PAGE_ANSWER)]));
+    await describeItem('k', { text: '', pageUrl: URL1 }, pageOnly.client);
+    expect(pageOnly.calls[0].messages[0].content.some((b: any) => b.type === 'image')).toBe(false);
   });
 });

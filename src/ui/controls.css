@@ -397,9 +397,6 @@ details.buying > .cost-section {
   color: var(--c-accent);
   border-color: var(--c-accent-line);
 }
-.describe-hint {
-  color: var(--c-accent);
-}
 
 /* Dialog fields: a quiet outline, the accent only while typing. */
 .modal input.text-field,

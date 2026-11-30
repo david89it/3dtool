@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { goToFloor } from './shell';
 
 // Phase 3 main loop: find a niche item by search, place it against a wall,
-// change its state, resize/turn/duplicate/lock furniture, add a custom item.
+// change its state, resize/turn/duplicate/lock furniture, add your own piece.
 
 type Vec2 = { x: number; y: number };
 
@@ -34,7 +34,7 @@ async function clickPlan(page: Page, p: Vec2) {
   await page.mouse.click(s.x, s.y);
 }
 
-test('phase 3: find, place, fold down, resize, turn, duplicate, lock, custom item', async ({ page }) => {
+test('phase 3: find, place, fold down, resize, turn, duplicate, lock, your own piece', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -126,26 +126,26 @@ test('phase 3: find, place, fold down, resize, turn, duplicate, lock, custom ite
   expect(all.find((i: any) => i.id === orig.id).rotationDeg).toBe(180);
 
   // A custom item, then find it by search.
-  await page.getByRole('button', { name: 'Add custom item…' }).click();
+  await page.getByTestId('add-piece').click();
   await page.getByLabel('Item name').fill("Grandma's trunk");
   await page.getByLabel('Width', { exact: true }).fill('90');
   await page.getByLabel('Depth', { exact: true }).fill('50');
   await page.getByLabel('Height', { exact: true }).fill('45');
-  await page.getByRole('button', { name: 'Add to the list' }).click();
+  await page.getByRole('button', { name: 'Place it' }).click();
   await page.getByLabel('Search furniture').fill('trunk');
   await expect(list.locator('li:not(.group-label)').first()).toContainText("Grandma's trunk");
   const custom = await page.evaluate(() => (window as any).__flatplan.store.getState().project.catalogueOverrides[0]);
   expect(custom.defaultDims).toEqual({ w: 900, d: 500, h: 450 });
 
   // A round one: one diameter, no depth.
-  await page.getByRole('button', { name: 'Add custom item…' }).click();
+  await page.getByTestId('add-piece').click();
   await page.getByLabel('Item name').fill('Burl table');
   await page.getByLabel('Category').selectOption('table');
   await page.getByLabel('Shape').selectOption('round');
   await expect(page.getByLabel('Depth', { exact: true })).toHaveCount(0);
   await page.getByLabel('Diameter', { exact: true }).fill('120 cm');
   await page.getByLabel('Height', { exact: true }).fill('74');
-  await page.getByRole('button', { name: 'Add to the list' }).click();
+  await page.getByRole('button', { name: 'Place it' }).click();
   const roundCat = await page.evaluate(() => (window as any).__flatplan.store.getState().project.catalogueOverrides[1]);
   expect(roundCat.round).toBe(true);
   expect(roundCat.defaultDims, JSON.stringify(roundCat)).toEqual({ w: 1200, d: 1200, h: 740 });

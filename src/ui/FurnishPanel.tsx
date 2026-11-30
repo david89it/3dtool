@@ -8,10 +8,9 @@ import { allCatalogue } from '../catalogue/catalogue';
 import { partColor } from '../catalogue/colors';
 import { canvasApi } from '../editor2d/canvasApi';
 import { formatLength } from '../model/units';
-import { CustomItemDialog } from './CustomItemDialog';
-import { DescribeItemBox } from './DescribeItemBox';
+import { AddPieceDialog } from './addPiece/AddPieceDialog';
 
-/** Items she made: by hand (custom-) or from a description (ai-). */
+/** Items she made: by hand (custom-) or from a link, photo or description (ai-). */
 const isMine = (c: CatalogueItem) => c.id.startsWith('custom-') || c.id.startsWith('ai-');
 
 type Cat = CatalogueItem['category'];
@@ -170,7 +169,9 @@ export function FurnishPanel() {
   return (
     <section className="panel-section furnish" aria-label="Furniture">
       <h2>Furniture</h2>
-      <DescribeItemBox />
+      <button className="btn primary wide" data-testid="add-piece" onClick={() => setDialog(true)}>
+        ＋ Add your own piece
+      </button>
       <input
         data-tour="furnish-search"
         className="text-field"
@@ -193,7 +194,7 @@ export function FurnishPanel() {
       </div>
       <p className="note">Click one, then click the plan. Or drag it onto the plan.</p>
       <ul className="catalogue-list" data-testid="catalogue-list">
-        {shown.length === 0 && <li className="note">Nothing matches. Try another word, or add your own item below.</li>}
+        {shown.length === 0 && <li className="note">Nothing matches. Try another word, or add your own piece above.</li>}
         {mine.length > 0 && (
           <li className="group-label" aria-hidden>
             Your items
@@ -207,14 +208,11 @@ export function FurnishPanel() {
         )}
         {rest.map(renderItem)}
       </ul>
-      <button className="btn wide" onClick={() => setDialog(true)}>
-        Add custom item…
-      </button>
       <label className="toggle">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
         Show space needed around everything
       </label>
-      {dialog && <CustomItemDialog onClose={() => setDialog(false)} />}
+      {dialog && <AddPieceDialog onClose={() => setDialog(false)} />}
     </section>
   );
 }

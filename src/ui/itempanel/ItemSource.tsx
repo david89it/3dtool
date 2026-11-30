@@ -12,7 +12,7 @@ export function ItemSource({ source }: { source: NonNullable<CatalogueItem['sour
   return (
     <div className="item-source" data-testid="item-source">
       <p className="note">
-        {source.kind === 'link' ? 'Made from a shop link' : source.kind === 'image' ? 'Made from an image link' : 'Made from your description'}
+        {source.kind === 'link' ? 'Made from a shop link' : source.kind === 'image' ? 'Made from an image link' : source.kind === 'photo' ? 'Made from a photo' : 'Made from your description'}
         {source.text ? `: “${source.text}”` : ''}.{' '}
         {source.kind === 'link' && source.sizeConfidence === 'stated' ? 'Sizes from the shop page.' : (SOURCE_NOTE[source.sizeConfidence as keyof typeof SOURCE_NOTE] ?? 'Sizes are estimates.')}
       </p>

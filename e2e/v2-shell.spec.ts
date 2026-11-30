@@ -203,10 +203,12 @@ test.describe('v2 shell', () => {
     await expect(panel.getByRole('textbox', { name: 'Supplier' })).toBeVisible();
   });
 
-  test('without a Claude key Furnish shows one quiet button, not the key note', async ({ page }) => {
+  test('without a Claude key Furnish shows one button, and its dialog a quiet hint, not the key note', async ({ page }) => {
     await freshStart(page);
     await page.getByRole('navigation', { name: 'Modes' }).getByRole('button', { name: 'Furnish and finish' }).click();
-    await expect(page.getByTestId('describe-hint')).toHaveText('Describe with Claude…');
+    await expect(page.getByTestId('add-piece')).toHaveText('＋ Add your own piece');
+    await page.getByTestId('add-piece').click();
+    await expect(page.getByTestId('connect-hint')).toHaveText('Connect Claude to read links and photos');
     await expect(page.getByText('Add your Claude key in Settings')).toHaveCount(0);
   });
 });

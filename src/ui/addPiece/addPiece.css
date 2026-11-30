@@ -1,0 +1,100 @@
+/* "Add your own piece": one calm box, big touch targets for iPad. */
+.add-piece {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+}
+.add-piece h2 {
+  margin: 0;
+}
+.piece-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px dashed var(--c-line);
+  border-radius: var(--radius);
+}
+.piece-box.over {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+.piece-text {
+  resize: vertical;
+  min-height: 72px;
+  font: inherit;
+}
+.piece-guidance {
+  margin: 0;
+}
+.piece-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--c-accent-soft);
+  color: var(--c-text);
+  font-size: 13px;
+}
+.piece-headline .size {
+  white-space: nowrap;
+}
+.piece-row {
+  display: flex;
+  gap: 8px;
+}
+.piece-row .btn {
+  flex: 1;
+  min-height: 44px;
+}
+.piece-photo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.piece-photo img {
+  border-radius: 6px;
+  object-fit: cover;
+}
+.piece-photo .note {
+  flex: 1;
+  margin: 0;
+}
+.piece-result,
+.piece-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.piece-found {
+  flex: 1;
+  min-width: 0;
+}
+.piece-headline {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.piece-found .note {
+  margin: 0;
+}
+.piece-sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.piece-sizes .field {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.piece-more summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.piece-actions {
+  justify-content: flex-end;
+}
