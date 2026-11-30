@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { menuItem, surveyView } from './shell';
 import { zipSync, strToU8 } from 'three/examples/jsm/libs/fflate.module.js';
 import { fixtureDxf, fixtureUsda } from '../src/import/fixture';
 
@@ -88,8 +89,7 @@ test('import a RoomPlan scan as a new option, and a DXF drawing', async ({ page 
 
   // Empty loft: import the scan there.
   await page.getByRole('button', { name: 'Loft', exact: true }).click();
-  await page.getByRole('button', { name: 'File ▾' }).click();
-  await page.getByRole('menuitem', { name: 'Import a scan…' }).click();
+  await menuItem(page, 'Import a scan…');
   const zip = zipSync({ 'Room.usda': strToU8(fixtureUsda()) });
   await page.getByTestId('scan-input').setInputFiles({ name: 'loft.usdz', mimeType: 'model/vnd.usdz+zip', buffer: Buffer.from(zip) });
   await expect(page.getByText(/loft\.usdz.*5 walls, 1 door, 1 window/)).toBeVisible();
@@ -105,8 +105,7 @@ test('import a RoomPlan scan as a new option, and a DXF drawing', async ({ page 
 
   // On the first floor, add it as a new option: the original stays as Option A.
   await page.getByRole('button', { name: 'First floor', exact: true }).click();
-  await page.getByRole('button', { name: 'File ▾' }).click();
-  await page.getByRole('menuitem', { name: 'Import a scan…' }).click();
+  await menuItem(page, 'Import a scan…');
   await page.getByTestId('scan-input').setInputFiles({ name: 'first.usdz', mimeType: 'model/vnd.usdz+zip', buffer: Buffer.from(zip) });
   await page.getByRole('button', { name: 'Add as a new option (keeps your plan)' }).click();
   await expect(page.getByTestId('scan-result')).toContainText('2 rooms');
@@ -120,11 +119,11 @@ test('import a RoomPlan scan as a new option, and a DXF drawing', async ({ page 
   expect(options[1][1]).toContain('Scanned room');
 
   // A DXF goes under the plan as a drawing.
-  await page.getByRole('button', { name: 'File ▾' }).click();
-  await page.getByRole('menuitem', { name: 'Import a scan…' }).click();
+  await menuItem(page, 'Import a scan…');
   await page.getByTestId('scan-input').setInputFiles({ name: 'plan.dxf', mimeType: 'application/dxf', buffer: Buffer.from(fixtureDxf()) });
   await expect(page.getByTestId('scan-result')).toContainText('5 lines, in metres');
   await page.getByRole('button', { name: 'Done' }).click();
+  await surveyView(page); // the drawing under the plan is Survey detail
   await expect(page.getByTestId('drawing-info')).toContainText('plan.dxf (5 lines)');
   expect(errors).toEqual([]);
 });

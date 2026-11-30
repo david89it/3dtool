@@ -67,6 +67,30 @@ seed project, encrypts it (AES-256-GCM, key from PBKDF2-SHA256 with 600,000
 iterations) and writes `dist/seed.enc`. `npm run build` without the flag
 behaves as before and opens on the seed.
 
+## Using it: the v2 shell (read this first)
+
+The screen was rebuilt around her goal ("make this flat lovely and check it is sensible"). Older sections below use the old names; this table maps them.
+
+| Old | Now |
+| --- | --- |
+| Trace and Openings modes | **Plan**: walls, then *Doors and windows*, then notes, all in one left panel. *Select & edit* (V) picks walls, doors and windows alike |
+| Furnish mode | **Furnish & finish**. Tap bare floor (or pick a room in the list) and the right panel opens on that room's **Floor, Walls, Ceiling and Woodwork** finishes, patterns and colour schemes. 3D keeps its finishes panel too |
+| Advice mode | **Checks**: the button with the badge count, top right of the mode strip. It opens a panel over the plan (Esc closes it) and never changes mode |
+| Budget (£ button) | **Budget** button next to Checks. Two parts: *Your spend* (only prices you typed) and *What to order* (quantities) |
+| Layout pill | Unchanged |
+| File menu, Versions, Settings, units, Help, Report a problem | One **Menu** (the dots, top right). **Share** (next to it) has *Print or save as PDF*, *Export this floor as a picture* and *Save a copy* |
+| The search icon | The **Ask or search…** bar (Ctrl/⌘ K). Features can plug into it, see `src/ui/askBar.ts` |
+| "Start again from the agent's plan" | Settings → Advanced |
+| m / ft buttons | Menu → Units (also in Settings) |
+
+**Design / Survey.** The switch beside Checks. *Design* (the default) hides the ≈ marks and dashed estimate chips, the "?" measure-me pins, the plan image with its scale and rotate controls, the "To measure on site" list and the sloped-ceiling controls (except in a loft or a room that already has a slope). *Survey* shows all of it. The choice is remembered in this browser.
+
+**Item details** put the look (colour) and size first. Cost, shop, link and status are folded under **Buying** (it shows the price when set). Without a Claude key, Furnish shows one *Describe with Claude…* button that opens Settings.
+
+**Budget.** There are no built-in prices. The headline reads "£X from N priced items · M items without a price" and only adds what you typed (item prices, £ per litre of paint, £ per m² of each floor in use). Rows without a price say "add a price". *What to order* lists wall and ceiling m², litres of paint per room and flooring m² to buy including waste; quantities from estimated walls start with ≈. Spare money is a separate line, a percentage of what you priced.
+
+**Touch.** Controls are 36 px with a mouse and 44 px on anything touched (`html.is-touch`, `tokens.css`).
+
 ## Using it (Phase 1)
 
 | Do this | How |
@@ -257,7 +281,7 @@ src/geometry       wall graph, joints, room detection, dimensions, snapping, cal
 src/editor2d       Konva canvas, layers and tools
 src/sitemeasure    site-measure checklist and LiDAR scan guide
 src/import         RoomPlan (USDZ) and DXF scan import
-src/ui             panels, mode bar, inspector
+src/ui             shell (top bar, mode strip, Checks), panels, inspector; design tokens in tokens.css
 src/view3d         3D scene (walls, floors, furniture), walkthrough, finishes
 src/catalogue      (phase 3)
 src/rules          (phase 4)

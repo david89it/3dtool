@@ -39,7 +39,7 @@ test('bookcase surround frames the opened kitchen wall', async ({ page }) => {
   );
 
   // Open up the kitchen/reception wall.
-  await page.getByRole('button', { name: 'Openings', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   const k = await screen(page, { x: 1300, y: 3370 });
   await page.mouse.click(k.x, k.y);
   await page.getByRole('button', { name: 'Open up this wall' }).click();
@@ -49,7 +49,7 @@ test('bookcase surround frames the opened kitchen wall', async ({ page }) => {
   expect(opening).toBeTruthy();
 
   // Find it as "library" and click just in front of the opening, reception side.
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByLabel('Search furniture').fill('library');
   await expect(page.getByTestId('catalogue-list').locator('li').first()).toContainText('Bookcase surround');
   await page.getByTestId('catalogue-bookcase-surround').click();
@@ -83,7 +83,7 @@ test('bookcase surround frames the opened kitchen wall', async ({ page }) => {
 
   // The Japanese bath is in the catalogue.
   await page.keyboard.press('Tab');
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByLabel('Search furniture').fill('ofuro');
   await expect(page.getByTestId('catalogue-list').locator('li').first()).toContainText('Japanese soaking bath');
 

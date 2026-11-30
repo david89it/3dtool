@@ -22,7 +22,7 @@ export interface PaletteCommand {
 
 const MODE_COMMANDS: { mode: Mode; label: string; keywords: string[] }[] = [
   { mode: 'plan', label: 'Go to Plan', keywords: ['trace', 'walls', 'draw', 'doors', 'windows', 'openings', 'knock through', 'rooms'] },
-  { mode: 'furnish', label: 'Go to Furnish and finish', keywords: ['furniture', 'catalogue', 'items', 'finishes', 'floor', 'paint', 'colours'] },
+  { mode: 'furnish', label: 'Go to Furnish', keywords: ['furniture', 'catalogue', 'items', 'finishes', 'floor', 'paint', 'colours'] },
   { mode: '3d', label: 'Go to 3D', keywords: ['walk', 'view'] },
 ];
 

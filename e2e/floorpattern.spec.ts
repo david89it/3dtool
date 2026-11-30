@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openBudget } from './shell';
 
 // Floor patterns: pick herringbone for the reception's oak floor in 3D, check it is saved on the
 // room, shows in the budget, the 3D view keeps drawing, and the picker is hidden for carpet.
@@ -55,10 +56,9 @@ test('floor pattern: choose herringbone, it is saved, priced and drawn', async (
   expect(await receptionRoom(page)).toMatchObject({ floorPattern: 'herringbone', floorAngle: 45 });
 
   // Budget: the floor is named with its pattern and carries the laying note.
-  await page.getByRole('button', { name: 'File ▾' }).click();
-  await page.getByRole('menuitem', { name: 'Budget and shopping list…' }).click();
+  await openBudget(page);
   const panel = page.getByTestId('budget-panel');
-  await panel.getByRole('tab', { name: 'Decorating' }).click();
+  await panel.getByRole('tab', { name: 'What to order' }).click();
   const row = panel.getByTestId('deco-row').filter({ hasText: 'Reception' });
   await expect(row).toContainText('herringbone');
   await expect(row.getByTestId('floor-note')).toContainText('longer to lay');

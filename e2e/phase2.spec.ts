@@ -36,7 +36,7 @@ test('phase 2: open up the kitchen wall, add and move a door', async ({ page }) 
   page.on('pageerror', (e) => errors.push(e.message));
   await freshStart(page);
 
-  await page.getByRole('button', { name: 'Openings', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   const k = await screen(page, { x: 1300, y: 3370 });
   await page.mouse.click(k.x, k.y);
   await expect(page.getByTestId('wall-panel')).toBeVisible();
@@ -123,7 +123,7 @@ test('phase 2: open up the kitchen wall, add and move a door', async ({ page }) 
 
 test('phase 2: click-to-place and swing controls', async ({ page }) => {
   await freshStart(page);
-  await page.getByRole('button', { name: 'Openings', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   await page.getByTestId('palette-window').click();
   const p = await screen(page, { x: 4635, y: 5400 }); // reception's side wall
   await page.mouse.move(p.x - 30, p.y);

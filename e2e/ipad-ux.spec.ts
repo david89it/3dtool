@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openSettings } from './shell';
 
 // iPad and keyboard behaviour from UX_REVIEW.md: the details panel opens on selection under 1000 px,
 // windows take the focus and keep it, Esc on a window leaves the selection alone, and the top of the
@@ -112,29 +113,33 @@ test.describe('iPad upright (768 x 1024)', () => {
     expect(overlaps).toEqual([]);
   });
 
-  test('More keeps the same names, and a window opened from it gives the focus back to More', async ({ page }) => {
+  test('the Menu keeps its names, and a window opened from it gives the focus back to the Menu', async ({ page }) => {
     await freshStart(page);
-    const more = page.getByTestId('more-button');
-    await more.click();
-    for (const name of ['Versions', 'Budget and shopping list', 'Metres and millimetres', 'Feet and inches', 'Report a problem', 'Keyboard shortcuts', 'Settings']) {
-      const item = page.getByRole('menu', { name: 'More' }).locator(`[aria-label="${name}"]`);
+    const menu = page.getByTestId('app-menu');
+    await menu.click();
+    for (const name of ['Versions…', 'Settings…', 'Report a problem…', 'Keyboard shortcuts']) {
+      const item = page.getByRole('menu', { name: 'Menu' }).getByRole('menuitem', { name });
       await expect(item).toBeVisible();
-      expect((await item.getAttribute('title'))?.length).toBeGreaterThan(3);
     }
-    await page.getByRole('menuitem', { name: 'Settings' }).click();
+    for (const name of ['Metres and millimetres', 'Feet and inches']) {
+      const radio = page.getByRole('menu', { name: 'Menu' }).getByRole('radio', { name });
+      await expect(radio).toBeVisible();
+      expect((await radio.getAttribute('title'))?.length).toBeGreaterThan(3);
+    }
+    await page.getByRole('menuitem', { name: 'Settings…' }).click();
     const dialog = page.getByRole('dialog', { name: 'Settings' });
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await expect(more).toBeFocused();
+    await expect(menu).toBeFocused();
   });
 });
 
 test.describe('windows keep the focus', () => {
   test('Settings: focus starts inside, Tab and Shift-Tab stay inside, focus goes back to the button', async ({ page }) => {
     await freshStart(page);
-    const opener = page.getByRole('button', { name: 'Settings', exact: true });
-    await opener.click();
+    const opener = page.getByTestId('app-menu');
+    await openSettings(page);
     const dialog = page.getByRole('dialog', { name: 'Settings' });
     await expect(dialog).toBeVisible();
     const inside = () => page.evaluate(() => !!document.activeElement?.closest('[role=dialog]'));
@@ -160,7 +165,7 @@ test('Esc closing a window keeps what is selected on the plan', async ({ page })
   await freshStart(page);
   await sofaOnPlan(page);
   await page.evaluate(() => (window as any).__flatplan.store.getState().select({ kind: 'item', id: 'ipad-sofa' }));
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettings(page);
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);

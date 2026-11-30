@@ -37,7 +37,7 @@ test('guides show gaps while the sofa stays selected, and a typed gap moves it',
     })),
   );
 
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByRole('button', { name: 'First floor', exact: true }).click();
   await page.getByLabel('Search furniture').fill('sofa');
   await page.getByTestId('catalogue-sofa-3').click();
@@ -91,7 +91,7 @@ test('guides show gaps while the sofa stays selected, and a typed gap moves it',
   expect(Math.hypot(undone.x - before.x, undone.y - before.y)).toBeLessThan(0.5);
 
   // Another tool hides the labels.
-  await page.getByRole('button', { name: 'Trace', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   await expect(page.locator('.guide-label')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

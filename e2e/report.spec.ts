@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { menuButton, menuItem, openReport, openSettings } from './shell';
 
 // "Report a problem": open it from the top bar, the File menu, Ctrl/⌘ K and the error screen; see
 // what gets sent; send by email (an email link, checked without opening any mail app); copy
@@ -33,20 +34,22 @@ test('report a problem: write, see the details, send by email, copy, Esc', async
     return s.project.levels.find((l: any) => l.id === s.levelId).name as string;
   });
   const dialog = page.getByRole('dialog', { name: 'Report a problem' });
-  const button = page.getByRole('button', { name: 'Report a problem' });
-  await expect(button).toHaveAttribute('title', 'Report a problem');
-  const box = await button.boundingBox();
-  expect(box!.width).toBeGreaterThanOrEqual(44);
-  expect(box!.height).toBeGreaterThanOrEqual(44);
+  // Report a problem is an item in the Menu (36 px high with a mouse, 44 px when touched).
+  await menuButton(page).click();
+  const item = page.getByRole('menu', { name: 'Menu' }).getByRole('menuitem', { name: 'Report a problem…' });
+  await expect(item).toBeVisible();
+  const box = await item.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(35.5);
+  await page.keyboard.press('Escape');
 
   // Esc closes it.
-  await button.click();
+  await openReport(page);
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
   // With no address set, "Copy everything" is the main action.
-  await button.click();
+  await openReport(page);
   await expect(dialog.getByTestId('report-send')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Copy everything' })).toHaveClass(/primary/);
   await expect(dialog.getByText('Paste it into a message to David.')).toBeVisible();
@@ -58,7 +61,7 @@ test('report a problem: write, see the details, send by email, copy, Esc', async
   await expect(detailsText).toBeVisible();
   await expect(detailsText).toContainText('App version:');
   await expect(detailsText).toContainText(`Floor: ${floor}`);
-  await expect(detailsText).toContainText('Mode: Trace');
+  await expect(detailsText).toContainText('Mode: Plan');
   await expect(detailsText).toContainText('Selected: nothing');
   await expect(detailsText).toContainText('Touch: no');
   await expect(detailsText).toContainText('Saving: on');
@@ -99,7 +102,7 @@ test('report a problem: write, see the details, send by email, copy, Esc', async
   await expect(dialog).toBeHidden();
 
   // Settings: where reports go (a bad address is refused, a good one is kept).
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettings(page);
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const field = settings.getByRole('textbox', { name: 'Problem reports go to' });
   await field.fill('not an address');
@@ -112,8 +115,7 @@ test('report a problem: write, see the details, send by email, copy, Esc', async
   await expect(settings).toBeHidden();
 
   // Open it from the File menu this time. Now "Send email" is the main action.
-  await page.getByRole('button', { name: /^File/ }).click();
-  await page.getByRole('menuitem', { name: 'Report a problem…' }).click();
+  await menuItem(page, 'Report a problem…');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Send email' })).toBeVisible(); // no text yet: asks for it
   await dialog.getByRole('textbox', { name: 'What happened?' }).fill('The kitchen wall would not move & the plan froze.');
@@ -152,7 +154,7 @@ test('report a problem: write, see the details, send by email, copy, Esc', async
   // The address is kept for next time.
   await page.reload();
   await page.waitForFunction(() => (window as any).__flatplan?.store.getState().ready);
-  await page.getByRole('button', { name: 'Report a problem' }).click();
+  await openReport(page);
   await dialog.getByRole('textbox', { name: 'What happened?' }).fill('Again');
   await expect(dialog.getByRole('link', { name: 'Send email' })).toHaveAttribute('href', new RegExp(`^mailto:${ADDRESS}`));
 

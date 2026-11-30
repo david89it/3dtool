@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openSettings } from './shell';
 
 // Furnish mode: describe a piece, get a sized and coloured item, add it, find
 // it under "Your items", place it. The Claude API is always mocked here.
@@ -81,14 +82,15 @@ test('describe a piece: preview, edit a size, add, find under Your items, place,
     })),
   );
 
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
 
-  // No key yet: one line of hint with a Settings button, no fields.
-  await expect(page.getByTestId('describe-hint')).toContainText('Add your Claude key in Settings to make items from a description or a shop link');
+  // No key yet: one quiet button that opens Settings, no fields and no explanatory note.
+  await expect(page.getByTestId('describe-hint')).toHaveText('Describe with Claude…');
+  await expect(page.getByText('Add your Claude key in Settings')).toHaveCount(0);
   await expect(page.getByTestId('describe-box')).toHaveCount(0);
 
   // Switch Ask Claude on, with a fake key, from the hint's Settings link.
-  await page.getByTestId('describe-hint').getByRole('button', { name: 'Open Settings' }).click();
+  await page.getByTestId('describe-hint').click();
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await dialog.getByLabel('Turn on “Ask for advice”').check();
   await dialog.getByLabel('Anthropic API key').fill('sk-ant-test-key');
@@ -192,8 +194,8 @@ test('describe a piece: an empty request is refused, an odd answer is repaired, 
     });
   });
   await freshStart(page);
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
+  await openSettings(page);
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await dialog.getByLabel('Turn on “Ask for advice”').check();
   await dialog.getByLabel('Anthropic API key').fill('sk-ant-test-key');
@@ -237,8 +239,8 @@ async function mockApi(page: Page, reply: (body: any) => object) {
 }
 
 async function enableClaude(page: Page) {
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
-  await page.getByTestId('describe-hint').getByRole('button', { name: 'Open Settings' }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
+  await page.getByTestId('describe-hint').click();
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await dialog.getByLabel('Turn on “Ask for advice”').check();
   await dialog.getByLabel('Anthropic API key').fill('sk-ant-test-key');

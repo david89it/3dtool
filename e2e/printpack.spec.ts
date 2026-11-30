@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { shareItem, openVersions } from './shell';
 
 // Engineer and landlord pack: open up the kitchen wall, tap the small amber
 // pin, pin a note to the plan, then open the print view and check its pages.
@@ -29,7 +30,7 @@ const level = (page: Page) =>
 const undoCount = (page: Page) => page.evaluate(() => (window as any).__flatplan.store.getState().past.length) as Promise<number>;
 
 async function openUpKitchenWall(page: Page) {
-  await page.getByRole('button', { name: 'Openings', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   const k = await screen(page, { x: 1300, y: 3370 });
   await page.mouse.click(k.x, k.y);
   await expect(page.getByTestId('wall-panel')).toBeVisible();
@@ -114,7 +115,7 @@ test('print pack: structural page, opening width, note text, a picture on every 
   await openUpKitchenWall(page);
 
   // Pin a note on the plan.
-  await page.getByRole('button', { name: 'Trace', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
   await page.getByRole('group', { name: 'Add to the plan' }).getByRole('button', { name: 'Note' }).click();
   const at = await screen(page, { x: 1500, y: 2500 });
   await page.mouse.click(at.x, at.y);
@@ -122,8 +123,7 @@ test('print pack: structural page, opening width, note text, a picture on every 
   await text.fill('Engineer: please check the beam above');
   await text.blur();
 
-  await page.getByRole('button', { name: /File/ }).click();
-  await page.getByRole('menuitem', { name: 'Print or save as PDF…' }).click();
+  await shareItem(page, 'Print or save as PDF…');
   const view = page.getByTestId('print-view');
   await expect(view).toBeVisible();
 
@@ -167,7 +167,7 @@ test('print pack: compare with a saved version lists the removed partition, ghos
   await freshStart(page);
 
   // Save a named version while the partition is still there.
-  await page.getByRole('button', { name: 'Versions', exact: true }).click();
+  await openVersions(page);
   const panel = page.getByRole('dialog', { name: 'Versions' });
   await panel.getByRole('button', { name: 'Save this version…' }).click();
   await panel.getByLabel('Version name').fill('Before the kitchen');
@@ -194,8 +194,7 @@ test('print pack: compare with a saved version lists the removed partition, ghos
   await page.evaluate(() => {
     window.print = () => {};
   });
-  await page.getByRole('button', { name: /File/ }).click();
-  await page.getByRole('menuitem', { name: 'Print or save as PDF…' }).click();
+  await shareItem(page, 'Print or save as PDF…');
   await expect(page.getByTestId('print-view')).toBeVisible();
 
   // Choose the saved version in the header: named versions come first, then automatic ones.

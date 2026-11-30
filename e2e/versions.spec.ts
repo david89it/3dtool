@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { menuItem, openVersions } from './shell';
 
 // Versions: save a named version, delete a wall (an automatic snapshot
 // appears), restore the named version (the wall is back, and a "Before
@@ -32,7 +33,7 @@ test('versions: save, delete a wall, restore', async ({ page }) => {
   expect(before).toBeGreaterThan(2);
 
   // Save a named version from the clock button.
-  await page.getByRole('button', { name: 'Versions', exact: true }).click();
+  await openVersions(page);
   const panel = page.getByRole('dialog', { name: 'Versions' });
   await expect(panel).toBeVisible();
   await panel.getByRole('button', { name: 'Save this version…' }).click();
@@ -55,8 +56,7 @@ test('versions: save, delete a wall, restore', async ({ page }) => {
   expect(await wallCount(page)).toBe(before - 1);
 
   // The File menu opens the same panel.
-  await page.getByRole('button', { name: 'File ▾' }).click();
-  await page.getByRole('menuitem', { name: 'Versions…' }).click();
+  await menuItem(page, 'Versions…');
   await expect(panel).toBeVisible();
   const rows = panel.getByTestId('version-row');
   await expect(rows).toHaveCount(2);
@@ -80,7 +80,7 @@ test('versions: save, delete a wall, restore', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Restored Before the kitchen. Your previous plan was saved as a version.');
   expect(await wallCount(page)).toBe(before);
 
-  await page.getByRole('button', { name: 'Versions', exact: true }).click();
+  await openVersions(page);
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText('Before restoring Before the kitchen');
   await expect(rows.nth(1)).toContainText('Before the kitchen');

@@ -35,7 +35,7 @@ test('layouts: try an alternative, move a sofa, switch back, compare, undo, relo
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await freshStart(page);
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByRole('button', { name: 'Second floor', exact: true }).click();
 
   // A sofa in bedroom 1 on Layout A.

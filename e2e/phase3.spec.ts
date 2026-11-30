@@ -45,7 +45,7 @@ test('phase 3: find, place, fold down, resize, turn, duplicate, lock, custom ite
     })),
   );
 
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByRole('button', { name: 'Second floor', exact: true }).click();
 
   // "wall bed" finds the Murphy bed through its aliases.
@@ -178,7 +178,7 @@ test('phase 3: drag an item from the list onto the plan', async ({ page }) => {
       project: { ...st.project, levels: st.project.levels.map((l: any) => ({ ...l, items: l.items.filter((i: any) => i.catalogueId !== 'chimney-breast') })) },
     })),
   );
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByLabel('Search furniture').fill('wardrobe');
   const card = (await page.getByTestId('catalogue-wardrobe-hinged').boundingBox())!;
   const target = await screen(page, { x: 1400, y: 5500 });

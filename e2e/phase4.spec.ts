@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openSettings, openChecks } from './shell';
 
 // Phase 4: layout advice. A wardrobe and a chest of drawers face each other
 // 40 cm apart in bedroom 1: the problems are listed with measured and
@@ -41,9 +42,9 @@ test('phase 4: problems listed, shown, fixed, undone, and tuned in settings', as
   await freshStart(page);
   await placeFacingPair(page);
 
-  // The badge on the Advice button counts the problems on this floor.
+  // The badge on the Checks button counts the problems on this floor.
   await expect(page.getByTestId('advice-badge')).toBeVisible();
-  await page.getByRole('button', { name: /^Advice/ }).click();
+  await openChecks(page);
   const panel = page.getByTestId('advice-panel');
   await expect(panel).toContainText('Bedroom 1');
   const doors = panel.getByTestId('issue').filter({ hasText: 'Opening hinged doors' });
@@ -76,7 +77,7 @@ test('phase 4: problems listed, shown, fixed, undone, and tuned in settings', as
   await expect(panel.getByTestId('issue').filter({ hasText: 'Opening hinged doors' })).toContainText('Needs 50 cm');
 
   // Settings: less space to stand at the drawers changes what is needed.
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettings(page);
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await dialog.getByRole('button', { name: /Pulling drawers out: Space to stand/ }).click();
   await dialog.getByRole('textbox', { name: /Pulling drawers out: Space to stand/ }).fill('20 cm');
@@ -88,12 +89,15 @@ test('phase 4: problems listed, shown, fixed, undone, and tuned in settings', as
   await expect(panel.getByTestId('issue').filter({ hasText: 'Pulling drawers out' })).toContainText('Needs 70 cm');
 
   // The selected item's panel lists its own problems in Furnish mode.
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.evaluate(() => (window as any).__flatplan.store.getState().select({ kind: 'item', id: 'i_chest' }));
   await expect(page.getByTestId('item-issues')).toContainText('to pull the drawers out');
 
   expect(errors).toEqual([]);
-  expect((await issueTexts(page)).length).toBe(0); // advice panel is not shown in Furnish mode
+  // Checks is an overlay: it stays over the plan when the mode changes, and Esc closes it.
+  expect((await issueTexts(page)).length).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  expect((await issueTexts(page)).length).toBe(0);
 });
 
 test('phase 4: ask Claude for advice (mocked API)', async ({ page }) => {
@@ -119,9 +123,9 @@ test('phase 4: ask Claude for advice (mocked API)', async ({ page }) => {
   await freshStart(page);
   await placeFacingPair(page);
 
-  await page.getByRole('button', { name: /^Advice/ }).click();
+  await openChecks(page);
   await expect(page.getByRole('button', { name: 'Ask for advice' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await openSettings(page);
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await dialog.getByLabel('Turn on “Ask for advice”').check();
   await dialog.getByLabel('Anthropic API key').fill('sk-ant-test-key');

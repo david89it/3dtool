@@ -90,7 +90,7 @@ button {
 }
 .segmented button {
   flex: 1;
-  min-height: calc(var(--ctl) - 4px);
+  min-height: var(--ctl);
   padding: 0 var(--sp-3);
   border: 0;
   border-radius: calc(var(--r-md) - 2px);
@@ -172,6 +172,7 @@ select:hover {
   box-shadow: var(--sh-3);
   padding: var(--sp-2);
   animation: pop-in var(--t) var(--ease);
+  z-index: 35; /* above the Checks panel (25), below dialogs (40) */
 }
 .menu button {
   min-height: var(--ctl);
@@ -206,7 +207,7 @@ select:hover {
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.985);
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
@@ -302,6 +303,12 @@ select:hover {
   background: var(--c-surface-2);
 }
 
+/* The panel chrome keeps full-size buttons. */
+.panel-toggle {
+  width: 44px;
+  height: 44px;
+}
+
 /* ---- Buying (collapsed in an item's details) ---- */
 details.buying {
   border: 1px solid var(--c-line);
@@ -372,7 +379,7 @@ details.buying > .cost-section {
 .cat-tabs button {
   flex: none;
   min-height: var(--ctl);
-  min-width: 0;
+  min-width: var(--ctl);
   padding: 0 var(--sp-3);
   border-radius: var(--r-pill);
   border-color: var(--c-line);

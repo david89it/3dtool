@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openBudget, openBuying } from './shell';
 
 // Budget and shopping list: place two items, price them, mark one bought,
 // open the Budget panel and check the totals and the decorating rows.
@@ -78,13 +79,14 @@ test('budget: price two items, mark one bought, check the totals and the decorat
     })),
   );
 
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByRole('button', { name: 'First floor', exact: true }).click();
 
   // A sofa in the Reception: price, shop, link, Bought.
   await page.getByLabel('Search furniture').fill('sofa');
   await page.getByTestId('catalogue-sofa-3').click();
   await clickPlan(page, await insideRoom(page, 'Reception'));
+  await openBuying(page); // cost, shop, link and status are folded under Buying
   await expect(page.getByTestId('cost-section')).toBeVisible();
   await page.getByRole('textbox', { name: 'Price in pounds' }).fill('800');
   await page.getByRole('textbox', { name: 'Price in pounds' }).press('Enter');
@@ -110,14 +112,14 @@ test('budget: price two items, mark one bought, check the totals and the decorat
   await page.getByLabel('Search furniture').fill('round table');
   await page.getByTestId('catalogue-table-round').click();
   await clickPlan(page, await insideRoom(page, 'Kitchen'));
+  await openBuying(page);
   await page.getByRole('textbox', { name: 'Price in pounds' }).fill('£150');
   await page.getByRole('textbox', { name: 'Price in pounds' }).press('Enter');
   all = await items(page);
   expect(all).toHaveLength(2);
 
-  // Open the Budget panel from the File menu.
-  await page.getByRole('button', { name: 'File ▾' }).click();
-  await page.getByRole('menuitem', { name: 'Budget and shopping list…' }).click();
+  // Open the Budget overlay from its button.
+  await openBudget(page);
   const panel = page.getByTestId('budget-panel');
   await expect(panel).toBeVisible();
 
@@ -138,16 +140,19 @@ test('budget: price two items, mark one bought, check the totals and the decorat
   await expect(kitchen.getByTestId('room-total')).toHaveText('£150');
   await expect(panel.getByTestId('floor-total')).toHaveText('£950');
 
-  // Decorating tab: a row for the Kitchen and one for the Reception.
-  await panel.getByRole('tab', { name: 'Decorating' }).click();
+  // The headline agrees with the table: two priced items, and says what is still waiting for a price.
+  await expect(panel.getByTestId('budget-headline')).toHaveText(/^£950 from 2 priced items · \d+ items? without a price$/);
+
+  // What to order: a row for the Kitchen and one for the Reception, quantities only (no built-in prices).
+  await panel.getByRole('tab', { name: 'What to order' }).click();
   const rows = panel.getByTestId('deco-row');
   await expect(rows.filter({ hasText: 'Kitchen' })).toContainText('m²');
   await expect(rows.filter({ hasText: 'Kitchen' })).toContainText('L');
   await expect(rows.filter({ hasText: 'Reception' })).toContainText('to buy');
-  await expect(rows.filter({ hasText: 'Reception' }).getByTestId('deco-total')).toContainText('£');
+  await expect(rows.filter({ hasText: 'Reception' })).not.toContainText('£');
 
-  // Summary tab: furniture by status, and the grand total.
-  await panel.getByRole('tab', { name: 'Summary' }).click();
+  // Your spend: furniture by status, and the total.
+  await panel.getByRole('tab', { name: 'Your spend' }).click();
   await expect(panel.getByTestId('sum-bought')).toContainText('£800');
   await expect(panel.getByTestId('sum-idea')).toContainText('£150');
   await expect(panel.getByTestId('sum-shortlisted')).toContainText('£0');

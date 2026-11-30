@@ -49,7 +49,7 @@ describe('search index', () => {
   });
 
   it('holds the commands she asked for', () => {
-    for (const l of ['Undo', 'Redo', 'Versions', 'Budget and shopping list', 'Print or save as PDF', 'Measure on site', 'Import a scan', 'Settings', 'Show shortcuts', 'Toggle 3D', 'Go to Trace', 'Go to Openings', 'Go to Furnish', 'Go to Advice', 'Go to 3D']) {
+    for (const l of ['Undo', 'Redo', 'Versions', 'Budget and shopping list', 'Print or save as PDF', 'Measure on site', 'Import a scan', 'Settings', 'Show shortcuts', 'Toggle 3D', 'Go to Plan', 'Go to Furnish', 'Checks: layout problems on this floor', 'Design view', 'Survey view', 'Go to 3D']) {
       expect(labels).toContain(l);
     }
   });

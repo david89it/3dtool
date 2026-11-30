@@ -10,9 +10,9 @@ A short map of the code and the habits that keep it easy to change. Start with
 | `src/model` | Types (`types.ts`), the zustand store (`store.ts`), undo history, units, schemes, costs, notes, repair of damaged plans. Storage is split by job: `savedProject.ts` (read the stored plan and settings), `autosave.ts` (write as it changes), `projectFile.ts` (save and open files); `persistence.ts` re-exports all three and decides what the app opens on. Version history: `versions.ts` (logic), `versionImages.ts`, `versionJobs.ts` (IndexedDB jobs). Seed project: `seed.ts` with small builders in `seedBuild.ts`. |
 | `src/geometry` | Pure maths on plans: wall graph, joints, rooms, openings, dimensions, snapping, roof slopes. No React. |
 | `src/catalogue` | Furniture as data. `data/<category>.ts` hold the items, `data/helpers.ts` the shared clearance helpers, `items.ts` joins them into `CATALOGUE`. `parts.ts` (shape helpers), `builders.ts` (parametric items), `catalogue.ts` (lookup, states, footprints). |
-| `src/editor2d` | The Konva plan. `PlanCanvas.tsx` owns the state; `canvas/` holds its hooks and pieces (`usePointerHandlers`, `useViewport`, `useCanvasApi`, `PlanStage`, `LabelEditor`, `CalibrationDialog`, `cursor`, `tools.ts` for tool lookup); `tools/` has one handler per tool; `layers/` draws one layer each. |
+| `src/editor2d` | The Konva plan. Plan mode's select tool (`tools/planSelectTool.ts`) hands a press to the opening tool when it lands on a door or window and to the wall select tool otherwise. `PlanCanvas.tsx` owns the state; `canvas/` holds its hooks and pieces (`usePointerHandlers`, `useViewport`, `useCanvasApi`, `PlanStage`, `LabelEditor`, `CalibrationDialog`, `cursor`, `tools.ts` for tool lookup); `tools/` has one handler per tool; `layers/` draws one layer each. |
 | `src/rules` | Layout rules. `groups/<group>.ts` hold the rules, `registry.ts` joins them, `types.ts` and `helpers.ts` are shared, `engine.ts` runs them, `fixers.ts` nudges items. |
-| `src/ui` | Panels and dialogs. Big panels are folders of one component per section: `inspector/`, `itempanel/`, `budget/`, `topbar/`. The top-level file (`Inspector.tsx`, `ItemPanel.tsx`, `BudgetPanel.tsx`, `TopBar.tsx`) only chooses and composes. |
+| `src/ui` | Panels and dialogs. Big panels are folders of one component per section: `inspector/`, `itempanel/`, `budget/`, `topbar/`, `checks/`, `leftpanel/`, `settings/`. The top-level file (`Inspector.tsx`, `ItemPanel.tsx`, `BudgetPanel.tsx`, `TopBar.tsx`) only chooses and composes. `TopBar.tsx` is row 1 (name, floors, Ask bar, undo/redo, Share, Menu); `ModeBar.tsx` is row 2 (Plan / Furnish & finish / 3D, Design-Survey, Checks, Budget). Overlays (Checks, Budget) have small state files (`checksUi.ts`, `budgetUi.ts`); `viewMode.ts` is Design/Survey (per browser). Styling: `tokens.css` (type, spacing, colour, radii, elevation, motion), `styles.css` (older component rules), `controls.css` (buttons, segmented, fields, menus), `shell.css` (bars, Checks). |
 | `src/print` | The engineer and landlord pack. `PrintPack.tsx` composes; `usePackState.ts` has the data hooks; `pages/` is one component per page; `pack.ts` and `compare.ts` are pure logic. |
 | `src/view3d` | 3D scene, walk physics, finishes. |
 | `src/advice`, `src/report`, `src/import`, `src/sitemeasure` | Optional Claude advice, report-a-problem, scan and DXF import, on-site measuring. |
@@ -56,7 +56,10 @@ A short map of the code and the habits that keep it easy to change. Start with
 - **A canvas behaviour.** A new tool goes in `src/editor2d/tools/` and in the
   table in `canvas/tools.ts`. Pointer, wheel or keyboard handling goes in a
   hook in `src/editor2d/canvas/`, not back into `PlanCanvas.tsx`.
-- **A top-bar button.** `src/ui/topbar/`.
+- **A top-bar button or menu entry.** `src/ui/topbar/` (`AppMenu.tsx` for the Menu, `ShareMenu.tsx` for Share). Keep the bar to name, floors, Ask bar, undo/redo, Share and Menu.
+- **A feature in the Ask or search bar.** Call `registerAskExtension` (`src/ui/askBar.ts`) once at start-up: `commands()` adds palette actions, `freeText(query)` offers to handle typed words (shown as an *Ask* row).
+- **Survey-only detail.** Read `useSurvey()` / `isSurvey()` (`src/ui/viewMode.ts`); Design is the default and must stay calm.
+- **A design token.** `src/ui/tokens.css`; use the variables in new CSS rather than raw colours.
 - **Layouts (alternatives of a floor).** Pure helpers in `src/model/layouts.ts` (on top of `schemes.ts`); the pill, compare view and their actions in `src/ui/layouts/`.
 - **A saved-data change.** Types in `model/types.ts` (mark new fields
   `EXTENSION:`), repair in `model/repair.ts`, and a test.

@@ -55,7 +55,7 @@ test('select several, move together, group, duplicate, ungroup, and search', asy
     })),
   );
 
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByRole('button', { name: 'Second floor', exact: true }).click();
 
   // Three chairs in the middle of bedroom 1.

@@ -65,7 +65,7 @@ test('a wall has Open up and Delete, and the toolbar goes while the tool is Draw
   await freshStart(page);
   await page.evaluate(() => {
     const s = (window as any).__flatplan.store.getState();
-    s.setMode('trace');
+    s.setMode('plan');
     const L = s.project.levels.find((l: any) => l.id === s.levelId);
     s.select({ kind: 'wall', id: L.walls[0].id });
   });

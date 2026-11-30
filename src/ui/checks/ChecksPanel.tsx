@@ -47,7 +47,7 @@ function PanelBody() {
         <div className="sev-counts" aria-label="Problems by severity">
           <span className="sev-chip error">{counts.error} block use</span>
           <span className="sev-chip warning">{counts.warning} uncomfortable</span>
-          <span className="sev-chip tip">{counts.tip} tips</span>
+          <span className="sev-chip tip">{counts.tip} {counts.tip === 1 ? 'tip' : 'tips'}</span>
         </div>
         {issues.length === 0 && <p className="note">No problems found on this floor. The layout rules are in Settings if you want to change them.</p>}
         {issues.length > 0 && <p className="note">Click a problem to see it on the plan. “Fix” nudges only the things named.</p>}

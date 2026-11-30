@@ -40,7 +40,7 @@ test('modular storage: find by USM, add modules across and stack them', async ({
       project: { ...st.project, levels: st.project.levels.map((l: any) => ({ ...l, items: l.items.filter((i: any) => i.catalogueId !== 'chimney-breast') })) },
     })),
   );
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.getByRole('button', { name: 'First floor', exact: true }).click();
   await page.getByLabel('Search furniture').fill('usm');
   await page.getByTestId('catalogue-modular-storage').click();

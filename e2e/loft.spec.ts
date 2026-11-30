@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { surveyView } from './shell';
 
 // Loft under a pitched roof: add a sloped ceiling from the room panel and see the
 // 1.5 m line on the plan, then check 3D builds. Chimney breasts are pieces on the seed.
@@ -22,6 +23,7 @@ test('sloped ceiling: add in the room panel, see the 1.5 m line, build 3D', asyn
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await freshStart(page);
+  await surveyView(page); // the ≈ marks on estimated values only show in Survey
 
   await page.getByRole('button', { name: 'Loft', exact: true }).click();
   await page.evaluate(() => {
@@ -101,7 +103,7 @@ test('the seed has chimney breast pieces that say measure me', async ({ page }) 
     const L = s.project.levels.find((l: any) => l.id === s.levelId);
     return L.items.find((i: any) => i.catalogueId === 'chimney-breast').id as string;
   });
-  await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+  await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
   await page.evaluate((i) => (window as any).__flatplan.store.getState().select({ kind: 'item', id: i }), id);
   const note = page.getByTestId('item-measure-note');
   await expect(note).toContainText('Measure me');

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { menuButton, openSettings } from './shell';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 
@@ -68,9 +69,12 @@ test('public site starts empty, the tour works, and nothing private is in it', a
 
   // The encrypted flat is offered, in the menu and on the empty screen.
   await expect(page.getByRole('button', { name: 'Open our flat (password)' })).toBeVisible();
-  await page.getByRole('button', { name: 'File ▾' }).click();
+  await menuButton(page).click();
   await expect(page.getByRole('menuitem', { name: 'Open our flat…' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Start a new empty plan' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Starting again from nothing lives in Settings > Advanced.
+  await openSettings(page);
+  await expect(page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Start a new empty plan' })).toBeVisible();
 });
 
 test('a wrong password is refused, the right one opens the flat', async ({ page }) => {
@@ -105,7 +109,7 @@ test('without a seed.enc the "Open our flat" options are hidden', async ({ page 
   await page.route('**/seed.enc', (route) => route.fulfill({ status: 404, body: 'Not found' }));
   await page.goto(URL + '?notour');
   await expect(page.getByTestId('plan-canvas')).toBeVisible();
-  await page.getByRole('button', { name: 'File ▾' }).click();
+  await menuButton(page).click();
   await expect(page.getByRole('menuitem', { name: 'Open a saved plan…' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Open our flat…' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open our flat (password)' })).toHaveCount(0);

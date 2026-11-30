@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { menuItem, openShortcuts } from './shell';
 
 // Phase 6: first-run tour, shortcuts overlay, compare options, iPad touch.
 
@@ -36,7 +37,7 @@ test('phase 6: the tour runs on first visit and is remembered', async ({ page })
   await expect(tour).toContainText('Trace walls');
   await tour.getByRole('button', { name: 'Next' }).click();
   await expect(tour).toContainText('Open a wall');
-  await expect(page.getByRole('button', { name: 'Openings', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Plan', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await tour.getByRole('button', { name: 'Back' }).click();
   await expect(tour).toContainText('Trace walls');
   await tour.getByRole('button', { name: 'Skip tour' }).click();
@@ -45,9 +46,8 @@ test('phase 6: the tour runs on first visit and is remembered', async ({ page })
   await page.reload();
   await page.waitForFunction(() => (window as any).__flatplan?.store.getState().ready);
   await expect(page.getByTestId('tour')).toHaveCount(0);
-  // It can be started again from the File menu.
-  await page.getByRole('button', { name: /File/ }).click();
-  await page.getByRole('menuitem', { name: 'Show the tour again' }).click();
+  // It can be started again from the Menu.
+  await menuItem(page, 'Show the tour again');
   await expect(page.getByTestId('tour')).toContainText('Set the scale');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('tour')).toHaveCount(0);
@@ -62,7 +62,7 @@ test('phase 6: shortcuts overlay opens with ? and closes with Esc', async ({ pag
   await expect(dlg).toContainText('Duplicate the selected item');
   await page.keyboard.press('Escape');
   await expect(dlg).toHaveCount(0);
-  await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
+  await openShortcuts(page);
   await expect(dlg).toBeVisible();
   await page.getByRole('button', { name: 'Close shortcuts' }).click();
   await expect(dlg).toHaveCount(0);

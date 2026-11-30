@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openSettings } from './shell';
 
 // Keeping her plan safe: one editor tab at a time, the "Save a copy" reminder, recovered backups.
 
@@ -107,14 +108,14 @@ test('recovered backups are listed in Settings, can be downloaded and deleted', 
   await clearStorage(page);
   await page.reload();
   await ready(page);
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await expect(page.getByTestId('recovered-backups')).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   await putRecord(page, 'flatplan:unreadable:1700000000000', { version: 1, levels: 'broken' });
   await page.reload();
   await ready(page);
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   const section = page.getByTestId('recovered-backups');
   await expect(section).toBeVisible();
   await expect(section.locator('.backup-row')).toHaveCount(1);

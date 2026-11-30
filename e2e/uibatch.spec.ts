@@ -281,7 +281,7 @@ test.describe('touch', () => {
       project: { ...st.project, levels: st.project.levels.map((l: any) => ({ ...l, items: l.items.filter((i: any) => i.catalogueId !== 'chimney-breast') })) },
     })),
   );
-    await page.getByRole('button', { name: 'Furnish', exact: true }).click();
+    await page.getByRole('button', { name: 'Furnish and finish', exact: true }).click();
     await page.getByRole('button', { name: 'First floor', exact: true }).click();
     await page.getByLabel('Search furniture').fill('sofa');
     await page.getByTestId('catalogue-sofa-3').click();

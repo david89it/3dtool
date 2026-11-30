@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { setUnits, surveyView } from './shell';
 
 // Phase 1 main loop: open the real flat, trace a room, type a length,
 // undo/redo, survive a reload, import a plan image and set its scale,
@@ -111,6 +112,7 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
   await expect(page.getByTestId('room-list')).toContainText('8.4 m²');
 
   // Import a plan image and calibrate it with two clicks and a distance.
+  await surveyView(page); // the plan image controls live in Survey
   await page.getByTestId('underlay-input').setInputFiles('assets/floorplan-bleuplan.png');
   await expect(page.getByText('1 image pixel = 10.0 mm', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Click two points/ })).toBeVisible();
@@ -141,12 +143,13 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
 
 test('phase 1: units toggle and PDF import', async ({ page }) => {
   await freshStart(page);
-  await page.getByRole('radio', { name: 'Feet and inches' }).click();
+  await setUnits(page, 'Feet and inches');
   await expect(page.getByTestId('room-list')).toContainText('sq ft');
-  await page.getByRole('radio', { name: 'Metres and millimetres' }).click();
+  await setUnits(page, 'Metres and millimetres');
   await expect(page.getByTestId('room-list')).toContainText('m²');
 
   await page.getByRole('button', { name: 'Loft', exact: true }).click();
+  await surveyView(page);
   await page.getByTestId('underlay-input').setInputFiles('assets/brochure.pdf');
   await expect(page.getByText('1 image pixel = 10.0 mm', { exact: true })).toBeVisible({ timeout: 20_000 });
   const hasImage = await page.evaluate(() => {

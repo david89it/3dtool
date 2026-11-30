@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
+import { menuButton, menuItem, openBudget, openChecks, openSettings, openShortcuts, openVersions } from './shell';
 
 // UX audit: in every mode, on a desktop and on both iPad sizes, nothing she can
-// press is smaller than 44 x 44 px, every button has a name a screen reader can
+// press is smaller than 44 x 44 px on touch (36 px with a mouse), every button has a name a screen reader can
 // say, and a button that is only an icon or a symbol also has a tooltip.
 
 const SIZES = [
@@ -10,7 +11,7 @@ const SIZES = [
   { name: 'iPad portrait 768x1024', width: 768, height: 1024, touch: true },
 ];
 
-const MODES = ['Trace', 'Openings', 'Furnish', 'Advice', '3D'] as const;
+const MODES = ['Plan', 'Furnish and finish', '3D'] as const;
 
 async function freshStart(page: Page) {
   await page.goto('/?notour');
@@ -28,8 +29,8 @@ async function freshStart(page: Page) {
 type Finding = { what: string; where: string; size?: string };
 
 /** Everything visible that can be pressed or typed into, checked in the page. */
-async function audit(page: Page): Promise<Finding[]> {
-  return page.evaluate(() => {
+async function audit(page: Page, min: number): Promise<Finding[]> {
+  return page.evaluate((min) => {
     const out: { what: string; where: string; size?: string }[] = [];
     const sel = 'button, input:not([type=hidden]), select, textarea, a[href], [role=button], [role=menuitem], [role=radio], [role=tab], summary';
     const visible = (el: Element) => {
@@ -37,6 +38,8 @@ async function audit(page: Page): Promise<Finding[]> {
       if (r.width === 0 || r.height === 0) return false;
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+      // The inside of a folded section (Buying) is not on screen until she opens it.
+      if (el.closest('details:not([open])') && el.tagName !== 'SUMMARY') return false;
       return r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
     };
     const describe = (el: Element) => {
@@ -53,7 +56,7 @@ async function audit(page: Page): Promise<Finding[]> {
         const label = el.closest('label');
         if (label) box = label.getBoundingClientRect();
       }
-      if (box.width < 43.5 || box.height < 43.5) {
+      if (box.width < min || box.height < min) {
         out.push({ what: 'smaller than 44 px', where: describe(el), size: `${Math.round(box.width)}x${Math.round(box.height)}` });
       }
       if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button') {
@@ -70,11 +73,14 @@ async function audit(page: Page): Promise<Finding[]> {
       }
     }
     return out;
-  });
+  }, min);
 }
 
+/** 44 px when touched, 36 px with a mouse (see tokens.css). */
+let minTarget = 43.5;
+
 async function expectClean(page: Page, label: string) {
-  const found = await audit(page);
+  const found = await audit(page, minTarget);
   expect(found, `${label}: ${JSON.stringify(found, null, 1)}`).toEqual([]);
 }
 
@@ -101,6 +107,9 @@ async function expectCleanBothPanels(page: Page, label: string) {
 for (const size of SIZES) {
   test.describe(`UX audit, ${size.name}`, () => {
     test.use({ viewport: { width: size.width, height: size.height }, hasTouch: size.touch });
+    test.beforeEach(() => {
+      minTarget = size.touch ? 43.5 : 35.5;
+    });
 
     test('every mode: targets are 44 px and buttons have names', async ({ page }) => {
       await freshStart(page);
@@ -129,7 +138,7 @@ for (const size of SIZES) {
         if (mode === '3D') await expectClean(page, mode);
         else await expectCleanBothPanels(page, mode);
         // Panels that only show once something is selected.
-        if (mode === 'Furnish') {
+        if (mode === 'Furnish and finish') {
           await page.evaluate(() => (window as any).__flatplan.store.getState().select({ kind: 'item', id: 'ux-sofa' }));
           await openPanel(page, 'right');
           await expect(page.getByTestId('item-panel')).toBeVisible();
@@ -140,17 +149,17 @@ for (const size of SIZES) {
           await expectClean(page, 'Furnish with two items selected');
           await page.evaluate(() => (window as any).__flatplan.store.getState().select(null));
         }
-        if (mode === 'Trace') {
+        if (mode === 'Plan') {
           await page.evaluate(() => (window as any).__flatplan.store.getState().select({ kind: 'note', id: 'ux-note' }));
           await openPanel(page, 'right');
           await expect(page.getByTestId('note-panel')).toBeVisible();
-          await expectClean(page, 'Trace with a note selected');
+          await expectClean(page, 'Plan with a note selected');
           await page.evaluate(() => {
             const s = (window as any).__flatplan.store.getState();
             const L = s.project.levels.find((l: any) => l.id === s.levelId);
             s.select({ kind: 'wall', id: L.walls[0].id });
           });
-          await expectClean(page, 'Trace with a wall selected');
+          await expectClean(page, 'Plan with a wall selected');
           await page.evaluate(() => (window as any).__flatplan.store.getState().select(null));
         }
       }
@@ -163,51 +172,47 @@ for (const size of SIZES) {
         await page.waitForTimeout(100);
       };
 
-      // File menu (and it closes on Esc and on a tap outside, as an iPad has no hover).
-      await page.getByRole('button', { name: /File/ }).click();
-      await expect(page.getByRole('menu', { name: 'File' })).toBeVisible();
-      await expectClean(page, 'File menu');
+      // The Menu (and it closes on Esc and on a tap outside, as an iPad has no hover).
+      await menuButton(page).click();
+      await expect(page.getByRole('menu', { name: 'Menu' })).toBeVisible();
+      await expectClean(page, 'Menu');
       await closeWithEsc();
-      await expect(page.getByRole('menu', { name: 'File' })).toHaveCount(0);
-      await page.getByRole('button', { name: /File/ }).click();
+      await expect(page.getByRole('menu', { name: 'Menu' })).toHaveCount(0);
+      await menuButton(page).click();
       await page.mouse.click(Math.round(size.width / 2), Math.round(size.height / 2));
-      await expect(page.getByRole('menu', { name: 'File' })).toHaveCount(0);
+      await expect(page.getByRole('menu', { name: 'Menu' })).toHaveCount(0);
 
-      // On an iPad (1100 px and under) the secondary buttons sit under "More"; the names stay the same.
-      const compact = size.width <= 1100;
-      const pick = async (name: string, button: () => ReturnType<Page['getByRole']>) => {
-        if (!compact) return button().click();
-        await page.getByTestId('more-button').click();
-        await page.getByRole('menuitem', { name, exact: true }).click();
-      };
-      if (compact) {
-        await page.getByTestId('more-button').click();
-        await expect(page.getByRole('menu', { name: 'More' })).toBeVisible();
-        await expectClean(page, 'More menu');
-        await closeWithEsc();
-        await expect(page.getByRole('menu', { name: 'More' })).toHaveCount(0);
-      }
+      await page.getByRole('button', { name: 'Share', exact: true }).click();
+      await expect(page.getByRole('menu', { name: 'Share' })).toBeVisible();
+      await expectClean(page, 'Share menu');
+      await closeWithEsc();
 
-      // Settings, Versions, Budget, Shortcuts, Search: each closes with Esc.
-      await pick('Settings', () => page.getByRole('button', { name: 'Settings', exact: true }));
+      // Settings, Versions, Budget, Checks, Shortcuts, Search: each closes with Esc.
+      await openSettings(page);
       await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
       await expectClean(page, 'Settings');
       await closeWithEsc();
       await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
 
-      await pick('Versions', () => page.getByRole('button', { name: 'Versions', exact: true }));
+      await openVersions(page);
       await expect(page.getByRole('dialog', { name: 'Versions' })).toBeVisible();
       await expectClean(page, 'Versions');
       await closeWithEsc();
       await expect(page.getByRole('dialog', { name: 'Versions' })).toHaveCount(0);
 
-      await pick('Budget and shopping list', () => page.getByTestId('budget-button'));
+      await openBudget(page);
       await expect(page.getByRole('dialog', { name: /Budget/ })).toBeVisible();
       await expectClean(page, 'Budget');
       await closeWithEsc();
       await expect(page.getByRole('dialog', { name: /Budget/ })).toHaveCount(0);
 
-      await pick('Keyboard shortcuts', () => page.getByRole('button', { name: 'Keyboard shortcuts' }));
+      await openChecks(page);
+      await expect(page.getByTestId('advice-panel')).toBeVisible();
+      await expectClean(page, 'Checks');
+      await closeWithEsc();
+      await expect(page.getByTestId('advice-panel')).toHaveCount(0);
+
+      await openShortcuts(page);
       await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
       await expectClean(page, 'Shortcuts');
       await closeWithEsc();
@@ -225,15 +230,13 @@ for (const size of SIZES) {
       await expect(page.getByTestId('option-switcher')).toHaveAttribute('aria-expanded', 'false');
 
       // Measure on site and Import a scan.
-      await page.getByRole('button', { name: /File/ }).click();
-      await page.getByRole('menuitem', { name: 'Measure on site' }).click();
+      await menuItem(page, 'Measure on site');
       await expect(page.getByText(/measured$/)).toBeVisible();
       await expectClean(page, 'Measure on site');
       await closeWithEsc();
       await expect(page.getByText(/measured$/)).toHaveCount(0);
 
-      await page.getByRole('button', { name: /File/ }).click();
-      await page.getByRole('menuitem', { name: /Import a scan/ }).click();
+      await menuItem(page, /Import a scan/);
       await expect(page.getByRole('dialog', { name: 'Import a scan' })).toBeVisible();
       await expectClean(page, 'Import a scan');
       await closeWithEsc();
