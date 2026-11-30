@@ -11,6 +11,7 @@ import { canvasApi } from './editor2d/canvasApi';
 import { loadReportTo, useReportUi } from './report/state';
 import { startTabLock } from './model/tabLock';
 import { startCopyReminder } from './model/copyReminder';
+import { registerAiAskBar } from './ai/register';
 import { pauseSaving } from './model/persistence';
 import './ui/tokens.css';
 import './ui/styles.css';
@@ -69,6 +70,7 @@ try {
 }
 
 installGlobalErrorToasts();
+registerAiAskBar();
 createRoot(document.getElementById('root') ?? document.body).render(
   <StrictMode>
     <ErrorBoundary>

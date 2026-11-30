@@ -268,6 +268,7 @@ export function repairProject(x: unknown): RepairResult {
     }
   }
   if (p.schemes !== undefined && !Array.isArray(p.schemes)) delete p.schemes;
+  if (p.moodboards !== undefined && !Array.isArray(p.moodboards)) delete p.moodboards;
   if (p.costSettings !== undefined && !isObj(p.costSettings)) delete p.costSettings;
   if (p.reportTo !== undefined && !isValidEmail(p.reportTo)) delete p.reportTo;
   if (p.ruleOverrides !== undefined) {

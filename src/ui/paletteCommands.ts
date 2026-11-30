@@ -17,6 +17,8 @@ export interface PaletteCommand {
   label: string;
   /** Other words she might type for it. */
   keywords: string[];
+  /** A quieter second line, e.g. "Connect Claude to use this". */
+  detail?: string;
   run: () => void;
 }
 

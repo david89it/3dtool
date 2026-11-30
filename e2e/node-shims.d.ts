@@ -20,3 +20,5 @@ declare module 'node:fs' {
   export function readdirSync(path: string): string[];
   export function statSync(path: string): { isDirectory(): boolean };
 }
+// Just what e2e/ai.spec.ts uses to turn a data URL into a file to upload.
+declare const Buffer: { from(data: string, encoding: 'base64'): unknown };

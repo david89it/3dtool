@@ -56,8 +56,31 @@
   display: flex;
   gap: 2px;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible;
+}
+.topbar-floors {
+  position: relative;
+}
+/* Invisible copy of every tab, only so the row can tell how many fit (see FloorTabs.tsx). */
+.levels-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  display: flex;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.level-tab {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.level-tab.more {
+  color: var(--c-text-2);
 }
 .levels::-webkit-scrollbar {
   display: none;

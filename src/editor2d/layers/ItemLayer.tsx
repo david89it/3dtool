@@ -45,7 +45,7 @@ function ItemShapeImpl({ item, cat, opacity = 1, highlight }: { item: PlacedItem
             key={i}
             points={flat(poly)}
             closed
-            fill={partColor(p.colorToken, item.finish, cat.tint)}
+            fill={partColor(p.colorToken, item.finish, item.tint ?? cat.tint)}
             stroke="#5f646b"
             strokeWidth={0.6}
             strokeScaleEnabled={false}

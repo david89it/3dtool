@@ -29,6 +29,18 @@ export interface Project {
   // encrypted seed (scripts/encrypt-seed.mjs, from the REPORT_EMAIL secret), so it never appears
   // in the public code. Settings -> "Problem reports go to" overrides it per browser.
   reportTo?: string;
+  // EXTENSION (moodboards): inspiration photos she used to get a colour scheme from Claude, each
+  // kept as a small compressed thumbnail with the palette Claude proposed. Not used for rendering.
+  moodboards?: Moodboard[];
+}
+
+// EXTENSION: see Project.moodboards. `thumb` is a small JPEG data URL (about 160 px wide).
+export interface Moodboard {
+  id: Id;
+  name: string;
+  thumb: string;
+  palette: { name: string; hex: string }[];
+  at: number; // when it was used (ms since 1970)
 }
 
 // EXTENSION: see Project.costSettings. Money is in pounds.
@@ -261,6 +273,9 @@ export interface PlacedItem {
   // EXTENSION: painted finish colour (hex) chosen for this piece; applies to
   // its painted/timber parts (tokens joinery, cabinet, wood, white).
   finish?: string;
+  // EXTENSION (AI furnishing, moodboards): a colour (hex) for this piece's main body materials
+  // (fabric, rug, upholstery), the per-piece version of CatalogueItem.tint. `finish` still wins.
+  tint?: string;
   // EXTENSION (costs): what it costs and where to get it, for the budget and
   // shopping list. `price` is £ for one; `status` is missing while it is an idea.
   price?: number;

@@ -36,6 +36,7 @@ import { CopyReminder } from './CopyReminder';
 import { TabOverlay } from './TabOverlay';
 import { isEditorTab, useTabRole } from '../model/tabLock';
 import { usePrint } from '../print/state';
+import { AiLayer } from '../ai/AiLayer';
 
 // three.js only loads when she first opens 3D, so the plan editor starts fast.
 const View3D = lazy(() => import('../view3d/View3D').then((m) => ({ default: m.View3D })));
@@ -285,6 +286,7 @@ export function App() {
       <ReportDialog />
       <DeferredPanels />
       <DeferredPalette />
+      <AiLayer />
     </div>
     <DeferredPrint />
     <TabOverlay />
