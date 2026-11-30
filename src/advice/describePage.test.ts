@@ -61,7 +61,7 @@ describe('describeItem with a shop page', () => {
     expect(p.messages[0].content[0].text).toContain(URL1);
     expect(p.messages[0].content[0].text).toMatch(/millimetres/);
     expect(p.output_config.format.type).toBe('json_schema');
-    expect(p.model).toBe('claude-opus-5-5');
+    expect(p.model).toBe('claude-sonnet-5-5');
     expect(p.betas).toEqual(['server-side-fallback-2026-07-01']);
     expect(p.fallbacks).toBe('default');
     expect(JSON.stringify(p)).not.toContain('citations');

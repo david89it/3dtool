@@ -32,6 +32,7 @@ export async function startMood(picture: MoodPicture, roomId: string | null, not
   const text = `Inspiration photo for: ${scopeLabel}.\nThe rooms are now: ${describeRooms(level, roomId)}.${note.trim() ? `\nThe person adds: ${note.trim().slice(0, 300)}` : ''}`;
   const raw = await askClaudeJson(
     {
+      tier: 'fast',
       system: moodSystem(),
       content: [{ type: 'image', source: { type: 'base64', media_type: picture.mime, data: picture.b64 } }, { type: 'text', text }],
       schema: moodSchema(),

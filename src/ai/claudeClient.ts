@@ -5,7 +5,7 @@
 // Loaded only when she asks, like the other advice code.
 
 import Anthropic from '@anthropic-ai/sdk';
-import { ADVICE_MODEL } from '../advice/keyStore';
+import { ADVICE_MODEL, FAST_MODEL } from '../advice/keyStore';
 import { claudeClient, ClaudeNotConnected } from '../advice/claudeStatus';
 
 export type ClaudeBlock =
@@ -18,6 +18,23 @@ export interface AskArgs {
   /** JSON schema the answer must follow. */
   schema: Record<string, unknown>;
   maxTokens?: number;
+  /** 'smart' (Opus) for spatial reasoning, 'fast' (Sonnet) for reading and converting. Default smart. */
+  tier?: 'smart' | 'fast';
+  /**
+   * Long text that is the same on every call (catalogue, rules). Sent as a second system block with a
+   * cache marker, so repeat calls within a few minutes read it from the cache at a tenth of the price.
+   * It must be byte-identical between calls for the cache to hit.
+   */
+  cachedReference?: string;
+}
+
+/** The system prompt, with the stable reference block cached when there is one. */
+export function systemBlocks(args: Pick<AskArgs, 'system' | 'cachedReference'>): string | { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }[] {
+  if (!args.cachedReference) return args.system;
+  return [
+    { type: 'text', text: args.system },
+    { type: 'text', text: args.cachedReference, cache_control: { type: 'ephemeral' } },
+  ];
 }
 
 /** Minimal shape of the client, so tests can pass a mock. */
@@ -50,12 +67,12 @@ export async function askClaudeJson(args: AskArgs, client?: ClaudeClient): Promi
   }
   try {
     const response = await api.beta.messages.create({
-      model: ADVICE_MODEL,
+      model: args.tier === 'fast' ? FAST_MODEL : ADVICE_MODEL,
       max_tokens: args.maxTokens ?? 4000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'low', format: { type: 'json_schema', schema: args.schema } },
-      system: args.system,
+      system: systemBlocks(args),
       messages: [{ role: 'user', content: args.content }],
     });
     if (response.stop_reason === 'refusal') throw new Error('Claude declined that one. Try rephrasing it.');

@@ -113,7 +113,7 @@ test('describe a piece: preview, edit a size, add, find under Your items, place,
 
   // What was sent: the image as a URL block, the schema, the same model and fallback.
   expect(calls).toBe(1);
-  expect(requestBody.model).toBe('claude-opus-5-5');
+  expect(requestBody.model).toBe('claude-sonnet-5-5');
   expect(requestBody.fallbacks).toBe('default');
   const blocks = requestBody.messages[0].content;
   expect(blocks[0]).toEqual({ type: 'image', source: { type: 'url', url: 'https://example.com/chair.jpg' } });

@@ -1198,3 +1198,14 @@ no guides while resizing or turning; rays do not see through gaps made by openin
 - **No key:** the Ask bar still searches. AI rows show "Connect Claude to use this" and open Settings.
 - **Floor tabs.** The tabs that fit show, the rest go under "More floors"; the current floor is always visible. Widths are measured from an invisible copy of the tabs.
 
+
+## Which Claude model does what, and prompt caching (owner decision)
+- **Claude Opus 5.5 (`ADVICE_MODEL`):** "Furnish this room" (spatial reasoning, where a bad layout breaks the experience) and the floor advice.
+- **Claude Sonnet 5.5 (`FAST_MODEL`):** photo → colours, Ask bar commands, and sizing from a description or shop link. These are reading-and-converting jobs into a fixed JSON format.
+  - Pick the model with `tier: 'fast'` on `askClaudeJson` (src/ai/claudeClient.ts); `describeItem.ts` uses `FAST_MODEL` directly.
+- **Prompt caching on Furnish:**
+  - The whole catalogue and the clearance rules are sent as a second system block with `cache_control: {type: 'ephemeral'}` (`furnishReference()` in src/ai/roomContext.ts). It is built the same way every time, well above the 512-token minimum.
+  - The output schema also lists every catalogue id, so it doesn't change between rooms either.
+  - Room-specific limits (no sink in a bedroom) are stated in the room part and enforced after the answer by `onlyAllowed()`.
+  - Repeat calls within 5 minutes ("Try another", the next room) read the catalogue at a tenth of the input price.
+  - To check that caching works, look at `usage.cache_read_input_tokens` on the second call.

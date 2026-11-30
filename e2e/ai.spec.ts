@@ -114,7 +114,11 @@ test('furnish a room: a sentence, a ghost preview, another layout, keep as one u
   expect(ctx.request).toBe('cosy reading corner and a dining table for 4');
   expect(ctx.room.outline).toHaveLength(4);
   expect(ctx.doors[0].swingArea.length).toBeGreaterThan(3);
-  expect(ctx.catalogue.pieces.length).toBeGreaterThan(30);
+  // The catalogue and rules go in a cached system block, not in the room part.
+  expect(bodies[0].system[1].cache_control).toEqual({ type: 'ephemeral' });
+  const ref = JSON.parse(bodies[0].system[1].text.replace(/^<reference>\n|\n<\/reference>$/g, ''));
+  expect(ref.catalogue.pieces.length).toBeGreaterThan(30);
+  expect(ctx.catalogue).toBeUndefined();
 
   // Another layout, then back; Cancel changes nothing.
   await page.getByRole('radio', { name: '2', exact: true }).click();

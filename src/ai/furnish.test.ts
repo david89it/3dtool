@@ -3,9 +3,9 @@ import { findCatalogueItem, newPlacedItem } from '../catalogue/catalogue';
 import { Space } from './space';
 import { useStore } from '../model/store';
 import { livingRoomLevel, projectOf } from './aiFixtures';
-import { buildRoomContext, catalogueLines } from './roomContext';
+import { buildRoomContext, catalogueLines, furnishReference } from './roomContext';
 import { checkLayout, furnishSchema, parseFurnishAnswer, type Placement } from './furnishModel';
-import { keepFurnish, startFurnish, testHooks, tryAnother } from './furnishRoom';
+import { keepFurnish, onlyAllowed, startFurnish, testHooks, tryAnother } from './furnishRoom';
 import { useAiUi } from './aiUi';
 import type { ClaudeClient } from './claudeClient';
 
@@ -94,9 +94,12 @@ describe('buildRoomContext', () => {
     expect(j.room.bounds).toMatchObject({ minX: 50, minY: 50, maxX: 3950, maxY: 3950 });
     expect(j.doors.length).toBe(1);
     expect(j.doors[0].swingArea.length).toBeGreaterThan(3);
-    expect(j.clearanceRules.length).toBeGreaterThan(10);
-    expect(j.catalogue.pieces.some((l: string) => l.startsWith('sofa-3 |'))).toBe(true);
+    expect(j.catalogueNote).toContain('Kitchen pieces only');
     expect(c.ids).toContain('sofa-3');
+    // The catalogue and rules live in the cached reference, not in the room part.
+    const ref = JSON.parse(furnishReference(project).text.replace(/^<reference>\n|\n<\/reference>$/g, ''));
+    expect(ref.clearanceRules.length).toBeGreaterThan(10);
+    expect(ref.catalogue.pieces.some((l: string) => l.startsWith('sofa-3 |'))).toBe(true);
   });
   it('leaves out kitchen and bathroom fittings from a living room, and wall-hung pieces', () => {
     const { ids } = catalogueLines(project, 'Living room');
@@ -145,6 +148,10 @@ describe('start, try another and keep', () => {
     expect(req.fallbacks).toBe('default');
     expect(req.output_config.format.type).toBe('json_schema');
     expect(JSON.parse(req.messages[0].content[0].text).request).toBe('cosy reading corner');
+    // The catalogue and rules are a cached system block, identical on the next call.
+    expect(req.system[1].cache_control).toEqual({ type: 'ephemeral' });
+    expect(req.system[1].text).toContain('sofa-3');
+    expect(req.messages[0].content[0].text).not.toContain('"catalogue"');
     const before = useStore.getState().past.length;
     expect(useStore.getState().project.levels[0].items.length).toBe(0); // a preview changes nothing
     keepFurnish();
@@ -174,5 +181,17 @@ describe('start, try another and keep', () => {
     testHooks.client = mock([{ summary: '', layouts: [{ name: 'Nope', placements: [P('sofa-3', 9000, 9000)] }] }]);
     await expect(startFurnish('x', roomId)).rejects.toThrow(/None of those layouts fit/);
     expect(useAiUi.getState().furnish).toBeNull();
+  });
+});
+
+describe('cost: cached reference and room filtering', () => {
+  it('the reference block is byte-identical between calls and rooms', () => {
+    expect(furnishReference(project).text).toBe(furnishReference(project).text);
+    expect(furnishReference(project).ids.length).toBeGreaterThanOrEqual(catalogueLines(project, 'Bedroom').ids.length);
+  });
+  it('drops kitchen pieces in a bedroom but leaves unknown ids for the check to report', () => {
+    const a = { summary: '', layouts: [{ name: 'x', placements: [P('sofa-3', 1, 1), P('sink', 1, 1), P('nonsense', 1, 1)] }] };
+    const out = onlyAllowed(a as any, new Set(['sofa-3', 'sink']), new Set(['sofa-3']));
+    expect(out.layouts[0].placements.map((p) => p.catalogueId)).toEqual(['sofa-3', 'nonsense']);
   });
 });

@@ -51,7 +51,7 @@ export async function runAsk(request: string): Promise<void> {
   try {
     const ctx = buildCommandContext(s.project, level, s.mode, s.selection, request);
     const raw = await askClaudeJson(
-      { system: COMMAND_SYSTEM, content: [{ type: 'text', text: ctx.json }], schema: commandSchema(ctx.catalogueIds), maxTokens: 1500 },
+      { system: COMMAND_SYSTEM, content: [{ type: 'text', text: ctx.json }], schema: commandSchema(ctx.catalogueIds), maxTokens: 1500, tier: 'fast' },
       commandTestHooks.client,
     );
     const answer = parseCommandAnswer(raw);

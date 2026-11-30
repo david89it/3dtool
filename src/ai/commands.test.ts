@@ -160,6 +160,7 @@ describe('runAsk: one undo step and a message with Undo', () => {
     commandTestHooks.client = m;
     const before = useStore.getState().past.length;
     await runAsk('paint the kitchen walls sage and put oak on the floor');
+    expect(m.calls[0].model).toBe('claude-sonnet-5-5');
     const room = () => useStore.getState().project.levels[0].rooms.find((r) => r.name === 'Kitchen')!;
     expect(room().wallFinish).toBe('paint-sage');
     expect(room().floorFinish).toBe('floor-oak');

@@ -7,10 +7,19 @@ import { runRules } from '../rules/engine';
 import { askClaudeJson, type ClaudeClient } from './claudeClient';
 import { useAiUi } from './aiUi';
 import { lastEntry, undoToast } from './undoToast';
-import { buildRoomContext } from './roomContext';
+import { buildRoomContext, furnishReference } from './roomContext';
 import { checkLayout, FURNISH_SYSTEM, furnishSchema, parseFurnishAnswer, type CheckedLayout, type FurnishAnswer } from './furnishModel';
 
 /** Tests set this to a mock client; normally the real one is built from her saved key. */
+/**
+ * Drop catalogue pieces that don't belong in this room (a sink in a bedroom), keeping the rest of each
+ * layout. Unknown ids are left in, so the layout check reports them as dropped.
+ */
+export function onlyAllowed(answer: FurnishAnswer, known: Set<string>, allowed: Set<string>): FurnishAnswer {
+  const keep = (id: string) => !known.has(id) || allowed.has(id);
+  return { ...answer, layouts: answer.layouts.map((l) => ({ ...l, placements: l.placements.filter((p) => keep(p.catalogueId)) })) };
+}
+
 export const testHooks: { client?: ClaudeClient } = {};
 
 async function requestLayouts(prompt: string, roomId: string, avoid: CheckedLayout[]): Promise<{ answer: FurnishAnswer; layouts: CheckedLayout[] }> {
@@ -20,16 +29,20 @@ async function requestLayouts(prompt: string, roomId: string, avoid: CheckedLayo
   const ctx = buildRoomContext(level, s.project, roomId, prompt);
   if (!ctx) throw new Error('That room has no closed outline yet. Close the walls round it first.');
   const note = avoid.length ? `\n\nGive 2 NEW layouts that are clearly different from these earlier ones: ${avoid.map((l) => l.name).join(', ')}.` : '';
+  // The catalogue and rules go in a cached block, and the schema lists every catalogue id, so both
+  // stay byte-identical between calls. Pieces that don't belong in this room are dropped below.
+  const ref = furnishReference(s.project);
   const raw = await askClaudeJson(
     {
       system: FURNISH_SYSTEM,
+      cachedReference: ref.text,
       content: [{ type: 'text', text: `${ctx.json}${note}` }],
-      schema: furnishSchema(ctx.ids),
+      schema: furnishSchema(ref.ids),
       maxTokens: 6000,
     },
     testHooks.client,
   );
-  const answer = parseFurnishAnswer(raw);
+  const answer = onlyAllowed(parseFurnishAnswer(raw), new Set(ref.ids), new Set(ctx.ids));
   const find = (id: string) => findCatalogueItem(s.project, id);
   const layouts = answer.layouts.map((l) => checkLayout(level, s.project, roomId, l, find)).filter((l) => l.items.length > 0);
   if (layouts.length === 0) throw new Error('None of those layouts fit the room once checked against the walls and doors. Try a simpler request.');

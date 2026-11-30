@@ -6,7 +6,7 @@ import { newPlacedItem } from '../catalogue/catalogue';
 import { Space } from './space';
 
 export const FURNISH_SYSTEM = `You are an expert UK interior designer laying out furniture in one room of a flat, for a floor-plan tool.
-You get the room as JSON: its outline polygon, the doors and windows (with the floor area each door swings over), the pieces already in it, the catalogue you may use, and the clearance rules.
+The <reference> block holds the catalogue you may use and the clearance rules. The user message holds the room as JSON: its outline polygon, the doors and windows (with the floor area each door swings over), the pieces already in it, and which kinds of pieces suit it.
 Return 2 or 3 different layouts for the request. Each layout is a list of placements. A placement is a catalogue id, the centre of the piece (x, y in millimetres, same coordinates as the outline) and a rotation.
 Rules you must follow:
 - Use only catalogue ids from the list. Never invent ids. Use each piece at its listed size.

@@ -11,7 +11,7 @@
 // from the URL (not this browser), so no CORS problem and no image is stored.
 
 import Anthropic from '@anthropic-ai/sdk';
-import { ADVICE_MODEL } from './keyStore';
+import { FAST_MODEL } from './keyStore';
 import { cleanUrl, describeSchema, validateDescription, type DescribeInput, type ItemDescription } from './describeModel';
 export * from './describeModel';
 
@@ -93,7 +93,7 @@ export async function describeItem(apiKey: string, input: DescribeInput, client?
   const pageUrl = cleanUrl(input.pageUrl);
   const imageUrl = pageUrl ? undefined : cleanUrl(input.imageUrl);
   const base = {
-    model: ADVICE_MODEL,
+    model: FAST_MODEL,
     max_tokens: pageUrl ? 4000 : 2000,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',

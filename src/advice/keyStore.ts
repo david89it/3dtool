@@ -3,7 +3,10 @@
 
 import { del, get, set } from 'idb-keyval';
 
+/** Spatial reasoning (Furnish this room) and floor advice: the top model earns its cost there. */
 export const ADVICE_MODEL = 'claude-opus-5-5';
+/** Reading and converting into a fixed format (photo colours, Ask bar commands, sizing from a link or description). */
+export const FAST_MODEL = 'claude-sonnet-5-5';
 
 const KEY_STORE = 'flatplan:anthropic-key';
 const ENABLED_STORE = 'flatplan:advice-enabled';

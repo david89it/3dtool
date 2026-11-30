@@ -35,6 +35,20 @@ export function catalogueLines(project: Pick<Project, 'catalogueOverrides'>, roo
   return { ids, lines };
 }
 
+/**
+ * The part of a Furnish request that is the same for every room: the whole catalogue and the
+ * clearance rules. It is sent as a cached system block, so it must be built the same way every time
+ * (fixed order, no dates or ids). Which pieces suit which room is said in the room part instead.
+ */
+export function furnishReference(project: Pick<Project, 'catalogueOverrides'>): { text: string; ids: string[] } {
+  const all = catalogueLines(project, 'kitchen bathroom');
+  const text = JSON.stringify({
+    clearanceRules: RULES.map((x) => ({ rule: x.title, ...x.params })),
+    catalogue: { format: 'id | name | category | widthxdepthxheight mm | front clearance mm', pieces: all.lines },
+  });
+  return { text: `<reference>\n${text}\n</reference>`, ids: all.ids };
+}
+
 export interface RoomContextResult {
   /** The JSON text to send. */
   json: string;
@@ -104,8 +118,7 @@ export function buildRoomContext(level: Level, project: Project, roomId: string,
     doors,
     windows,
     existingPieces: existing,
-    clearanceRules: RULES.map((x) => ({ rule: x.title, ...x.params })),
-    catalogue: { format: 'id | name | category | widthxdepthxheight mm | front clearance mm', pieces: cat.lines },
+    catalogueNote: 'Use pieces from the catalogue in the reference. Kitchen pieces only in kitchens and utility rooms; bath pieces only in bathrooms, shower rooms and WCs.',
   };
   return { json: JSON.stringify(payload), ids: cat.ids };
 }

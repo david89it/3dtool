@@ -115,6 +115,7 @@ describe('the moodboard preview: before, after, keep, cancel', () => {
     expect(req.messages[0].content[0]).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } });
     expect(req.messages[0].content[1].text).toContain('Bedroom');
     expect(req.output_config.format.type).toBe('json_schema');
+    expect(req.model).toBe('claude-sonnet-5-5');
     expect(useStore.getState().past.length).toBe(before + 1);
     expect(bedroom().wallFinish).toBe('paint-sage');
     const p = useStore.getState().project;
