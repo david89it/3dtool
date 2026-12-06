@@ -35,6 +35,7 @@ import { GuideLabel } from './canvas/GuideLabel';
 import { LabelEditor, commitLabelEdit } from './canvas/LabelEditor';
 import { CalibrationDialog, commitCalibration } from './canvas/CalibrationDialog';
 import type Konva from 'konva';
+import { findOpenEnds } from '../geometry/openEnds';
 
 export function PlanCanvas() {
   countRender('PlanCanvas');
@@ -79,6 +80,9 @@ export function PlanCanvas() {
     return { joints, rooms, dims };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level?.nodes, level?.walls, level?.id]);
+
+  // Wall ends that almost close a room: drawn on the plan and explained in the details panel.
+  const openEnds = useMemo(() => (level ? findOpenEnds(level) : []), [level?.nodes, level?.walls, level?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openLabelEditor = useCallback((d: WallDimension) => {
     setLabelEdit({
@@ -164,6 +168,7 @@ export function PlanCanvas() {
           level={level}
           project={project}
           derived={derived}
+          openEnds={openEnds}
           overlay={overlay}
           selection={selection}
           selIds={selIds}

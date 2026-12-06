@@ -99,11 +99,11 @@ export function planActions(start: Level, project: Pick<Project, 'catalogueOverr
           edit((L) => {
             const r = L.rooms.find((x) => x.id === room.id)!;
             r.floorFinish = fin.id;
-            if (pattern && isWoodKind(fin.kind)) r.floorPattern = pattern;
-            else {
+            // Another wood floor keeps the way she laid the boards; only a floor that is not wood drops it.
+            if (!isWoodKind(fin.kind)) {
               delete r.floorPattern;
               delete r.floorAngle;
-            }
+            } else if (pattern) r.floorPattern = pattern;
           });
           done.push(`Changed ${room.name || 'the room'} floor to ${fin.name}${pattern && isWoodKind(fin.kind) ? ` (${pattern})` : ''}`);
         }

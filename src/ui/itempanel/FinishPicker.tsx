@@ -2,25 +2,35 @@ import type { PlacedItem } from '../../model/types';
 import { FINISH_SWATCHES } from '../../catalogue/colors';
 import { Change } from './shared';
 
-/** Paint or timber colour for the piece's painted and wooden parts. */
-export function FinishPicker({ item, change, name, hasFinish }: { item: PlacedItem; change: Change; name: string; hasFinish: boolean }) {
-  if (!hasFinish) return null;
-  const setFinish = (hex: string | undefined, label: string) =>
-    change(`${label}: ${name}`, (i) => {
+interface Props {
+  item: PlacedItem;
+  change: Change;
+  name: string;
+  /** `finish` colours the painted and wooden parts; `tint` colours the upholstery, cushions and rugs. */
+  field: 'finish' | 'tint';
+  /** Shown above the swatches and as the group's name. */
+  label?: string;
+}
+
+/** A colour for part of a piece. Changing it is one undo step; "As made" takes it off again. */
+export function FinishPicker({ item, change, name, field, label = 'Colour' }: Props) {
+  const value = item[field];
+  const setFinish = (hex: string | undefined, what: string) =>
+    change(`${what}: ${name}`, (i) => {
       const next = { ...i };
-      if (hex) next.finish = hex;
-      else delete next.finish;
+      if (hex) next[field] = hex;
+      else delete next[field];
       return next;
     });
   return (
     <div className="field column">
-      <span className="field-label">Colour</span>
-      <div className="swatches" role="radiogroup" aria-label="Colour">
+      <span className="field-label">{label}</span>
+      <div className="swatches" role="radiogroup" aria-label={label}>
         <button
           type="button"
           role="radio"
-          aria-checked={!item.finish}
-          className={!item.finish ? 'swatch on' : 'swatch'}
+          aria-checked={!value}
+          className={!value ? 'swatch on' : 'swatch'}
           title="As made"
           aria-label="As made"
           onClick={() => setFinish(undefined, 'Original colour')}
@@ -32,8 +42,8 @@ export function FinishPicker({ item, change, name, hasFinish }: { item: PlacedIt
             key={sw.hex}
             type="button"
             role="radio"
-            aria-checked={item.finish === sw.hex}
-            className={item.finish === sw.hex ? 'swatch on' : 'swatch'}
+            aria-checked={value === sw.hex}
+            className={value === sw.hex ? 'swatch on' : 'swatch'}
             title={sw.name}
             aria-label={sw.name}
             onClick={() => setFinish(sw.hex, sw.name)}
@@ -44,8 +54,8 @@ export function FinishPicker({ item, change, name, hasFinish }: { item: PlacedIt
         <label className="swatch custom" title="Any colour">
           <input
             type="color"
-            aria-label="Any colour"
-            value={item.finish ?? '#e7e1d6'}
+            aria-label={`Any ${label.toLowerCase()}`}
+            value={value ?? '#e7e1d6'}
             onChange={(e) => setFinish(e.target.value, 'Colour')}
           />
         </label>

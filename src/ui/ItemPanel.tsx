@@ -1,7 +1,7 @@
 import type { Level, PlacedItem } from '../model/types';
 import { useStore } from '../model/store';
 import { findCatalogueItem, itemParts } from '../catalogue/catalogue';
-import { FINISHABLE } from '../catalogue/colors';
+import { FINISHABLE, TINTABLE } from '../catalogue/colors';
 import { ItemHeader } from './itempanel/ItemHeader';
 import { SizeFields } from './itempanel/SizeFields';
 import { TurnFields } from './itempanel/TurnFields';
@@ -28,6 +28,10 @@ export function ItemPanel({ level, itemId }: { level: Level; itemId: string }) {
     });
 
   const name = cat.name.toLowerCase();
+  // Painted and wooden parts take `finish`; upholstery, cushions and rugs take `tint` (see catalogue/colors.ts).
+  const tokens = itemParts(item, cat).map((p) => p.colorToken);
+  const hasPaint = tokens.some((t) => FINISHABLE.has(t));
+  const hasFabric = tokens.some((t) => TINTABLE.has(t) && !FINISHABLE.has(t));
 
   return (
     <div className="panel-section" data-testid="item-panel">
@@ -39,7 +43,8 @@ export function ItemPanel({ level, itemId }: { level: Level; itemId: string }) {
 
       {cat.builder === 'opening-surround' && <SurroundFields level={level} item={item} change={change} locked={!!item.locked} />}
 
-      <FinishPicker item={item} change={change} name={name} hasFinish={itemParts(item, cat).some((p) => FINISHABLE.has(p.colorToken))} />
+      {hasPaint && <FinishPicker item={item} change={change} name={name} field="finish" />}
+      {hasFabric && <FinishPicker item={item} change={change} name={name} field="tint" label={hasPaint ? 'Fabric colour' : 'Colour'} />}
 
       <SizeFields item={item} cat={cat} change={change} name={name} />
 

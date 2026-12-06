@@ -372,7 +372,8 @@ export function buildHeatGeometry(rooms: RoomSun[], dateIdx: number, maxHours: n
   const scale = Math.max(0.01, maxHours);
   for (const r of rooms) {
     const hours = r.pointHours[dateIdx];
-    const y = r.elevation * MM + 0.012;
+    // 14 mm: above a rug (10 mm), with its own depth layer (depthOrder.ts) for the rest.
+    const y = r.elevation * MM + 0.014;
     const poly = r.polygon;
     const tris = THREE.ShapeUtils.triangulateShape(
       poly.map((p) => new THREE.Vector2(p.x, p.y)),

@@ -8,6 +8,7 @@ import { needsStructuralBadge, STRUCTURAL_BADGE_TEXT } from '../../geometry/open
 import { noteLength } from '../../model/notes';
 import { TextField } from './shared';
 import { useSurvey } from '../viewMode';
+import { OpenEndNote } from './OpenEndNote';
 
 export function LevelPanel({ level }: { level: Level }) {
   const editLevel = useStore((s) => s.editLevel);
@@ -23,6 +24,7 @@ export function LevelPanel({ level }: { level: Level }) {
   return (
     <div className="panel-section" data-testid="level-panel">
       <h2>{level.name}</h2>
+      <OpenEndNote level={level} />
       <div className="field column">
         <span className="field-label">Floor name</span>
         <TextField label="Floor name" value={level.name} onCommit={(v) => editLevel('Rename floor', (L) => void (L.name = v))} />

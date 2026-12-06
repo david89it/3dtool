@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { FinishScheme, Level, Project } from '../model/types';
+import type { Level } from '../model/types';
 import { useStore } from '../model/store';
-import { activeLevels } from '../model/schemes';
-import { applyScheme, makeScheme, schemeRoomNames } from '../model/finishSchemes';
 import { faceRoomName, setWallFace, wallSideRooms } from '../model/faces';
 import { WHITE_PAINT_ID } from '../model/palette';
 import { defaultFloorId, defaultWallId, findFinish, FLOOR_FINISHES, leaseHint, wallFaceFinishId, WALL_FINISHES, type Finish } from './finishes';
 import { FloorPatternPicker } from './FloorPatternPicker';
+import { FinishSchemes } from './FinishSchemes';
+import { FloorCopy } from './FloorCopy';
 import { FLOOR_ANGLES, isWoodKind, patternInfo } from '../model/floorPatterns';
 import { finishName, finishThumb, PaintGrid } from '../ui/PaintGrid';
 
@@ -140,6 +140,7 @@ export function FinishPanel({
               onAngle={(a) => editRoom(`Floor direction: ${FLOOR_ANGLES.find((x) => x.id === a)?.name ?? a}`, (r) => void (r.floorAngle = a))}
             />
           )}
+          <FloorCopy level={level} roomId={room.id} />
           {hint && (
             <p className="badge-amber" data-testid="lease-hint">
               {hint}
@@ -224,93 +225,7 @@ export function FinishPanel({
         </div>
       )}
 
-      <Schemes level={level} />
+      <FinishSchemes level={level} />
     </section>
-  );
-}
-
-/** Saved colour schemes: keep a floor's finishes under room names and apply them to any option. */
-function Schemes({ level }: { level: Level }) {
-  const schemes = useStore((s) => s.project.schemes) ?? [];
-  const commit = useStore((s) => s.commit);
-  const editLevel = useStore((s) => s.editLevel);
-  const toast = useStore((s) => s.toast);
-  const [name, setName] = useState('');
-
-  const save = () => {
-    const scheme = makeScheme(level, name);
-    commit(`Save colour scheme: ${scheme.name}`, (d) => {
-      d.schemes = [...(d.schemes ?? []), scheme];
-    });
-    setName('');
-    toast(`Saved the colour scheme “${scheme.name}”.`);
-  };
-
-  const apply = (scheme: FinishScheme, all: boolean) => {
-    const project = useStore.getState().project;
-    const targets = all ? activeLevels(project) : [level];
-    const matched = targets.reduce((n, L) => n + L.rooms.filter((r) => scheme.rooms[r.name]).length, 0);
-    if (matched === 0) {
-      toast('No room here has the same name as a room in that colour scheme.', 'warn');
-      return;
-    }
-    if (all) {
-      useStore.getState().commit(`Apply colour scheme: ${scheme.name}`, (d) => {
-        for (const L of activeLevels(d as Project)) applyScheme(L, scheme);
-      });
-    } else {
-      editLevel(`Apply colour scheme: ${scheme.name}`, (L) => void applyScheme(L, scheme));
-    }
-    toast(`Applied “${scheme.name}” to ${matched} ${matched === 1 ? 'room' : 'rooms'}.`);
-  };
-
-  return (
-    <div className="field column" data-testid="schemes">
-      <span className="field-label">Colour schemes</span>
-      <p className="note">A colour scheme remembers every room's floor, wall, ceiling and woodwork finish by room name, so you can try it on another option.</p>
-      <div className="paint-hex-row">
-        <input
-          className="paint-hex-input"
-          style={{ width: 'auto', flex: 1 }}
-          aria-label="Colour scheme name"
-          placeholder="Name, e.g. Calm and pale"
-          value={name}
-          maxLength={60}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            e.stopPropagation();
-            if (e.key === 'Enter') save();
-          }}
-        />
-      </div>
-      <button className="btn" disabled={level.rooms.length === 0} onClick={save}>
-        Save these finishes as a colour scheme
-      </button>
-      {schemes.length > 0 && <span className="field-label">Apply a colour scheme…</span>}
-      {schemes.map((s) => (
-        <div key={s.id} className="scheme-row" data-testid="scheme-row">
-          <span className="scheme-name" title={schemeRoomNames(s)}>
-            {s.name}
-          </span>
-          <button title="Use this colour scheme on this floor" className="btn small" onClick={() => apply(s, false)} aria-label={`Apply ${s.name} to this floor`}>
-            This floor
-          </button>
-          <button title="Use this colour scheme on every floor" className="btn small" onClick={() => apply(s, true)} aria-label={`Apply ${s.name} to all floors`}>
-            All floors
-          </button>
-          <button title="Delete this colour scheme"
-            className="btn small"
-            aria-label={`Delete colour scheme ${s.name}`}
-            onClick={() =>
-              useStore.getState().commit(`Delete colour scheme: ${s.name}`, (d) => {
-                d.schemes = (d.schemes ?? []).filter((x) => x.id !== s.id);
-              })
-            }
-          >
-            Delete
-          </button>
-        </div>
-      ))}
-    </div>
   );
 }

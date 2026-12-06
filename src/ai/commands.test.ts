@@ -91,6 +91,19 @@ describe('planActions', () => {
     expect(p.skipped.length).toBe(1);
   });
 
+  it('keeps the laying pattern and direction when the new floor is also wood', () => {
+    const L = withItems();
+    const k = L.rooms.find((r) => r.name === 'Kitchen')!;
+    k.floorFinish = 'floor-oak';
+    k.floorPattern = 'herringbone';
+    k.floorAngle = 45;
+    const p = run([{ type: 'setFloorFinish', room: 'Kitchen', finishId: 'floor-walnut' }], L);
+    const after = p.level.rooms.find((r) => r.name === 'Kitchen')!;
+    expect([after.floorFinish, after.floorPattern, after.floorAngle]).toEqual(['floor-walnut', 'herringbone', 45]);
+    const tiled = run([{ type: 'setFloorFinish', room: 'Kitchen', finishId: 'floor-carpet-grey' }], L).level.rooms.find((r) => r.name === 'Kitchen')!;
+    expect([tiled.floorPattern, tiled.floorAngle]).toEqual([undefined, undefined]);
+  });
+
   it('skips a request for a room or colour that is not there, and changes nothing', () => {
     const L = withItems();
     const p = run([{ type: 'setWallColour', room: 'Garage', hex: '#b7c2a7' }, { type: 'setWallColour', room: 'Kitchen' }], L);

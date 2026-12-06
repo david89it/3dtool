@@ -5,7 +5,7 @@ file-size conventions are in [`docs/architecture.md`](docs/architecture.md). It 
 purpose: read this, then only the files your task names. Update the
 "State" and "Log" sections at the end of every piece of work.
 
-Last updated: 2026-11-30, after v2 wave D (starters, tour, look-book).
+Last updated: 2026-12-06, after the 3D flicker, finishes QA and open-loop pass.
 
 ## 1. What this is
 
@@ -271,6 +271,8 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 ```
 
 ## 8. Log (newest first, one line each)
+
+- 2026-12-06 · flicker + finishes QA · Findings in `docs/finishes-qa.md`. **3D depth:** a fixed layer order for ties (`view3d/depthOrder.ts`, units-only polygon offset, a layer per wall colour), tighter near/far (`DepthRange.tsx`), doorway floor strips and holes for free-standing loops (`flatGeometry.ts`), stacked rugs lifted (`rugStack.ts`), heatmap and face highlight layers; `coplanar.ts` + `coplanar.test.ts` audit the seed and a stress room; `scripts/flicker-probe.mjs` nudges the camera and diffs pictures (dev server, `PW_PORT`); dev hook `__flatplan3d.place/near/far/target`. **Apply to all:** the old "All floors" re-applied a saved scheme over her change; new "Use this floor in every room on this floor / in the whole flat" (`model/floorCopy.ts`, `view3d/FloorCopy.tsx`), schemes can be renamed (`view3d/FinishSchemes.tsx`). **Finishes:** wood-to-wood changes from Ask bar and photos keep pattern and direction; sofas and rugs get a Fabric colour picker (`tint`). **Open loops:** `geometry/openEnds.ts`, ring and dashed line on the plan (`editor2d/layers/OpenEndLayer.tsx`), one line in the details (`ui/inspector/OpenEndNote.tsx`). Tests: `floorCopy`, `coplanar`, `openEnds` unit tests, `e2e/finishes-qa.spec.ts`, `e2e/flicker.spec.ts`; pictures `docs/render/qa-*.png`. See DECISIONS.
 
 - 2026-11-30 · Add your own piece · "＋ Add your own piece" replaces "Describe with Claude…" and "Add custom item…" (`DescribeItemBox` and `CustomItemDialog` are gone; new `src/ui/addPiece/*`, `advice/pieceInput.ts`, `advice/pieceImage.ts`, `catalogue/customItem.ts`). One smart box: shop page link (web_fetch), picture link (URL image block), photo, pasted or dropped file or screenshot (base64 JPEG, long edge at most 1568 px), or words; a photo can carry words ("but 80 cm wide"). One line of guidance that adapts; staged progress ("Reading the page…", "Measuring…"); result card "Found: name · W × D × H cm" with the source of the sizes, "≈ … measure me" when estimated (sets `measureNote` on the item and `estimated` on the placed piece); "Place it" arms placement, "Save to Your items" keeps the old behaviour. Failures: blocked page, Pinterest (no request is made) and no key all answer in plain words and point to Choose photo or the sizes form. Still `FAST_MODEL`, same request conventions. Tests: `e2e/describe.spec.ts`, `e2e/addPiece.spec.ts`, `e2e/piece.ts` (helpers), `src/advice/pieceInput.test.ts`; screenshots `docs/v2/E-add-piece-*.png`.
 

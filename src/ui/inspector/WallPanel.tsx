@@ -12,6 +12,7 @@ import { deleteWallAction, openUpWallAction } from '../../editor2d/contextAction
 import { formatLength } from '../../model/units';
 import { KIND_LABEL, STRUCT_LABEL, Segmented } from './shared';
 import { FacePaint } from './FacePaint';
+import { OpenEndNote } from './OpenEndNote';
 
 export function WallPanel({ level, wall }: { level: Level; wall: Wall }) {
   const editLevel = useStore((s) => s.editLevel);
@@ -32,6 +33,7 @@ export function WallPanel({ level, wall }: { level: Level; wall: Wall }) {
   return (
     <div className="panel-section" data-testid="wall-panel">
       <h2>Wall</h2>
+      <OpenEndNote level={level} wallId={wall.id} />
       <div className="field">
         <span className="field-label">Length (inside)</span>
         <EditableLength

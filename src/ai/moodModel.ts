@@ -136,8 +136,10 @@ export function applyMood(level: Level, mood: MoodResult, targets: MoodTargets):
     if (mood.woodwork) r.woodworkColor = snapPaint(mood.woodwork.hex);
     if (mood.floorId) {
       r.floorFinish = mood.floorId;
-      if (mood.floorPattern) r.floorPattern = mood.floorPattern;
-      else {
+      // A wood floor keeps the way she laid the boards unless the scheme names a pattern; a floor that is not wood has none.
+      const wood = isWoodKind(FLOOR_FINISHES.find((f) => f.id === mood.floorId)?.kind);
+      if (mood.floorPattern && wood) r.floorPattern = mood.floorPattern;
+      else if (!wood) {
         delete r.floorPattern;
         delete r.floorAngle;
       }

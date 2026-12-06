@@ -19,6 +19,8 @@ import { StairShapes } from '../layers/StairLayer';
 import { OverlayLayer } from '../layers/OverlayLayer';
 import { ItemOverlay, ItemShapes } from '../layers/ItemLayer';
 import { HighlightShapes } from '../layers/HighlightLayer';
+import { OpenEndMarkers } from '../layers/OpenEndLayer';
+import type { OpenEnd } from '../../geometry/openEnds';
 import { GuideShapes } from '../layers/GuideLayer';
 import { AiGhosts, MoodTint } from '../../ai/AiGhosts';
 
@@ -44,6 +46,7 @@ interface Props {
   editingWallId?: string;
   openingLabelList: OpeningLabel[];
   shownGuides?: GuideSet;
+  openEnds: OpenEnd[];
 }
 
 export function PlanStage(p: Props) {
@@ -83,6 +86,7 @@ export function PlanStage(p: Props) {
             />
             <StairShapes stairs={level.stairs} project={project} />
             <HighlightShapes level={level} project={project} joints={derived.joints} highlight={p.highlight} />
+            <OpenEndMarkers ends={p.openEnds} scale={view.scale} />
           </Group>
         </ErrorBoundary>
       </Layer>

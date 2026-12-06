@@ -60,3 +60,9 @@ function set<K extends 'floorFinish' | 'floorPattern' | 'floorAngle' | 'wallFini
 export function schemeRoomNames(scheme: Pick<FinishScheme, 'rooms'>): string {
   return Object.keys(scheme.rooms).join(', ');
 }
+
+/** Rename a saved scheme (mutates). A blank name keeps the old one. */
+export function renameScheme(scheme: FinishScheme, name: string): void {
+  const n = name.trim();
+  if (n) scheme.name = n;
+}

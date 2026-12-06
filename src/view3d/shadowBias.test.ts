@@ -23,7 +23,8 @@ describe('pieces win depth ties against walls', () => {
   it('piece materials are pulled towards the camera so a flush face does not flicker', () => {
     for (const m of [tokenMaterial('masonry'), tintedMaterial('masonry', '#ccddee')] as THREE.Material[]) {
       expect(m.polygonOffset).toBe(true);
-      expect(m.polygonOffsetFactor).toBeLessThan(0);
+      // Units only: a slope factor would pull a grazing surface through the wall in front of it.
+      expect(m.polygonOffsetFactor).toBe(0);
       expect(m.polygonOffsetUnits).toBeLessThan(0);
     }
   });

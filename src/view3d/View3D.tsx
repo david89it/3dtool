@@ -11,6 +11,7 @@ import { FinishPanel, type FaceSel } from './FinishPanel';
 import { wallSideRooms } from '../model/faces';
 import { roomViewBridge, type RoomView3D } from './captureBridge';
 import { SunRig, SunHeatmap } from './SunRig';
+import { DepthRange } from './DepthRange';
 import { SunPanel } from './SunPanel';
 import { StudioEnvironment } from './StudioEnvironment';
 import { BeautifulPost } from './postfx';
@@ -158,7 +159,7 @@ export function View3D() {
           shadows="percentage"
           dpr={[1, profile.maxDpr]}
           gl={{ antialias: true, preserveDrawingBuffer: true }}
-          camera={{ fov: 60, near: 0.05, far: 300, position: [8, 12, 14] }}
+          camera={{ fov: 60, near: 0.1, far: 120, position: [8, 12, 14] }}
           onCreated={({ gl }) => {
             // Neutral tone mapping keeps paint and timber colours true to the swatches.
             gl.toneMapping = THREE.NeutralToneMapping;
@@ -208,6 +209,7 @@ export function View3D() {
           {view === 'walk' && (
             <WalkRig levels={shown} project={project} startLevel={level} spawn={spawn} touch={!!touch} onLevelChange={(id) => useStore.getState().setLevel(id)} />
           )}
+          <DepthRange orbit={view === 'orbit'} />
           <Probe view={view} />
         </Canvas>
 

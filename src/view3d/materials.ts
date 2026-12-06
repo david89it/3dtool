@@ -7,6 +7,7 @@ import type { FloorPattern, Room } from '../model/types';
 import { effectiveAngle, effectivePattern } from '../model/floorPatterns';
 import { PATTERN_ROTATION, PATTERN_TILE_M } from './floorTextures';
 import { proceduralTexture, type TextureKind } from './proceduralTextures';
+import { DEPTH, tokenDepth, wallDepth } from './depthOrder';
 
 interface Token {
   color: string;
@@ -68,7 +69,7 @@ export const hasToken = (token: string): boolean => token in TOKENS;
 const tokenCache = new Map<string, THREE.Material>();
 
 /** One physically based material from a token, optionally repainted in `hex`. */
-function buildMaterial(t: Token, hex?: string): THREE.MeshStandardMaterial {
+function buildMaterial(t: Token, hex: string | undefined, units: number): THREE.MeshStandardMaterial {
   const glassy = t.opacity !== undefined;
   const params = {
     color: hex ?? t.color,
@@ -78,11 +79,12 @@ function buildMaterial(t: Token, hex?: string): THREE.MeshStandardMaterial {
     opacity: t.opacity ?? 1,
     emissive: t.emissive ?? '#000000',
     depthWrite: !glassy,
-    // Pieces win depth ties against walls and floors they sit flush with (a chimney breast drawn
-    // over the walls that outline it, a cupboard against a wall): no z-fighting speckle.
+    // Layers win depth ties in a fixed order (see depthOrder.ts): a piece over the wall it sits flush
+    // with, woodwork over walls, glass under its frame. Units only, no slope factor, so a surface seen
+    // at a grazing angle is never pulled through the wall in front of it.
     polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -2,
+    polygonOffsetFactor: 0,
+    polygonOffsetUnits: units,
   };
   const m = t.clearcoat ? new THREE.MeshPhysicalMaterial({ ...params, clearcoat: t.clearcoat, clearcoatRoughness: 0.08 }) : new THREE.MeshStandardMaterial(params);
   const tex = t.tex ? proceduralTexture(t.tex) : null;
@@ -97,7 +99,7 @@ function buildMaterial(t: Token, hex?: string): THREE.MeshStandardMaterial {
 export function tokenMaterial(token: string): THREE.Material {
   const hit = tokenCache.get(token);
   if (hit) return hit;
-  const m = buildMaterial(TOKENS[token] ?? { color: '#999999', roughness: 0.8 });
+  const m = buildMaterial(TOKENS[token] ?? { color: '#999999', roughness: 0.8 }, undefined, tokenDepth(token));
   tokenCache.set(token, m);
   return m;
 }
@@ -109,7 +111,7 @@ export function tintedMaterial(token: string, hex: string): THREE.Material {
   const key = `${token}|${hex}`;
   const hit = tintCache.get(key);
   if (hit) return hit;
-  const m = buildMaterial(TOKENS[token] ?? { color: hex, roughness: 0.6 }, hex);
+  const m = buildMaterial(TOKENS[token] ?? { color: hex, roughness: 0.6 }, hex, DEPTH.piece);
   tintCache.set(key, m);
   return m;
 }
@@ -164,6 +166,27 @@ export function finishMaterial(id: string, fallback: string): THREE.MeshStandard
   return m;
 }
 
+const wallCache = new Map<string, THREE.MeshStandardMaterial>();
+
+/**
+ * Paint or finish on a wall. Each colour gets its own depth layer, so two walls of different colours
+ * that overlap at a corner (their tops are the same height) never fight; the first eight colours in
+ * use have distinct layers.
+ */
+export function wallMaterial(id: string, fallback: string): THREE.MeshStandardMaterial {
+  const key = id || fallback;
+  const hit = wallCache.get(key);
+  if (hit) return hit;
+  const base = finishMaterial(key, fallback);
+  const m = base.clone();
+  m.map = base.map;
+  m.polygonOffset = true;
+  m.polygonOffsetFactor = 0;
+  m.polygonOffsetUnits = wallDepth(key);
+  wallCache.set(key, m);
+  return m;
+}
+
 const floorCache = new Map<string, THREE.MeshStandardMaterial>();
 
 /** A wood floor laid in a pattern and direction: one material per finish, pattern and direction. */
@@ -203,7 +226,7 @@ export function ceilingMaterialFor(id: string | undefined): THREE.Material {
 export function woodworkMaterial(hex: string): THREE.Material {
   const hit = woodCache.get(hex);
   if (hit) return hit;
-  const m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.5, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: DEPTH.woodwork });
   woodCache.set(hex, m);
   return m;
 }

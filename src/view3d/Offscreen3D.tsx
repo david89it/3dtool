@@ -5,6 +5,7 @@
 // walls cut away to 1.2 m. The pack mounts it, lazily, only while it is open.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { depthRange } from './depthOrder';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Project } from '../model/types';
@@ -52,6 +53,9 @@ function Shot({ job }: { job: Job }) {
     if (!cam) return;
     const own = job.req.camera;
     (camera as THREE.PerspectiveCamera).fov = own ? own.fovV : OVERVIEW_FOV;
+    const range = depthRange(own ? undefined : cam.position.distanceTo(cam.centre));
+    (camera as THREE.PerspectiveCamera).near = range.near;
+    (camera as THREE.PerspectiveCamera).far = range.far;
     (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
     if (own) {
       camera.position.set(...own.position);
@@ -150,7 +154,7 @@ export function Offscreen3D() {
       <Canvas
         dpr={1}
         gl={{ antialias: true, preserveDrawingBuffer: true }}
-        camera={{ fov: 60, near: 0.05, far: 300, position: [8, 12, 14] }}
+        camera={{ fov: 60, near: 0.1, far: 120, position: [8, 12, 14] }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.NeutralToneMapping;
           gl.toneMappingExposure = 0.85;

@@ -9,15 +9,17 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { boxProjectUVs } from './uvProject';
+import { rugLifts } from './rugStack';
+import { flatPolygon, islandsIn, thresholdFloors } from './flatGeometry';
 import type { Level, Opening, Project, Vec2, Wall } from '../model/types';
 import { computeJoints } from '../geometry/joints';
 import { detectRooms, type DetectedRoom } from '../geometry/rooms';
 import type { WallOutline } from '../geometry/joints';
 import { roomForLoop, wallSideRooms, type WallSides } from '../model/faces';
-import { add, dot, mul, perpL, perpR, signedArea, sub } from '../geometry/vec';
+import { add, dot, mul, perpL, perpR, sub } from '../geometry/vec';
 import { findCatalogueItem, itemParts, localToPlan } from '../catalogue/catalogue';
 import { wallDir, wallEndExtensions, wallProfile, type WallProfile } from './wallProfile';
-import { ceilingMaterialFor, finishMaterial, floorSurface, tintedMaterial, tokenMaterial, woodworkMaterial } from './materials';
+import { ceilingMaterialFor, floorSurface, tintedMaterial, tokenMaterial, wallMaterial, woodworkMaterial } from './materials';
 import { partMaterialKey } from './itemLooks';
 import { defaultFloorId, wallFaceFinishId, woodworkHex } from './finishes';
 import { flatRegion, heightAt, lowestBetween, planeAt, slopedRegions, slopeZones, wallTop, type SlopeZone } from '../geometry/roof';
@@ -89,39 +91,6 @@ function wallBox(basis: THREE.Matrix4, u0: number, u1: number, v0: number, v1: n
   const g = new THREE.BoxGeometry((u1 - u0) * MM, (v1 - v0) * MM, (n1 - n0) * MM);
   g.translate(((u0 + u1) / 2) * MM, ((v0 + v1) / 2) * MM, ((n0 + n1) / 2) * MM);
   g.applyMatrix4(basis);
-  return g;
-}
-
-/** Flat polygon at a height with UVs in metres. Normal up or down. */
-function flatPolygon(poly: Vec2[], heightMm: number, up: boolean, heightOf?: (p: Vec2) => number): THREE.BufferGeometry | null {
-  if (poly.length < 3) return null;
-  const pts = signedArea(poly) < 0 ? [...poly].reverse() : poly;
-  const tris = THREE.ShapeUtils.triangulateShape(
-    pts.map((p) => new THREE.Vector2(p.x, p.y)),
-    [],
-  );
-  const pos: number[] = [];
-  const uv: number[] = [];
-  for (const p of pts) {
-    pos.push(p.x * MM, (heightOf ? heightOf(p) : heightMm) * MM, p.y * MM);
-    uv.push(p.x * MM, p.y * MM);
-  }
-  const idx: number[] = [];
-  for (const [i, j, k] of tris) {
-    // Normal's y component for (i, j, k) in world (x, z): -(cross in plan).
-    const ci = pts[i];
-    const cj = pts[j];
-    const ck = pts[k];
-    const planCross = (cj.x - ci.x) * (ck.y - ci.y) - (cj.y - ci.y) * (ck.x - ci.x);
-    const facesUp = planCross < 0;
-    if (facesUp === up) idx.push(i, j, k);
-    else idx.push(i, k, j);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
   return g;
 }
 
@@ -386,7 +355,8 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
       continue;
     }
     const room = roomForLoop(level, r);
-    const floor = flatPolygon(r.inner, level.elevation, true);
+    const islands = islandsIn(r, detected);
+    const floor = flatPolygon(r.inner, level.elevation, true, undefined, islands);
     if (floor) {
       const fid = room?.floorFinish ?? defaultFloorId(room?.name ?? '');
       meshes.push({
@@ -411,11 +381,24 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
         if (g) meshes.push({ key: `ceiling:${r.key}:slope${i}`, geometry: g, material: ceilMat, castShadow: false, receiveShadow: false });
       });
     } else {
-      const ceil = cut ? null : flatPolygon(r.inner, level.elevation + ch, false);
+      const ceil = cut ? null : flatPolygon(r.inner, level.elevation + ch, false, undefined, islands);
       if (ceil) meshes.push({ key: `ceiling:${r.key}`, geometry: ceil, material: ceilMat, castShadow: false, receiveShadow: false });
     }
     const lightH = zone ? heightAt(zone.slopes, ch, r.label) : ch;
     lights.push(new THREE.Vector3(r.label.x * MM, (level.elevation + lightH - 300) * MM, r.label.y * MM));
+  }
+
+  // The strip of floor under each doorway, in the finish of the room it opens from.
+  for (const t of thresholdFloors(level, sides)) {
+    const room = level.rooms.find((r) => r.id === t.roomId);
+    meshes.push({
+      key: t.key,
+      geometry: t.geometry,
+      material: floorSurface(room, room?.floorFinish ?? defaultFloorId(room?.name ?? '')),
+      castShadow: false,
+      receiveShadow: true,
+      roomId: t.roomId,
+    });
   }
 
   const byId = new Map(project.levels.map((l) => [l.id, l] as const));
@@ -425,9 +408,11 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
     for (const g of stairGeometry(level, s, target.elevation)) push(groups, 'token:stair', boxProjectUVs(g.toNonIndexed()));
   }
 
+  const lifts = rugLifts(level, project);
   for (const it of level.items) {
     const cat = findCatalogueItem(project, it.catalogueId);
     if (!cat) continue;
+    const lift = lifts.get(it.id) ?? 0;
     const rot = (-it.rotationDeg * Math.PI) / 180;
     for (const p of itemParts(it, cat)) {
       const g =
@@ -438,7 +423,7 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
             : new THREE.BoxGeometry(p.size[0] * MM, p.size[1] * MM, p.size[2] * MM);
       g.rotateY(rot);
       const c = localToPlan(it, cat, p.pos[0], p.pos[2]);
-      g.translate(c.x * MM, (level.elevation + p.pos[1]) * MM, c.y * MM);
+      g.translate(c.x * MM, (level.elevation + lift + p.pos[1]) * MM, c.y * MM);
       push(groups, partMaterialKey(it.tint ? { ...cat, tint: it.tint } : cat, it.finish, p.colorToken), boxProjectUVs(g.index ? g.toNonIndexed() : g));
     }
   }
@@ -466,7 +451,7 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
     const [kind, id] = key.split(':');
     const material =
       kind === 'wall'
-        ? finishMaterial(id, 'wall-white')
+        ? wallMaterial(id, 'wall-white')
         : kind === 'tint'
           ? tintedMaterial(id.split('|')[0], id.split('|')[1])
           : kind === 'wood'

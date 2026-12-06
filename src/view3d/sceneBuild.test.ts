@@ -17,7 +17,7 @@ describe('3D scene build', () => {
   const scene = buildLevel(first, project);
 
   it('floors face up and ceilings face down', () => {
-    const floors = scene.meshes.filter((m) => m.key.startsWith('floor:'));
+    const floors = scene.meshes.filter((m) => m.key.startsWith('floor:') && !m.key.includes(':doorway:'));
     const ceilings = scene.meshes.filter((m) => m.key.startsWith('ceiling:'));
     expect(floors.length).toBe(2);
     for (const f of floors) expect(avgNormalY(f.geometry)).toBeGreaterThan(0.99);

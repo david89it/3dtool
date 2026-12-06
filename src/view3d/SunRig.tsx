@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { currentSun, useSunUi } from './sunState';
 import { sunPlanDirection } from './sun';
 import { buildHeatGeometry } from './sunHours';
+import { DEPTH } from './depthOrder';
 import { useProfile } from './quality';
 import { biasForTexel, texelSize } from './shadowBias';
 
@@ -125,7 +126,7 @@ export function SunHeatmap({ levelId }: { levelId: string }) {
   if (!geometry) return null;
   return (
     <mesh geometry={geometry} raycast={() => null} renderOrder={3}>
-      <meshBasicMaterial vertexColors transparent opacity={0.85} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial vertexColors transparent opacity={0.85} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} polygonOffset polygonOffsetFactor={0} polygonOffsetUnits={DEPTH.heatmap} />
     </mesh>
   );
 }
