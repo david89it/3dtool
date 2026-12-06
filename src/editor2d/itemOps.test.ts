@@ -1,3 +1,4 @@
+import { unusualNote } from '../ui/itempanel/SizeFields';
 import { describe, expect, it } from 'vitest';
 import type { Level } from '../model/types';
 import { addWall, defaultWallProps } from '../geometry/wallGraph';
@@ -46,21 +47,31 @@ describe('furniture snapping and edits', () => {
     expect(snapToWall(faces, { x: 2000, y: 600 }, 90, sofa.defaultDims, { tol: 600, autoRotate: false })).toBeNull();
   });
 
-  it('resizes from an edge within the catalogue range, keeping the other edge fixed', () => {
-    const sofa = cat('sofa-3'); // w 1900..2500
+  it('resizes from an edge to any size she wants, keeping the other edge fixed', () => {
+    const sofa = cat('sofa-3'); // typically w 1900..2500, but not a limit
     const it0 = newPlacedItem(sofa, { x: 0, y: 0 }, 0);
     const leftBefore = Math.min(...footprint(it0, sofa).map((p) => p.x));
     const big = resizeFromEdge(it0, sofa, 'right', 9000);
-    expect(big.dims.w).toBe(2500);
+    expect(big.dims.w).toBe(9000);
     expect(Math.min(...footprint(big, sofa).map((p) => p.x))).toBeCloseTo(leftBefore, 6);
     const backBefore = Math.min(...footprint(it0, sofa).map((p) => p.y));
     const deeper = resizeFromEdge(it0, sofa, 'front', 1000);
     expect(deeper.dims.d).toBe(1000);
     expect(Math.min(...footprint(deeper, sofa).map((p) => p.y))).toBeCloseTo(backBefore, 6);
-    // Fixed-size items don't change.
+    // "One size" catalogue pieces can be resized too, and nothing goes below 1 cm or above 20 m.
     const wc = cat('wc');
     const w0 = newPlacedItem(wc, { x: 0, y: 0 });
-    expect(setDimension(w0, wc, 'w', 900).dims.w).toBe(400);
+    expect(setDimension(w0, wc, 'w', 900).dims.w).toBe(900);
+    expect(setDimension(w0, wc, 'w', 2).dims.w).toBe(10);
+    expect(setDimension(w0, wc, 'h', 99999).dims.h).toBe(20000);
+  });
+
+  it('lets an eaves cupboard be shallower than the usual 40 cm, and notes it is unusual', () => {
+    const eaves = cat('cupboard-eaves');
+    const e0 = newPlacedItem(eaves, { x: 0, y: 0 });
+    expect(setDimension(e0, eaves, 'd', 300).dims.d).toBe(300);
+    expect(unusualNote(eaves, 'd', 300, 'metric')).toContain('smaller than usual');
+    expect(unusualNote(eaves, 'd', 600, 'metric')).toBeNull();
   });
 
   it('duplicates as a new unlocked item next to the original', () => {

@@ -96,14 +96,39 @@ export const round10 = (p: Vec2): Vec2 => ({ x: Math.round(p.x / 10) * 10, y: Ma
 
 export type Edge = 'left' | 'right' | 'front' | 'back';
 
+/** Any size she types is allowed between 1 cm and 20 m: it is her flat and her furniture. */
+export const EDIT_MIN = 10;
+export const EDIT_MAX = 20000;
+
+/** Pieces whose size is set another way (module steppers, the opening they surround) keep their own limits. */
+const SIZED_ELSEWHERE = new Set(['modules', 'opening-surround']);
+
+/** The range she may edit within. The catalogue range is only the typical size (see typicalRange). */
+export function editRange(cat: CatalogueItem, axis: 'w' | 'd' | 'h'): [number, number] | undefined {
+  if (cat.builder && SIZED_ELSEWHERE.has(cat.builder)) return cat.resizable[axis];
+  return [EDIT_MIN, EDIT_MAX];
+}
+
+/** The usual size range for this kind of piece, when the catalogue gives one. Advice only, never a limit. */
+export function typicalRange(cat: CatalogueItem, axis: 'w' | 'd' | 'h'): [number, number] | undefined {
+  return cat.resizable[axis];
+}
+
 export function clampDim(cat: CatalogueItem, axis: 'w' | 'd' | 'h', v: number, current: number): number {
-  const r = cat.resizable[axis];
+  const r = editRange(cat, axis);
+  if (!r) return current;
+  return Math.round(Math.min(r[1], Math.max(r[0], v)) / 10) * 10;
+}
+
+/** Clamp to the typical range, for sizes the app picks itself (starter layouts), not for her edits. */
+export function clampTypical(cat: CatalogueItem, axis: 'w' | 'd' | 'h', v: number, current: number): number {
+  const r = typicalRange(cat, axis);
   if (!r) return current;
   return Math.round(Math.min(r[1], Math.max(r[0], v)) / 10) * 10;
 }
 
 export function canResize(cat: CatalogueItem, axis: 'w' | 'd' | 'h'): boolean {
-  return !!cat.resizable[axis];
+  return !!editRange(cat, axis);
 }
 
 /**

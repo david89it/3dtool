@@ -7,7 +7,7 @@
 import type { CatalogueItem, Level, PlacedItem, Project, Vec2 } from '../model/types';
 import type { DetectedRoom } from '../geometry/rooms';
 import { findCatalogueItem, newPlacedItem } from '../catalogue/catalogue';
-import { clampDim, rotationFacing } from '../editor2d/itemOps';
+import { clampTypical as clampDim, rotationFacing } from '../editor2d/itemOps';
 import { distanceToPolygonEdges, pointInPolygon } from '../geometry/vec';
 import { levelGeometry, runRules } from '../rules/engine';
 import { makePlaced, type Placed } from '../rules/context';

@@ -1219,3 +1219,11 @@ no guides while resizing or turning; rays do not see through gaps made by openin
   - Room-specific limits (no sink in a bedroom) are stated in the room part and enforced after the answer by `onlyAllowed()`.
   - Repeat calls within 5 minutes ("Try another", the next room) read the catalogue at a tenth of the input price.
   - To check that caching works, look at `usage.cache_read_input_tokens` on the second call.
+
+## Every size can be edited (owner request)
+- **Ranges are advice, not limits.** Catalogue `resizable` ranges are now only the *typical* size (`typicalRange` in src/editor2d/itemOps.ts).
+- **Her edits are free.** Typed sizes, edge drags and the diameter field accept anything from 1 cm to 20 m (`editRange`, `EDIT_MIN`/`EDIT_MAX`). That includes pieces that used to be "one size".
+- **Unusual sizes get a note, never a block.** Outside the typical range, the size panel shows "Depth is smaller than usual for this piece (usually 40 cm to 90 cm). That's fine if it's what you have."
+- **Exceptions:**
+  - Pieces sized another way keep their own limits: modular storage (module steppers) and opening surrounds.
+  - Starter layouts still use the typical range (`clampTypical`), since those sizes are picked by the app, not by her.

@@ -381,3 +381,4 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
   page (including the View3D CSS), add a `vite:preloadError` guard, and
   escape `\x00-\x1f` and U+FFFD in JS (the pdf worker and the SDK chunk).
 - **AI cost split:** Opus 5.5 stays on Furnish this room and floor advice. Sonnet 5.5 now handles photo colours, Ask bar commands and describe/link sizing. Furnish caches its catalogue and rules block. See DECISIONS.md, "Which Claude model does what".
+- **Free sizing:** every piece's width, depth and height can be edited from 1 cm to 20 m; the catalogue range only triggers an "unusual size" note (see DECISIONS.md).
