@@ -6,6 +6,7 @@ import { drawFinish, findFinish, FLOOR_FINISHES, findSurface, surfaceColor, type
 import type { FloorPattern, Room } from '../model/types';
 import { effectiveAngle, effectivePattern } from '../model/floorPatterns';
 import { PATTERN_ROTATION, PATTERN_TILE_M } from './floorTextures';
+import { FLOOR_BUMP, hasFloorBump, paintFloorBump } from './floorFinishData';
 import { proceduralTexture, type TextureKind } from './proceduralTextures';
 import { DEPTH, tokenDepth, wallDepth } from './depthOrder';
 
@@ -126,7 +127,8 @@ function laying(f: Finish, pattern?: FloorPattern, angleDeg = 0): { tileM: numbe
   return { tileM: PATTERN_TILE_M[pattern], rotation: PATTERN_ROTATION[pattern] + (angleDeg * Math.PI) / 180 };
 }
 
-function finishTexture(f: Finish, pattern?: FloorPattern, angleDeg = 0): THREE.Texture | null {
+/** One generated picture laid at its real size: UVs are metres, so one copy covers `tileM`. */
+function finishTexture(f: Finish, pattern?: FloorPattern, angleDeg = 0, bump = false): THREE.Texture | null {
   if (f.kind === 'paint' || typeof document === 'undefined') return null;
   const size = 512;
   const c = document.createElement('canvas');
@@ -134,20 +136,30 @@ function finishTexture(f: Finish, pattern?: FloorPattern, angleDeg = 0): THREE.T
   c.height = size;
   const ctx = c.getContext('2d');
   if (!ctx) return null;
-  drawFinish(ctx, f, size, pattern);
+  if (bump) {
+    if (!paintFloorBump(ctx, f, size)) return null;
+  } else drawFinish(ctx, f, size, pattern);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  // Geometry UVs are in metres; one texture covers tileM metres.
   const { tileM, rotation } = laying(f, pattern, angleDeg);
   tex.repeat.set(1 / tileM, 1 / tileM);
   if (rotation) {
     tex.center.set(0.5, 0.5);
     tex.rotation = rotation;
   }
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.colorSpace = bump ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   return tex;
+}
+
+/** Floors that are not timber get a height map, so carpet, weave, studs and grout catch the light. */
+function addBump(m: THREE.MeshStandardMaterial, f: Finish): void {
+  if (!f.id.startsWith('floor-') || !hasFloorBump(f)) return;
+  const bump = finishTexture(f, undefined, 0, true);
+  if (!bump) return;
+  m.bumpMap = bump;
+  m.bumpScale = FLOOR_BUMP[f.kind] ?? 1;
 }
 
 export function finishMaterial(id: string, fallback: string): THREE.MeshStandardMaterial {
@@ -162,6 +174,7 @@ export function finishMaterial(id: string, fallback: string): THREE.MeshStandard
     map,
     roughness: f.roughness,
   });
+  addBump(m, f);
   finishCache.set(key, m);
   return m;
 }

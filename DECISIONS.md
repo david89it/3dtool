@@ -1241,3 +1241,10 @@ Findings in `docs/finishes-qa.md`.
 ## Real products in the catalogue (Studio MORPHY wall bed)
 - `bed-murphy-studio-h` is a real product she asked for: Wallbed King Studio MORPHY, sideways fold, 135 x 190, black. Its sizes (2000 wide, 1385 tall, 400 deep closed, 1500 out open) and price (£1,299) are the maker's stated figures, read from the product page's own data, not guesses. That is why this one catalogue item carries a `price` and a `source` link, unlike the generic pieces, which still have no built-in prices.
 - It deliberately has no exact "wall bed" alias, so the generic Murphy bed stays the first hit for that search.
+## Floor textures and ground contrast (2026-12-09)
+- **Why:** a plain light-grey floor (painted concrete) was a flat colour in 3D, close to the pale background, so it read as "no floor".
+- **Every floor except timber has a colour map and a height (bump) map**, made in code from seeded noise (`src/view3d/floorFinishData.ts`): painted concrete (soft clouds, trowel sweeps, grain), carpet (pile and clumps), tile (grout and a tone per tile), cork (granules), sisal (basket weave), rubber (studs), pattern tile (grout bump). No image files, so nothing to ship or license, and a 512 px square per finish keeps it light on an iPad.
+- **Real size first:** grey tile is 600 x 600 and white tile 300 x 300 (one picture is 1.2 m, 2 x 2 or 4 x 4 tiles); grout is about 7 mm. Wall tile keeps its old drawing.
+- **One drawing for 3D and swatches:** `drawFinish` calls the same generator; the thumbnail is the 512 px picture shrunk to 96 px.
+- **Ground:** the overview background went from warm `#ece8e1` to a cooler mid-light `#c8d0d7`, and the contact shadow got a tight, darker halo, so white and oatmeal floors and white walls stand apart from it. A separate shadow where floors meet walls was left out: the ambient occlusion setting already darkens those corners.
+- **Test:** `floorFinishData.test.ts` fails if a non-wood floor is a flat colour (no bump map, or no variation in colour or height).

@@ -90,7 +90,7 @@ function Shot({ job }: { job: Job }) {
   const visible = activeLevelsResolved(project).filter((l) => l.elevation <= level.elevation + 1);
   return (
     <>
-      <color attach="background" args={['#ece8e1']} />
+      <color attach="background" args={['#c8d0d7']} />
       {/* Soft sky light and one warm sun, as in the 3D view (without the slow image-based fill). */}
       <hemisphereLight args={['#f6f4ef', '#e6dfd3', 1.5]} />
       <ambientLight intensity={job.req.camera ? 0.7 : 0.3} />
