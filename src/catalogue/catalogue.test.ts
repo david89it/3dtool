@@ -30,6 +30,18 @@ describe('catalogue', () => {
     expect(footprintCentre(dep, c).y).toBeCloseTo(1075, 6);
   });
 
+  it('the Studio MORPHY sideways wall bed uses the maker\'s stated sizes and link', () => {
+    const c = cat('bed-murphy-studio-h');
+    expect(c.defaultDims).toEqual({ w: 2000, d: 400, h: 1385 });
+    expect(c.states?.deployed.dims.d).toBe(1500);
+    expect(c.price).toBe(1299);
+    expect(c.source?.url).toContain('wallbedking.co.uk');
+    const it0 = newPlacedItem(c, { x: 1000, y: 200 }, 0);
+    const dep = { ...it0, state: 'deployed' };
+    expect(footprint(dep, c)[0].y).toBeCloseTo(0, 6); // folds out from the wall
+    expect(footprintCentre(dep, c).y).toBeCloseTo(750, 6);
+  });
+
   it('scales parts when resized and rotates the footprint', () => {
     const c = cat('table-dining');
     const t = { ...newPlacedItem(c, { x: 0, y: 0 }, 90), dims: { w: 2000, d: 900, h: 750 } };

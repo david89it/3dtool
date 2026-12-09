@@ -1237,3 +1237,7 @@ Findings in `docs/finishes-qa.md`.
 - **A wood floor keeps its laying pattern and direction** when Ask bar or a photo scheme changes it to another wood floor; only a floor that is not wood drops them.
 - **Item colour has two pickers:** *Colour* (`finish`, painted and wooden parts) and *Fabric colour* (`tint`, upholstery, cushions, rugs), shown when the piece has such parts. A photo scheme's fabric colour can now be seen and removed.
 - **Unclosed loops are flagged only when it is nearly certain** (`geometry/openEnds.ts`): a free end of a full-height wall at least 30 cm long, within 25 cm (face to face) of a wall of the same set, where joining them would enclose at least 1 m² that has no floor yet. Half-height walls, doorway-wide gaps, spurs in a closed room and separate sets of walls are never flagged. The plan shows an amber ring and a dashed line (Design and Survey); the details panel shows one line and a "Show me the loose end" button.
+
+## Real products in the catalogue (Studio MORPHY wall bed)
+- `bed-murphy-studio-h` is a real product she asked for: Wallbed King Studio MORPHY, sideways fold, 135 x 190, black. Its sizes (2000 wide, 1385 tall, 400 deep closed, 1500 out open) and price (£1,299) are the maker's stated figures, read from the product page's own data, not guesses. That is why this one catalogue item carries a `price` and a `source` link, unlike the generic pieces, which still have no built-in prices.
+- It deliberately has no exact "wall bed" alias, so the generic Murphy bed stays the first hit for that search.

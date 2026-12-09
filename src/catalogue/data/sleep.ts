@@ -33,6 +33,40 @@ export const SLEEP_ITEMS: CatalogueItem[] = [
     rules: ['murphy-deploy', 'bed-foot', 'door-swing', 'loft-headroom'],
   },
   {
+    // A real product: Wallbed King "Studio MORPHY" wall bed, horizontal (sideways)
+    // fold, 135 x 190 cm mattress, black. Sizes and price are the maker's stated
+    // figures (frame 2000 wide, 1385 tall, 400 out closed, 1500 out open; GBP 1299).
+    id: 'bed-murphy-studio-h',
+    name: 'Studio MORPHY sideways bed, black (135 x 190)',
+    aliases: ['wallbed king', 'murphy bed', 'studio morphy', 'horizontal wall bed', 'sideways murphy bed', 'black wall bed'],
+    category: 'sleep',
+    defaultDims: { w: 2000, d: 400, h: 1385 },
+    resizable: {},
+    mount: 'floor',
+    geometry: [slab(0, 0, 0, 2000, 1385, 400, 'dark'), slab(0, 60, 185, 1900, 1265, 30, 'dark')],
+    states: {
+      folded: { dims: { w: 2000, d: 400, h: 1385 }, geometry: [slab(0, 0, 0, 2000, 1385, 400, 'dark'), slab(0, 60, 185, 1900, 1265, 30, 'dark')] },
+      deployed: {
+        dims: { w: 2000, d: 1500, h: 1385 },
+        geometry: [
+          slab(0, 0, -550, 2000, 1385, 400, 'dark'),
+          slab(0, 200, 200, 1960, 150, 1100, 'dark'),
+          slab(0, 350, 195, 1900, 200, 1080, 'linen'),
+          slab(-720, 550, 195, 380, 110, 900, 'white'),
+          ...[-1, 1].map((sx) => slab(sx * 940, 0, 720, 40, 200, 40, 'dark')),
+        ],
+      },
+    },
+    clearance: [front(1100, 1700, 'The bed folds down here: keep it clear', 'deploy')],
+    rules: ['murphy-deploy', 'door-swing', 'loft-headroom'],
+    price: 1299,
+    source: {
+      kind: 'link',
+      url: 'https://www.wallbedking.co.uk/en/products/beds/studio-morphy-bed?size=135x190&format=horizontal&color=black',
+      sizeConfidence: 'stated',
+    },
+  },
+  {
     id: 'bed-bunk',
     name: 'Bunk bed',
     aliases: ['bunks', 'kids bunk', 'double decker'],
