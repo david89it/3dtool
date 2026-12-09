@@ -1237,3 +1237,11 @@ Findings in `docs/finishes-qa.md`.
 - **A wood floor keeps its laying pattern and direction** when Ask bar or a photo scheme changes it to another wood floor; only a floor that is not wood drops them.
 - **Item colour has two pickers:** *Colour* (`finish`, painted and wooden parts) and *Fabric colour* (`tint`, upholstery, cushions, rugs), shown when the piece has such parts. A photo scheme's fabric colour can now be seen and removed.
 - **Unclosed loops are flagged only when it is nearly certain** (`geometry/openEnds.ts`): a free end of a full-height wall at least 30 cm long, within 25 cm (face to face) of a wall of the same set, where joining them would enclose at least 1 m² that has no floor yet. Half-height walls, doorway-wide gaps, spurs in a closed room and separate sets of walls are never flagged. The plan shows an amber ring and a dashed line (Design and Survey); the details panel shows one line and a "Show me the loose end" button.
+
+## Floor textures and ground contrast (2026-12-09)
+- **Why:** a plain light-grey floor (painted concrete) was a flat colour in 3D, close to the pale background, so it read as "no floor".
+- **Every floor except timber has a colour map and a height (bump) map**, made in code from seeded noise (`src/view3d/floorFinishData.ts`): painted concrete (soft clouds, trowel sweeps, grain), carpet (pile and clumps), tile (grout and a tone per tile), cork (granules), sisal (basket weave), rubber (studs), pattern tile (grout bump). No image files, so nothing to ship or license, and a 512 px square per finish keeps it light on an iPad.
+- **Real size first:** grey tile is 600 x 600 and white tile 300 x 300 (one picture is 1.2 m, 2 x 2 or 4 x 4 tiles); grout is about 7 mm. Wall tile keeps its old drawing.
+- **One drawing for 3D and swatches:** `drawFinish` calls the same generator; the thumbnail is the 512 px picture shrunk to 96 px.
+- **Ground:** the overview background went from warm `#ece8e1` to a cooler mid-light `#c8d0d7`, and the contact shadow got a tight, darker halo, so white and oatmeal floors and white walls stand apart from it. A separate shadow where floors meet walls was left out: the ambient occlusion setting already darkens those corners.
+- **Test:** `floorFinishData.test.ts` fails if a non-wood floor is a flat colour (no bump map, or no variation in colour or height).

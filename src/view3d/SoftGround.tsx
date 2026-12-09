@@ -15,9 +15,12 @@ function shadowTexture(): THREE.CanvasTexture | null {
   if (!ctx) return null;
   // Draw the rectangle far off to the left and keep only its blurred shadow.
   ctx.shadowColor = 'rgba(48, 40, 32, 1)';
-  ctx.shadowBlur = 38;
   ctx.shadowOffsetX = 1000;
   ctx.fillStyle = '#000';
+  // A wide soft pool, then a tighter darker one hugging the walls, so every floor is ringed by shade.
+  ctx.shadowBlur = 38;
+  ctx.fillRect(-1000 + 64, 64, 128, 128);
+  ctx.shadowBlur = 9;
   ctx.fillRect(-1000 + 64, 64, 128, 128);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -36,7 +39,7 @@ export function SoftGround({ min, max, y }: { min: [number, number]; max: [numbe
   return (
     <mesh rotation-x={-Math.PI / 2} position={[(min[0] + max[0]) / 2, y - 0.03, (min[1] + max[1]) / 2]} renderOrder={-1} raycast={() => null}>
       <planeGeometry args={[w * k, d * k]} />
-      <meshBasicMaterial map={tex} transparent opacity={0.34} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial map={tex} transparent opacity={0.5} depthWrite={false} toneMapped={false} />
     </mesh>
   );
 }

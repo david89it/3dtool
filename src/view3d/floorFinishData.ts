@@ -80,17 +80,19 @@ function fill(f: Finish, n: number, shadeAt: (i: number, x: number, y: number) =
 }
 
 function concrete(f: Finish, n: number, r: () => number): FloorPixels {
-  // One picture is 2 m: big soft clouds, trowel sweeps (long in one direction) and a fine grain.
+  // One picture is 2 m: soft clouds, faint trowel sweeps (long in one direction), small
+  // patches a hand wide and a fine grain.
   const cloud = noise(n, 3, 3, r);
-  const cloud2 = noise(n, 7, 7, r);
-  const sweep = noise(n, 4, 26, r);
-  const sweep2 = noise(n, 22, 5, r);
+  const cloud2 = noise(n, 8, 8, r);
+  const patch = noise(n, 28, 28, r);
+  const sweep = noise(n, 5, 30, r);
+  const sweep2 = noise(n, 26, 6, r);
   const grain = noise(n, n / 2, n / 2, r);
   return fill(
     f,
     n,
-    (i) => 0.8 + 0.34 * (0.6 * cloud[i] + 0.4 * cloud2[i]) + 0.1 * (sweep[i] - 0.5) + 0.07 * (sweep2[i] - 0.5) + 0.08 * (grain[i] - 0.5),
-    (i) => 0.5 + 0.45 * (sweep[i] - 0.5) + 0.3 * (sweep2[i] - 0.5) + 0.5 * (grain[i] - 0.5),
+    (i) => 0.78 + 0.3 * (0.55 * cloud[i] + 0.45 * cloud2[i]) + 0.1 * (patch[i] - 0.5) + 0.05 * (sweep[i] - 0.5) + 0.04 * (sweep2[i] - 0.5) + 0.07 * (grain[i] - 0.5),
+    (i) => 0.5 + 0.25 * (sweep[i] - 0.5) + 0.2 * (sweep2[i] - 0.5) + 0.3 * (patch[i] - 0.5) + 0.5 * (grain[i] - 0.5),
   );
 }
 

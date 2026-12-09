@@ -14,7 +14,7 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 const NIGHT_BG = new THREE.Color('#141b2b');
-const DAY_BG = new THREE.Color('#ece8e1');
+const DAY_BG = new THREE.Color('#c8d0d7');
 const DUSK_BG = new THREE.Color('#f0c7a0');
 const SUN_LOW = new THREE.Color('#ffa65c');
 const SUN_HIGH = new THREE.Color('#fff4e2');
