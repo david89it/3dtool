@@ -14,7 +14,14 @@ export function finishThumb(f: Finish): string | undefined {
   c.height = 96;
   const ctx = c.getContext('2d');
   if (!ctx) return undefined;
-  drawFinish(ctx, f, 96);
+  // Draw the same picture the 3D floor uses (512 px), then shrink it, so the swatch matches the floor.
+  const big = document.createElement('canvas');
+  big.width = big.height = 512;
+  const bctx = big.getContext('2d');
+  if (!bctx) return undefined;
+  drawFinish(bctx, f, 512);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(big, 0, 0, 96, 96);
   const url = c.toDataURL();
   thumbCache.set(f.id, url);
   return url;

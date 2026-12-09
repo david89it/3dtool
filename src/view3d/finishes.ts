@@ -5,6 +5,7 @@
 import type { FloorPattern, Room, Wall } from '../model/types';
 import { finishPattern } from '../model/floorPatterns';
 import { drawWoodPattern } from './floorTextures';
+import { paintFloorFinish } from './floorFinishData';
 import { rng, shade } from './drawUtil';
 import { findPaint, isHex, paintHex, paintName, WHITE_PAINT_ID } from '../model/palette';
 
@@ -126,6 +127,7 @@ export function leaseHint(roomName: string, floor: Finish): string | null {
 
 /** Paint one tile of a finish onto a square canvas. `pattern` overrides how a wood floor is laid. */
 export function drawFinish(ctx: CanvasRenderingContext2D, f: Finish, size: number, pattern?: FloorPattern): void {
+  if (paintFloorFinish(ctx, f, size)) return;
   const r = rng(f.id);
   ctx.fillStyle = f.color;
   ctx.fillRect(0, 0, size, size);
@@ -135,17 +137,6 @@ export function drawFinish(ctx: CanvasRenderingContext2D, f: Finish, size: numbe
     case 'chevron':
       drawWoodPattern(ctx, pattern ?? finishPattern(f.kind), f.color, size, f.id);
       break;
-    case 'carpet':
-    case 'cork':
-    case 'concrete': {
-      const n = f.kind === 'cork' ? 2500 : 9000;
-      for (let i = 0; i < n; i++) {
-        ctx.fillStyle = shade(f.color, (f.kind === 'cork' ? 0.7 : 0.88) + r() * (f.kind === 'cork' ? 0.6 : 0.24));
-        const s = f.kind === 'cork' ? 2 + r() * 5 : 1 + r() * 2;
-        ctx.fillRect(r() * size, r() * size, s, s);
-      }
-      break;
-    }
     case 'tile': {
       const n = 4;
       const t = size / n;
@@ -216,59 +207,18 @@ export function drawFinish(ctx: CanvasRenderingContext2D, f: Finish, size: numbe
             ctx.fill();
           }
         }
-      ctx.fillStyle = 'rgba(90,80,65,0.55)';
+      ctx.fillStyle = 'rgba(90,80,65,0.6)';
       for (let i = 0; i <= n; i++) {
-        ctx.fillRect(i * t - 1, 0, 2, size);
-        ctx.fillRect(0, i * t - 1, size, 2);
+        ctx.fillRect(i * t - 1.5, 0, 3, size);
+        ctx.fillRect(0, i * t - 1.5, size, 3);
       }
       break;
     }
-    case 'sisal': {
-      // Basket weave: strands go over and under in squares.
-      const cell = size / 16;
-      for (let i = 0; i < 16; i++)
-        for (let j = 0; j < 16; j++) {
-          const horizontal = (i + j) % 2 === 0;
-          const sh = 0.84 + r() * 0.3;
-          ctx.fillStyle = shade(f.color, sh);
-          ctx.fillRect(i * cell + 1, j * cell + 1, cell - 2, cell - 2);
-          ctx.strokeStyle = shade(f.color, 0.66 * sh);
-          ctx.lineWidth = 1;
-          for (let g = 1; g < 4; g++) {
-            ctx.beginPath();
-            if (horizontal) {
-              ctx.moveTo(i * cell + 1, j * cell + (g * cell) / 4);
-              ctx.lineTo(i * cell + cell - 1, j * cell + (g * cell) / 4);
-            } else {
-              ctx.moveTo(i * cell + (g * cell) / 4, j * cell + 1);
-              ctx.lineTo(i * cell + (g * cell) / 4, j * cell + cell - 1);
-            }
-            ctx.stroke();
-          }
-        }
-      break;
-    }
-    case 'rubber': {
-      // Round studs in a grid on a dark base.
-      const n = 8;
-      const t = size / n;
-      ctx.fillStyle = shade(f.color, 0.8);
-      ctx.fillRect(0, 0, size, size);
-      for (let i = 0; i < n; i++)
-        for (let j = 0; j < n; j++) {
-          const cx = i * t + t / 2;
-          const cy = j * t + t / 2;
-          const grad = ctx.createRadialGradient(cx - t * 0.12, cy - t * 0.12, t * 0.04, cx, cy, t * 0.38);
-          grad.addColorStop(0, shade(f.color, 1.55));
-          grad.addColorStop(0.6, shade(f.color, 1.05));
-          grad.addColorStop(1, shade(f.color, 0.7));
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, t * 0.38, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      break;
-    }
+    case 'carpet':
+    case 'cork':
+    case 'concrete':
+    case 'sisal':
+    case 'rubber':
     case 'paint':
       break;
   }
