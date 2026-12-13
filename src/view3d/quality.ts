@@ -11,6 +11,7 @@
 // undone) and is remembered in this browser only.
 
 import { create } from 'zustand';
+import { isPhoneNow } from '../ui/phoneMode';
 
 export type Quality = 'fast' | 'beautiful';
 export type QualityMode = 'auto' | Quality;
@@ -45,6 +46,8 @@ export interface DeviceInfo {
   cores?: number;
   /** The graphics chip's name, where the browser says. */
   gpu?: string;
+  /** A phone-sized screen (the viewer): always Fast. */
+  phone?: boolean;
   /** Under test automation. */
   webdriver?: boolean;
 }
@@ -55,6 +58,7 @@ const WEAK_GPU = /mali-(4|t[4-7])|adreno \(tm\) [2-4]\d\d|powervr|videocore|inte
 /** Fast or Beautiful for a device, with the reason in plain words. */
 export function classifyDevice(d: DeviceInfo): { quality: Quality; reason: string } {
   if (d.webdriver) return { quality: 'fast', reason: 'automated browser' };
+  if (d.phone) return { quality: 'fast', reason: 'phone' };
   const ipad = d.platform === 'MacIntel' && (d.maxTouchPoints ?? 0) > 1;
   if (d.coarsePointer || ipad) return { quality: 'fast', reason: 'touch screen' };
   if (d.gpu && SOFTWARE_GPU.test(d.gpu)) return { quality: 'fast', reason: 'no graphics card' };
@@ -99,6 +103,7 @@ export function detectDevice(): DeviceInfo {
     platform: nav.platform,
     deviceMemory: nav.deviceMemory,
     cores: nav.hardwareConcurrency,
+    phone: isPhoneNow(),
     webdriver: !!nav.webdriver,
   };
 }

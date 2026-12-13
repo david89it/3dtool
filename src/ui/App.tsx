@@ -38,6 +38,8 @@ import { isEditorTab, useTabRole } from '../model/tabLock';
 import { usePrint } from '../print/state';
 import { useLookbook } from '../lookbook/state';
 import { AiLayer } from '../ai/AiLayer';
+import { PhoneApp } from './phone/PhoneApp';
+import { usePhone, watchPhone } from './phoneMode';
 
 // three.js only loads when she first opens 3D, so the plan editor starts fast.
 const View3D = lazy(() => import('../view3d/View3D').then((m) => ({ default: m.View3D })));
@@ -242,7 +244,9 @@ export function App() {
   const role = useTabRole((s) => s.role);
   useShortcuts();
   useWindowFocus();
+  const phone = usePhone((s) => s.phone);
   useEffect(() => watchWidth(), []);
+  useEffect(() => watchPhone(), []);
   useEffect(
     () =>
       openDetailsOnSelect(
@@ -253,6 +257,16 @@ export function App() {
     [],
   );
   if (!ready) return <div className="loading">Opening your plan…</div>;
+  if (phone)
+    return (
+      <PhoneApp
+        extras={
+          <>
+            <DeferredPanels />
+          </>
+        }
+      />
+    );
   return (
     <>
     <div className="app" inert={role === 'viewer' || role === 'claiming'}>

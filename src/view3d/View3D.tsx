@@ -28,6 +28,9 @@ import { WalkMiniPlan, miniRooms } from './WalkMiniPlan';
 import { ViewsPanel } from './ViewsPanel';
 import { useRoomViews } from './useRoomViews';
 import { walkStart } from './cameraViews';
+import { PhoneDock, type PhoneRoom } from './phone/PhoneDock';
+import { PhoneSheet } from './phone/PhoneSheet';
+import { PhoneHint } from './phone/PhoneHint';
 import './view3d.css';
 
 // The plan's north offset lives in sun.ts (PLAN_UP_BEARING); re-exported here for older imports.
@@ -43,7 +46,8 @@ interface Spawn {
   n: number;
 }
 
-export function View3D() {
+/** `phone`: the viewer on a phone. Same 3D, but no side panel; a bottom dock and sheet instead. */
+export function View3D({ phone = false }: { phone?: boolean }) {
   const project = useStore((s) => s.project);
   const levelId = useStore((s) => s.levelId);
   const level = project.levels.find((l) => l.id === levelId) ?? project.levels[0];
@@ -61,7 +65,10 @@ export function View3D() {
   const [photoNote, setPhotoNote] = useState('');
   const profile = useProfile();
   const quality = useQuality((s) => s.quality);
-  const touch = useMemo(() => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches, []);
+  const coarse = useMemo(() => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches, []);
+  const touch = coarse || phone;
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [jump, setJump] = useState<string | null>(null);
 
   const views = useRoomViews(level, project, roomId, view !== 'orbit');
   const viewsRef = useRef(views);
@@ -74,6 +81,22 @@ export function View3D() {
   }, []);
 
   useEffect(() => () => void (window.__flatplan3d = undefined), []);
+
+  // Phone: a room chip chooses the room, then stands at its first view ("From the doorway").
+  useEffect(() => {
+    if (!jump || roomId !== jump || !views.room || views.stills.length === 0) return;
+    setJump(null);
+    goToStill(0);
+  }, [jump, roomId, views.room, views.stills]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const phoneRooms = useMemo<PhoneRoom[]>(() => {
+    const out: PhoneRoom[] = [];
+    for (const m of miniRooms(level, views.detected)) {
+      const stored = level.rooms.find((x) => x.boundary.join('|') === m.room.nodeIds.join('|'));
+      if (stored) out.push({ key: m.room.key, id: stored.id, name: m.name });
+    }
+    return out;
+  }, [level, views.detected]);
 
   /** Stand in a room at the door, facing its longest view or a window. */
   const walkIn = (room: NonNullable<typeof views.room> | undefined, fallback?: { stand: Vec2; face: Vec2 }) => {
@@ -193,6 +216,7 @@ export function View3D() {
                 setFace(null);
               }}
               onPickFace={(lid, wallId, side) => {
+                if (phone) return;
                 const st = useStore.getState();
                 if (lid !== st.levelId) st.setLevel(lid);
                 const lv = st.project.levels.find((l) => l.id === lid);
@@ -213,6 +237,14 @@ export function View3D() {
           <Probe view={view} />
         </Canvas>
 
+        {phone && view === 'orbit' && <PhoneHint viewKey="orbit">Drag to look around · pinch to zoom</PhoneHint>}
+        {phone && view === 'walk' && <PhoneHint viewKey="walk">Left thumb to walk · drag right to look</PhoneHint>}
+        {phone && view === 'still' && still && (
+          <PhoneHint viewKey={`still-${still.id}`} stay>
+            {`${still.label} · ${views.roomName}`}
+          </PhoneHint>
+        )}
+        {!phone && (
         <div className="view3d-hud" role="status">
           {view === 'orbit' && <span>Drag to turn, scroll or pinch to zoom. Click a floor to choose its finish.</span>}
           {view === 'still' && still && (
@@ -247,7 +279,8 @@ export function View3D() {
             </button>
           )}
         </div>
-        {view === 'walk' && <WalkMiniPlan rooms={miniRooms(level, views.detected)} onGo={(r) => walkIn(r)} />}
+        )}
+        {view === 'walk' && !phone && <WalkMiniPlan rooms={miniRooms(level, views.detected)} onGo={(r) => walkIn(r)} />}
         {view === 'walk' && touch && (
           <>
             <LookPad />
@@ -256,6 +289,38 @@ export function View3D() {
         )}
       </div>
 
+      {phone && (
+        <PhoneDock
+          view={view}
+          rooms={phoneRooms}
+          activeKey={views.room?.key}
+          sheetOpen={sheetOpen}
+          onView={(v) => (v === 'orbit' ? setView('orbit') : walkIn(views.room))}
+          onRoom={(r) => {
+            setRoomId(r.id);
+            setFace(null);
+            setJump(r.id);
+          }}
+          onSheet={() => setSheetOpen((o) => !o)}
+          sheet={
+            <PhoneSheet
+              roomName={views.roomName}
+              poly={views.room?.inner ?? []}
+              stills={views.stills}
+              thumbs={views.thumbs}
+              active={view === 'still' ? activeStill : null}
+              busy={photoBusy}
+              note={photoNote}
+              floorName={level.name}
+              onPick={goToStill}
+              onPhotos={() => void takePhotos()}
+              onClose={() => setSheetOpen(false)}
+            />
+          }
+        />
+      )}
+
+      {!phone && (
       <aside className="view3d-panel" aria-label="3D settings">
         <section className="panel-section">
           <h2>View</h2>
@@ -299,6 +364,7 @@ export function View3D() {
 
         <SunPanel project={project} level={level} lightsOn={lightsOn} onLights={setLightsOn} />
       </aside>
+      )}
     </div>
   );
 }

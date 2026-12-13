@@ -1248,3 +1248,10 @@ Findings in `docs/finishes-qa.md`.
 - **One drawing for 3D and swatches:** `drawFinish` calls the same generator; the thumbnail is the 512 px picture shrunk to 96 px.
 - **Ground:** the overview background went from warm `#ece8e1` to a cooler mid-light `#c8d0d7`, and the contact shadow got a tight, darker halo, so white and oatmeal floors and white walls stand apart from it. A separate shadow where floors meet walls was left out: the ambient occlusion setting already darkens those corners.
 - **Test:** `floorFinishData.test.ts` fails if a non-wood floor is a flat colour (no bump map, or no variation in colour or height).
+
+## Phone viewer (2026-12-13)
+- **Why:** on a phone the planner was unusable (cramped top bar, 3D squeezed to a strip beside the panel). A phone is for looking, not editing.
+- **Rule:** one definition in `src/ui/phoneMode.ts`: up to 640 px wide, or a touch screen turned sideways (under 500 px high, under 940 wide). iPads and desktops are untouched. `App` swaps to `PhoneApp` (`src/ui/phone/`), which mounts no editing UI at all (no modes, undo, Ask bar, Checks, Budget, inspector, tour). It keeps only Settings, Unlock and Measure on site, because measuring on site is a real phone job.
+- **Viewer:** full-screen 3D (100dvh, safe-area insets, edge to edge). Top: flat name and one floor picker. Bottom dock: Overview / Walk, room chips (jump to the room's "From the doorway" view), and a "Views" sheet (three views, save photos, "To edit, open this on an iPad or laptop."). The sheet is closed by default.
+- **Walk stays** on phone: it already had a thumb joystick and look pad; the sticks sit above the dock. Fast quality is always chosen on a phone (`classifyDevice`).
+- **Left out:** a read-only 2D plan toggle. The room chips and Views cover the same need.
