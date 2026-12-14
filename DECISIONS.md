@@ -1255,3 +1255,8 @@ Findings in `docs/finishes-qa.md`.
 - **Viewer:** full-screen 3D (100dvh, safe-area insets, edge to edge). Top: flat name and one floor picker. Bottom dock: Overview / Walk, room chips (jump to the room's "From the doorway" view), and a "Views" sheet (three views, save photos, "To edit, open this on an iPad or laptop."). The sheet is closed by default.
 - **Walk stays** on phone: it already had a thumb joystick and look pad; the sticks sit above the dock. Fast quality is always chosen on a phone (`classifyDevice`).
 - **Left out:** a read-only 2D plan toggle. The room chips and Views cover the same need.
+
+## Warren sofa bed replaces the caravan couch (Dec 2026)
+- Added `sofa-bed-warren` (Rowen & Wren Warren loose cover sofa bed, natural linen) to the Sit list with the maker's stated sizes: 180 × 96 × 82 cm, seat 52 cm, 225 cm long opened as a bed, mattress 132 × 182 cm, £3,848.
+- It has "As a sofa" / "As a bed" states; opened, the back stays against the wall and the mattress runs 225 cm out.
+- The old caravan couch was a piece she made herself, stored in her plan (`catalogueOverrides`) in her browser, not in the code. It's removed there with the × next to it in Furniture (this also removes placed copies).

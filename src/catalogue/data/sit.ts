@@ -3,6 +3,25 @@ import type { CatalogueItem } from '../../model/types';
 import { chair, cyl, slab, sofa } from '../parts';
 import { front, ANY } from './helpers';
 
+// Warren sofa bed: upholstered base, seat top at 520, back at 820, arms 200 wide.
+const WARREN_ARM = 200;
+const WARREN_SOFA = [
+  slab(0, 0, 0, 1800, 380, 960, 'fabric'),
+  slab(0, 380, 60, 1800 - 2 * WARREN_ARM, 140, 960 - 260, 'fabric'),
+  slab(0, 380, -480 + 120, 1800, 440, 240, 'fabric'),
+  ...[-1, 1].map((sx) => slab(sx * (900 - WARREN_ARM / 2), 380, 0, WARREN_ARM, 260, 960, 'fabric')),
+];
+// Opened: 2250 long with the back where it was, so the sofa body sits at the
+// back (z -645) and the 1320 x 1820 mattress runs out to the front edge.
+const WARREN_BED = [
+  slab(0, 0, -645, 1800, 380, 960, 'fabric'),
+  slab(0, 380, -645 - 480 + 120, 1800, 440, 240, 'fabric'),
+  ...[-1, 1].map((sx) => slab(sx * (900 - WARREN_ARM / 2), 380, -645, WARREN_ARM, 260, 960, 'fabric')),
+  slab(0, 300, 1125 - 910, 1320, 160, 1820, 'linen'),
+  slab(0, 460, -280, 1100, 100, 380, 'white'),
+  ...[-1, 1].map((sx) => slab(sx * 620, 0, 1080, 40, 300, 40, 'dark')),
+];
+
 export const SIT_ITEMS: CatalogueItem[] = [
   {
     id: 'armchair',
@@ -39,6 +58,31 @@ export const SIT_ITEMS: CatalogueItem[] = [
     geometry: sofa(2200, 950),
     clearance: [front(450, 600, 'Leg room, or the gap to a coffee table')],
     rules: ['radiator-blocked', 'sofa-tv-distance', 'door-swing', 'walkway'],
+  },
+  {
+    // Rowen & Wren Warren loose cover sofa bed, natural linen. Maker's stated
+    // sizes: 180 wide, 96 deep, 82 high, seat 52 high; opened as a bed it is
+    // 225 long from the back; mattress 132 x 182.
+    id: 'sofa-bed-warren',
+    name: 'Warren sofa bed, natural linen (Rowen & Wren)',
+    aliases: ['rowen and wren', 'rowen & wren', 'warren', 'linen sofa bed', 'loose cover sofa', 'two seater sofa bed'],
+    category: 'sit',
+    defaultDims: { w: 1800, d: 960, h: 820 },
+    resizable: {},
+    mount: 'floor',
+    geometry: WARREN_SOFA,
+    states: {
+      sofa: { dims: { w: 1800, d: 960, h: 820 }, geometry: WARREN_SOFA },
+      bed: { dims: { w: 1800, d: 2250, h: 820 }, geometry: WARREN_BED },
+    },
+    clearance: [front(1290, 1500, 'The mattress pulls out here: keep it clear', 'deploy')],
+    rules: ['murphy-deploy', 'radiator-blocked', 'sofa-tv-distance', 'door-swing', 'walkway'],
+    price: 3848,
+    source: {
+      kind: 'link',
+      url: 'https://www.rowenandwren.co.uk/products/warren-loose-cover-sofa-bed-natural-linen',
+      sizeConfidence: 'stated',
+    },
   },
   {
     id: 'sofa-corner',

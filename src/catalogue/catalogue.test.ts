@@ -42,6 +42,17 @@ describe('catalogue', () => {
     expect(footprintCentre(dep, c).y).toBeCloseTo(750, 6);
   });
 
+  it('the Warren sofa bed uses the maker\'s stated sizes and link', () => {
+    const c = cat('sofa-bed-warren');
+    expect(c.defaultDims).toEqual({ w: 1800, d: 960, h: 820 });
+    expect(c.states?.bed.dims.d).toBe(2250);
+    expect(c.price).toBe(3848);
+    expect(c.source?.url).toContain('rowenandwren.co.uk');
+    const bed = { ...newPlacedItem(c, { x: 1000, y: 480 }, 0), state: 'bed' };
+    expect(footprint(bed, c)[0].y).toBeCloseTo(0, 6); // pulls out from the back wall
+    expect(footprintCentre(bed, c).y).toBeCloseTo(1125, 6);
+  });
+
   it('scales parts when resized and rotates the footprint', () => {
     const c = cat('table-dining');
     const t = { ...newPlacedItem(c, { x: 0, y: 0 }, 90), dims: { w: 2000, d: 900, h: 750 } };

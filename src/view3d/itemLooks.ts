@@ -28,6 +28,7 @@ export const ITEM_LOOK: Record<string, Swap> = {
   'sofa-3': { fabric: 'oatmeal' },
   'sofa-corner': { fabric: 'stonegrey' },
   'sofa-bed': { fabric: 'stonegrey' },
+  'sofa-bed-warren': { fabric: 'oatmeal' },
   armchair: { fabric: 'clay' },
   'chair-desk': { fabric: 'charcoal', dark: 'blackmetal' },
   'bench-seat': { wood: 'walnut' },
