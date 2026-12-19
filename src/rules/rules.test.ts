@@ -235,6 +235,15 @@ describe('rules: pass and fail', () => {
     expect(f[0].message).toMatch(/door hits the armchair/);
   });
 
+  it('door-swing: sliding and pocket doors do not swing', () => {
+    for (const style of ['sliding', 'pocket'] as const) {
+      const L = room();
+      addOpening(L, { type: 'door', offset: 1000, width: 800, sill: 0, height: 2000, style });
+      put(L, 'armchair', 1400, 600);
+      expect(bad(L, 'door-swing')).toHaveLength(0);
+    }
+  });
+
   it('window-obstruction: passes when there is room', () => {
     const ok = room();
     addOpening(ok, { offset: 1500, width: 1000 });

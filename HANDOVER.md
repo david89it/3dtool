@@ -5,7 +5,7 @@ file-size conventions are in [`docs/architecture.md`](docs/architecture.md). It 
 purpose: read this, then only the files your task names. Update the
 "State" and "Log" sections at the end of every piece of work.
 
-Last updated: 2026-12-09, after the floor texture and ground contrast pass.
+Last updated: 2026-12-19, after the layout ideas (13 ready-made layouts on four floors).
 
 ## 1. What this is
 
@@ -48,7 +48,7 @@ beats feature count.
 | --- | --- | --- |
 | `src/model` | Types, store (zustand + immer patches), undo history, units, autosave and file save/open, seed project (private; loaded via `firstRun.ts`), encrypted-seed unlock, schemes ("Options"), paint palette, wall faces, saved colour schemes (`finishSchemes.ts`) | `types.ts`, `store.ts` |
 | `src/geometry` | Wall graph, mitred joints, room detection, dimensions, snapping, openings rules and edits, calibration | `wallGraph.ts`, `rooms.ts`, `openings.ts` |
-| `src/catalogue` | 84 items as data, shape helpers, state sizes, footprints, `obstacleRects`, parametric builders (bookcase surround), colours | `items.ts`, `data/*`, `catalogue.ts` |
+| `src/catalogue` | 85 items as data, shape helpers, state sizes, footprints, `obstacleRects`, parametric builders (bookcase surround), colours | `items.ts`, `data/*`, `catalogue.ts` |
 | `src/editor2d` | Konva canvas, layers, tools for each mode, hit testing, `canvasApi` bridge (also used by tests) | `PlanCanvas.tsx`, `tools/*` |
 | `src/rules` | 23 layout rules (one file per group in `groups/`), engine, fixers | `registry.ts`, `engine.ts` |
 | `src/view3d` | 3D scene, wall profiles with holes, walk physics, materials and finishes | `View3D.tsx`, `sceneBuild.ts` |
@@ -271,6 +271,8 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 ```
 
 ## 8. Log (newest first, one line each)
+
+- 2026-12-19: **Layout ideas.** "Add Claude's layout ideas" (layout pill menu and main Menu) appends 13 extra layouts named "Idea · …" to the first, half, second and loft floors, built from each floor's current main layout (nothing changed or deleted, idempotent by name, one undo step, not in the first-run seed). Generators are pure and live in `src/model/variants/` (`kit.ts` builder, one file per floor, `index.ts` `addLayoutIdeas`); they open up the living/kitchen wall (steel beam, glazed sliding door, glass bricks, bay kitchen), annex the utility cupboard into the half-landing bathroom (WC closet, alcove WC, wet room), and give the guest room a Murphy bed with a desk (new catalogue item `bed-murphy-desk`, size a guess). Rules engine now ignores non-hinged door styles in door-swing. Pictures of every idea are in `docs/variants/` (index.json lists them), made by `e2e/layout-ideas.spec.ts`. Ground floor skipped (hall about 0.8 m wide). See DECISIONS.md "Layout ideas".
 - 2026-12-13 · Phone viewer: `src/ui/phoneMode.ts` (rule), `src/ui/phone/*` (shell), `src/view3d/phone/*` (dock, sheet, hint), `View3D phone` prop. Test: `e2e/phone-viewer.spec.ts`; screenshots in `docs/phone/`. See DECISIONS.md.
 
 - 2026-12-09 · floor textures · Painted concrete, carpets, tiles, cork, sisal, rubber and pattern tile now have generated colour and bump maps (`view3d/floorFinishData.ts`, seeded, no downloads; `drawFinish` and the 3D floor material both use it, so the swatches match). Real sizes: grey tile 600 x 600 and white tile 300 x 300 with 7 mm grout, sisal squares 31 mm, studs 25 mm apart. Wood floors and patterns are untouched. The overview background is a cooler `#c8d0d7` and the contact shadow has a tighter second halo (`SoftGround.tsx`), so every floor reads against its surroundings. Swatch thumbnails are drawn at 512 px and shrunk (`ui/PaintGrid.tsx`). Test: `floorFinishData.test.ts`; pictures `docs/render/floors-*.png`. See DECISIONS.

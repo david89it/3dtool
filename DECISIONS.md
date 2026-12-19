@@ -1260,3 +1260,14 @@ Findings in `docs/finishes-qa.md`.
 - Added `sofa-bed-warren` (Rowen & Wren Warren loose cover sofa bed, natural linen) to the Sit list with the maker's stated sizes: 180 × 96 × 82 cm, seat 52 cm, 225 cm long opened as a bed, mattress 132 × 182 cm, £3,848.
 - It has "As a sofa" / "As a bed" states; opened, the back stays against the wall and the mattress runs 225 cm out.
 - The old caravan couch was a piece she made herself, stored in her plan (`catalogueOverrides`) in her browser, not in the code. It's removed there with the × next to it in Furniture (this also removes placed copies).
+
+## Layout ideas (2026-12-19)
+
+- Ideas are ordinary layouts, built from the floor's *current* main layout by pure generators (`src/model/variants/`). They find walls by position; if a wall is missing (the plan changed) that step is skipped and a plan note says so.
+- Only structure (chimney breasts and the like) is carried over; furniture is re-placed per idea so each one reads as a proposal, not a copy with bits moved.
+- Each idea carries plan notes: the idea, hedged caveats (structural opening, building control, party wall), rough £ ranges. These are prompts for a chat with a builder, not advice.
+- Wall beds: the Warren sofa bed and the wall beds need their whole deploy zone clear (the `murphy-deploy` rule is an error), so no coffee tables or chairs in front of them.
+- The rules engine treats sliding, pocket and bifold doors as non-swinging (door-swing ignores them). Remaining warnings (tight small bathrooms, structural-opening notes, eaves cupboards) are expected and left visible.
+- Adding is idempotent by layout name ("Idea · …"), is one undo step, and never changes the active layout. The first-run seed does not include them.
+- Ground floor skipped: the hall is about 0.8 m wide and the stair fills it. No change to `types.ts`.
+- `bed-murphy-desk` (wall bed with fold-out desk) is a description-based guess at size, not a real product.

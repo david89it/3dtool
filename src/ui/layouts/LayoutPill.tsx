@@ -4,7 +4,7 @@ import { useStore } from '../../model/store';
 import { groupOf, optionsOf } from '../../model/schemes';
 import { isMainLayout, layoutName } from '../../model/layouts';
 import { useCompare } from './compareState';
-import { deleteCurrentLayout, makeCurrentMain, renameCurrentLayout, showLayout, tryAlternative } from './layoutActions';
+import { addIdeaLayouts, deleteCurrentLayout, makeCurrentMain, renameCurrentLayout, showLayout, tryAlternative } from './layoutActions';
 
 /**
  * The layout pill on the plan: which layout of this floor is showing, a list
@@ -70,6 +70,9 @@ export function LayoutPill() {
           <hr />
           <button role="menuitem" onClick={done(tryAlternative)}>
             ＋ Try an alternative
+          </button>
+          <button role="menuitem" data-testid="add-ideas" onClick={done(addIdeaLayouts)} title="Ready-made alternative layouts for every floor, added as extra layouts. Nothing of yours is changed.">
+            ＋ Add Claude's layout ideas
           </button>
           {several && (
             <button role="menuitem" onClick={done(compare)}>

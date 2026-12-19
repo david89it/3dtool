@@ -18,6 +18,8 @@ declare module 'node:fs' {
   export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void;
   export function readFileSync(path: string, encoding: 'utf8'): string;
   export function readdirSync(path: string): string[];
+  export function mkdirSync(path: string, options?: { recursive?: boolean }): void;
+  export function writeFileSync(path: string, data: string): void;
   export function statSync(path: string): { isDirectory(): boolean };
 }
 // Just what e2e/ai.spec.ts uses to turn a data URL into a file to upload.

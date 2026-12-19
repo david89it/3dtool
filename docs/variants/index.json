@@ -1,0 +1,148 @@
+[
+  {
+    "floor": "first",
+    "name": "Open plan with steel beam",
+    "summary": "take out the wall between kitchen and reception for one long room. Cooking at the back, an island facing the room, then sofas, and dining in the bay.",
+    "notes": [
+      "Load-bearing wall: taking it out needs a steel beam, a structural engineer's design and Building Control sign-off. Allow roughly £4,000 to £9,000 for beam, propping and making good (rough guess), plus the landlord's licence.",
+      "An open kitchen next to the stairs is the way out from the bedrooms: Building Control will probably ask for a fire door on the hall door, a heat alarm and maybe sprinklers.",
+      "Chimney breast alcoves become a bookcase and a reading chair. Check the flues are capped and vented before you fill them."
+    ],
+    "plan": "first-1-open-plan-with-steel-beam-plan.png",
+    "threeD": "first-1-open-plan-with-steel-beam-3d.png"
+  },
+  {
+    "floor": "first",
+    "name": "Glazed sliding doors, Crittall style",
+    "summary": "keep two rooms, but make the wall a steel-framed glass screen with wide sliding doors (about 2.5 m). Open for friends, shut against cooking smells.",
+    "notes": [
+      "The wall is load-bearing: a 2.5 m opening needs a steel beam and an engineer. Allow roughly £3,000 to £7,000 for the beam and £4,000 to £9,000 for glazed sliding doors (rough guess). Building Control sign-off needed.",
+      "Glass keeps the stairs lit and the way out visible, but the kitchen still opens onto the stairs: ask Building Control about a fire door on the hall door."
+    ],
+    "plan": "first-2-glazed-sliding-doors-crittall-style-plan.png",
+    "threeD": "first-2-glazed-sliding-doors-crittall-style-3d.png"
+  },
+  {
+    "floor": "first",
+    "name": "Glass bricks and a wide doorway",
+    "summary": "keep part of the wall for kitchen units, open a 1.2 m doorway, and fill the end with glass bricks so light passes between the rooms.",
+    "notes": [
+      "Glass bricks: blocks about 80 mm thick in a mortar or channel frame. They pass light but you cannot see through them, which is good for privacy and for hiding a messy kitchen.",
+      "Load-bearing wall: the wider doorway needs a steel beam or lintel and an engineer. Allow roughly £2,500 to £6,000 (rough guess). Building Control sign-off needed."
+    ],
+    "plan": "first-3-glass-bricks-and-a-wide-doorway-plan.png",
+    "threeD": "first-3-glass-bricks-and-a-wide-doorway-3d.png"
+  },
+  {
+    "floor": "first",
+    "name": "Kitchen in the bay, snug at the back",
+    "summary": "swap the rooms. The old kitchen becomes a quiet snug with the back window; cooking and dining move to the big front room with the bay. A wide opening links the two.",
+    "notes": [
+      "Load-bearing wall: taking it out needs a steel beam, a structural engineer's design and Building Control sign-off. Allow roughly £4,000 to £9,000 for beam, propping and making good (rough guess), plus the landlord's licence.",
+      "Moving the kitchen to the front means new water and waste pipes about 6 m from the soil stack. Ask a plumber whether it falls properly or needs a pump. The landlord must agree, and a gas hob needs a new supply.",
+      "An open kitchen next to the stairs is the way out from the bedrooms: Building Control will probably ask for a fire door on the hall door, a heat alarm and maybe sprinklers."
+    ],
+    "plan": "first-4-kitchen-in-the-bay-snug-at-the-back-plan.png",
+    "threeD": "first-4-kitchen-in-the-bay-snug-at-the-back-3d.png"
+  },
+  {
+    "floor": "half",
+    "name": "WC behind glass bricks, laundry tower",
+    "summary": "the cupboard becomes a separate WC behind a glass-brick wall and a slim sliding door. The washer-dryer is stacked in a tall cupboard in the corner, and a big walk-in shower takes the east wall.",
+    "notes": [
+      "Compact WC: the pan is about 56 cm deep, which leaves little room in front inside this closet. A sliding door does not swing into it. Check the fit with a real pan.",
+      "Plumbing: the waste for a WC needs a fall to the soil stack. The stack position is not known yet, so check it before you commit. A plumber can tell you in an hour.",
+      "Check what the cupboard holds before you build over it: meters, a tank, pipes or the consumer unit may be in there and need to stay reachable."
+    ],
+    "plan": "half-1-wc-behind-glass-bricks-laundry-tower-plan.png",
+    "threeD": "half-1-wc-behind-glass-bricks-laundry-tower-3d.png"
+  },
+  {
+    "floor": "half",
+    "name": "Bath kept, WC in the alcove",
+    "summary": "keep the bath. The cupboard is opened up as an alcove for the WC, so the bathroom keeps its bath and gains a toilet in the same room. The washer-dryer is enclosed in a tall cupboard beside the bath.",
+    "notes": [
+      "The WC is open to the bathroom. If you want privacy, add a sliding or pocket door later, or a glass-brick screen. The wall you remove is probably a thin partition, but confirm on site.",
+      "Plumbing: the waste for a WC needs a fall to the soil stack. The stack position is not known yet, so check it before you commit. A plumber can tell you in an hour.",
+      "Check what the cupboard holds before you build over it: meters, a tank, pipes or the consumer unit may be in there and need to stay reachable."
+    ],
+    "plan": "half-2-bath-kept-wc-in-the-alcove-plan.png",
+    "threeD": "half-2-bath-kept-wc-in-the-alcove-3d.png"
+  },
+  {
+    "floor": "half",
+    "name": "Wet room with laundry cupboard",
+    "summary": "a wet room with a level walk-in shower, and the old cupboard turned into a laundry cupboard with folding doors. The bathroom floor stays clear.",
+    "notes": [
+      "Folding doors close the washer-dryer away. Washing machines need a vent or a condensing dryer, a drain and a power point: check what the cupboard already has.",
+      "Wet room: the whole floor needs tanking (waterproofing), a fall to the drain and an extractor fan. Building Control will ask about ventilation. Allow roughly £4,000 to £9,000 (rough guess).",
+      "Check what the cupboard holds before you build over it: meters, a tank, pipes or the consumer unit may be in there and need to stay reachable."
+    ],
+    "plan": "half-3-wet-room-with-laundry-cupboard-plan.png",
+    "threeD": "half-3-wet-room-with-laundry-cupboard-3d.png"
+  },
+  {
+    "floor": "second",
+    "name": "Guest room: study by day",
+    "summary": "a study by day, a double bed at night. The wall bed has a desk shelf on its front that stays level as the bed comes down. Shelves fill the chimney alcoves and an armchair makes a reading corner.",
+    "notes": [
+      "The wall bed with a desk is a typical size, not one maker's figures. Real ones differ: check the maker's sizes, and that the wall can carry it (it is fixed to the wall and loads it when the bed is down).",
+      "Pull the desk chair across to work: it is parked by the window so the bed has room to fold down. Wall beds on a studio partition wall need a solid fixing: the east wall here is a thin partition, so check it."
+    ],
+    "plan": "second-1-guest-room-study-by-day-plan.png",
+    "threeD": "second-1-guest-room-study-by-day-3d.png"
+  },
+  {
+    "floor": "second",
+    "name": "Guest room: Morphy bed and desk",
+    "summary": "the real Studio MORPHY wall bed on the east wall (folds sideways, 135 x 190 cm), a proper desk under the window, a wardrobe and a reading chair. It is the same bed as your furniture list, about £1,300.",
+    "notes": [
+      "The bed needs about 1.5 m clear in front of the wall when it is down. Keep the desk chair and the rug-edge clear of that zone."
+    ],
+    "plan": "second-2-guest-room-morphy-bed-and-desk-plan.png",
+    "threeD": "second-2-guest-room-morphy-bed-and-desk-3d.png"
+  },
+  {
+    "floor": "second",
+    "name": "Guest room: glass bricks and pocket door",
+    "summary": "glass bricks in the landing wall borrow daylight from the guest room for the dark landing, and a pocket door frees the corner so the wall bed can sit on the long wall.",
+    "notes": [
+      "A pocket door needs a stud wall with a hollow to slide into. The wall here is a thin partition so it may work, but check there are no pipes or cables inside. The glass bricks must keep the wall's fire and sound rating: ask Building Control.",
+      "The wall bed with a desk is a typical size, not one maker's figures. Real ones differ: check the maker's sizes, and that the wall can carry it (it is fixed to the wall and loads it when the bed is down)."
+    ],
+    "plan": "second-3-guest-room-glass-bricks-and-pocket-door-plan.png",
+    "threeD": "second-3-guest-room-glass-bricks-and-pocket-door-3d.png"
+  },
+  {
+    "floor": "second",
+    "name": "Bedroom 1: dressing closet and alcoves",
+    "summary": "the cupboard becomes a glass-fronted dressing closet with a sliding door, and both chimney alcoves become built-in wardrobes. The bed sits on the quiet wall, away from the stairs.",
+    "notes": [
+      "Check the ceiling height in the closet: it sits under the loft stair, so it may slope. It also may hold pipes or the meter.",
+      "The glazed screen replaces a thin partition. Check it is not holding up the stair above before you cut it."
+    ],
+    "plan": "second-4-bedroom-1-dressing-closet-and-alcoves-plan.png",
+    "threeD": "second-4-bedroom-1-dressing-closet-and-alcoves-3d.png"
+  },
+  {
+    "floor": "loft",
+    "name": "Loft: main bedroom with shower room",
+    "summary": "a main bedroom suite in the loft: king bed on the party wall, a shower room in the tallest part, and low cupboards under the slopes. Allow roughly £60,000 to £100,000 for a conversion like this (rough guess, before any structural work).",
+    "notes": [
+      "SPECULATIVE: the loft has not been measured and may not be yours to convert. Check your lease for who owns the roof space, and ask the freeholder. A conversion needs planning checks, Building Regulations (stairs, fire escape, insulation) and a structural survey.",
+      "A WC here needs a waste pipe down to the stack: ask a plumber. A macerator pump is a fallback."
+    ],
+    "plan": "loft-1-loft-main-bedroom-with-shower-room-plan.png",
+    "threeD": "loft-1-loft-main-bedroom-with-shower-room-3d.png"
+  },
+  {
+    "floor": "loft",
+    "name": "Loft: studio for two",
+    "summary": "a studio or office for two, with long desks under the tallest wall, a guest sofa bed and low cupboards under the slopes. Rooflights would help a lot: they need planning checks and are not drawn here.",
+    "notes": [
+      "SPECULATIVE: the loft has not been measured and may not be yours to convert. Check your lease for who owns the roof space, and ask the freeholder. A conversion needs planning checks, Building Regulations (stairs, fire escape, insulation) and a structural survey."
+    ],
+    "plan": "loft-2-loft-studio-for-two-plan.png",
+    "threeD": "loft-2-loft-studio-for-two-3d.png"
+  }
+]

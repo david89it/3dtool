@@ -121,6 +121,8 @@ function doorSwings(w: Wall, o: WallOutline): DoorSwing[] {
   const half = w.thickness / 2;
   for (const op of w.openings) {
     if (op.type !== 'door') continue;
+    // Sliding, pocket and folding doors do not swing into the room.
+    if (op.style && op.style !== 'hinged') continue;
     const sw = op.swing ?? { hinge: 'start', side: 'left', angle: 90 };
     const sideN = sw.side === 'left' ? perpL(o.dir) : perpR(o.dir);
     const sign = sw.side === 'left' ? 1 : -1;

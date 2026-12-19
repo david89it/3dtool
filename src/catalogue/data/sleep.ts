@@ -3,6 +3,24 @@ import type { CatalogueItem } from '../../model/types';
 import { cabinet, slab, sofa } from '../parts';
 import { front, side, ANY, bedItem } from './helpers';
 
+
+// Wall bed with a desk shelf. Local frame: the back (against the wall) is at -d/2.
+const MURPHY_DESK_FOLDED = [
+  slab(0, 0, -175, 1650, 2200, 450, 'white'), // the cabinet
+  slab(0, 2100, -175, 1700, 100, 470, 'wood'), // top shelf
+  slab(0, 710, 225, 1500, 40, 350, 'wood'), // desk shelf at 750 mm
+  ...[-1, 1].map((sx) => slab(sx * 720, 0, 370, 40, 710, 40, 'metal')), // desk legs
+  slab(0, 750, 55, 1500, 450, 20, 'wood'), // a little back panel behind the desk
+];
+const MURPHY_DESK_DEPLOYED = [
+  slab(0, 0, -900, 1650, 2200, 450, 'white'), // the cabinet stays on the wall
+  slab(0, 350, 225, 1650, 150, 1800, 'white'), // the bed base
+  slab(0, 500, 225, 1560, 200, 1720, 'linen'), // the mattress
+  slab(0, 700, -420, 1100, 110, 380, 'white'), // pillows
+  slab(0, 400, -690, 1500, 800, 30, 'wood'), // the desk, folded flat into the cabinet front
+  ...[-1, 1].map((sx) => slab(sx * 780, 0, 1050, 40, 350, 40, 'metal')), // legs at the foot
+];
+
 export const SLEEP_ITEMS: CatalogueItem[] = [
   bedItem('bed-single', 'Single bed', ['single', 'kids bed', '3ft bed', 'twin bed'], 950, 2050, [800, 1100]),
   bedItem('bed-double', 'Double bed', ['double', '4ft6 bed', 'queen'], 1450, 2050, [1300, 1600]),
@@ -64,6 +82,30 @@ export const SLEEP_ITEMS: CatalogueItem[] = [
       kind: 'link',
       url: 'https://www.wallbedking.co.uk/en/products/beds/studio-morphy-bed?size=135x190&format=horizontal&color=black',
       sizeConfidence: 'stated',
+    },
+  },
+  {
+    // A wall bed whose front carries a desk shelf at 750 mm that stays level as the bed comes down
+    // (the classic desk-front wall bed). The sizes are a typical guess, not one maker's figures.
+    id: 'bed-murphy-desk',
+    name: 'Wall bed with fold-out desk (double)',
+    aliases: ['murphy bed with desk', 'wall bed desk', 'desk bed', 'fold down bed with desk', 'study bed', 'guest room bed'],
+    category: 'sleep',
+    defaultDims: { w: 1650, d: 800, h: 2200 },
+    resizable: { w: [1500, 1800] },
+    mount: 'floor',
+    geometry: MURPHY_DESK_FOLDED,
+    states: {
+      folded: { dims: { w: 1650, d: 800, h: 2200 }, geometry: MURPHY_DESK_FOLDED },
+      deployed: { dims: { w: 1650, d: 2250, h: 2200 }, geometry: MURPHY_DESK_DEPLOYED },
+    },
+    clearance: [front(1600, 1800, 'The bed folds down here: keep it clear', 'deploy'), side('left', 0, 400, 'Space to get in once it is down')],
+    rules: ['murphy-deploy', 'door-swing', 'loft-headroom'],
+    measureNote: 'The size is a typical guess, not a maker\'s figure. Check the real product before you plan around it.',
+    source: {
+      kind: 'description',
+      sizeConfidence: 'guess',
+      text: 'Typical double wall bed with a desk shelf on the front: about 165 cm wide and 220 cm tall; the cabinet is about 45 cm deep and the desk shelf adds about 35 cm at 75 cm high. The bed reaches about 225 cm from the wall when it is down. Real products differ: check the maker\'s sizes.',
     },
   },
   {

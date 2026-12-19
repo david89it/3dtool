@@ -6,6 +6,7 @@ import type { Project } from '../../model/types';
 import { useStore, currentLevel } from '../../model/store';
 import { deleteOption, duplicateAsOption, groupOf } from '../../model/schemes';
 import { layoutName, makeMainLayout, renameLayout, stepLayout } from '../../model/layouts';
+import { addLayoutIdeas, type AddResult } from '../../model/variants';
 
 const s = () => useStore.getState();
 
@@ -59,4 +60,21 @@ export function cycleLayout(dir: 1 | -1 = 1): void {
   }
   s().setLevel(next.id);
   s().toast(`Showing ${layoutName(next)}`);
+}
+
+/**
+ * "Add Claude's layout ideas": every floor gets ready-made alternative layouts, built from its main
+ * layout, as extra layouts in the pill. Nothing she has is changed, and running it again adds only
+ * what is missing. One undo step.
+ */
+export function addIdeaLayouts(): void {
+  let result: AddResult | undefined;
+  s().commit("Add Claude's layout ideas", (d) => void (result = addLayoutIdeas(d as Project)));
+  if (!result) return;
+  if (result.added === 0) {
+    s().toast('The layout ideas are already in your plan. Flip through them with the layout pill.');
+    return;
+  }
+  const n = result.added;
+  s().toast(`Added ${n} layout idea${n === 1 ? '' : 's'}. Flip through them with the layout pill.`);
 }

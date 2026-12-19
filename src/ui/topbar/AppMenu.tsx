@@ -7,6 +7,7 @@ import { useSeedAvailable, useUnlock } from '../UnlockDialog';
 import { useSiteMeasure } from '../../sitemeasure/state';
 import { useReportUi } from '../../report/state';
 import { IconMenu } from '../icons';
+import { addIdeaLayouts } from '../layouts/layoutActions';
 import { UnitsSwitch } from './UnitsSwitch';
 import { MenuHeading, MenuItem, PopMenu } from './PopMenu';
 
@@ -31,6 +32,10 @@ export function AppMenu() {
               {hasFlat && <MenuItem onPick={go(() => useUnlock.getState().setOpen(true))}>Open our flat…</MenuItem>}
               <MenuItem onPick={go(() => useVersionsUi.getState().setOpen(true))} title="Save and restore copies of your plan">
                 Versions…
+              </MenuItem>
+              <hr />
+              <MenuItem onPick={go(addIdeaLayouts)} title="Ready-made alternative layouts for every floor, added as extra layouts. Nothing of yours is changed.">
+                Add Claude's layout ideas
               </MenuItem>
               <hr />
               <MenuItem onPick={go(() => s().setSettingsOpen(true))} title="Claude, layout rules, on-site tools and more">
