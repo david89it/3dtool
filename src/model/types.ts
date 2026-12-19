@@ -190,7 +190,14 @@ export interface Wall {
   // (src/model/palette.ts) or a hex colour. L and R are the left and right
   // of the wall as drawn from node a to node b.
   faces?: { L?: string; R?: string };
+  // EXTENSION (variant layouts): what the wall is made of when it is not
+  // plain plaster: 'glassBlock' is a glass-brick wall, 'glazedScreen' a
+  // slim steel-framed glass partition (Crittall style). Missing means solid.
+  infill?: WallInfill;
 }
+
+export type WallInfill = 'glassBlock' | 'glazedScreen';
+export type DoorStyle = 'hinged' | 'sliding' | 'pocket' | 'bifold';
 
 export type OpeningType = 'door' | 'window' | 'bayWindow' | 'opening';
 
@@ -215,6 +222,12 @@ export interface Opening {
   // the flat, so the "way out" rule knows where the escape route ends. When no
   // opening is marked the rule guesses (see src/rules/escape.ts).
   isEntrance?: boolean;
+  // EXTENSION (variant layouts): how a door opens. Missing means 'hinged'
+  // (uses swing). 'sliding' slides along the wall face, 'pocket' slides into
+  // the wall, 'bifold' folds to one side. Doors only.
+  style?: DoorStyle;
+  // EXTENSION (variant layouts): the door leaf is glass (steel or timber framed).
+  glazed?: boolean;
 }
 
 export interface Room {
