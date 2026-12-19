@@ -30,9 +30,11 @@ export function tokenDepth(token: string): number {
     case 'frame':
       return DEPTH.frame;
     case 'glass':
+    case 'doorGlass':
     case 'water':
       return DEPTH.glass;
     case 'door':
+    case 'steel':
       return DEPTH.door;
     case 'stair':
       return DEPTH.stair;

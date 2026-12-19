@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { Level, Wall, WallKind, Structural } from '../../model/types';
+import type { Level, Wall, WallKind, Structural, WallInfill } from '../../model/types';
 import { useStore } from '../../model/store';
 import { detectRooms } from '../../geometry/rooms';
 import { computeJoints } from '../../geometry/joints';
@@ -64,6 +64,25 @@ export function WallPanel({ level, wall }: { level: Level; wall: Wall }) {
         />
       </div>
       <FacePaint level={level} wall={wall} />
+      <div className="field column">
+        <span className="field-label">Wall type</span>
+        <Segmented<WallInfill | 'solid'>
+          label="Wall type"
+          value={wall.infill ?? 'solid'}
+          options={[
+            { value: 'solid', label: 'Solid' },
+            { value: 'glassBlock', label: 'Glass bricks' },
+            { value: 'glazedScreen', label: 'Glass screen' },
+          ]}
+          onChange={(k) =>
+            edit('Change wall material', (w) => {
+              if (k === 'solid') delete w.infill;
+              else w.infill = k;
+            })
+          }
+        />
+        {wall.infill && <p className="note">{wall.infill === 'glassBlock' ? 'Light passes through; you cannot see through it.' : 'A slim black steel frame with clear glass.'}</p>}
+      </div>
       <div className="field column">
         <span className="field-label">What kind of wall?</span>
         <Segmented<WallKind>

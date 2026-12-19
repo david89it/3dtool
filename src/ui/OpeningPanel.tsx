@@ -17,6 +17,9 @@ import { deleteOpening, editOpening, type OpeningField } from '../geometry/openi
 import { wallEnds } from '../geometry/wallGraph';
 import { formatLength } from '../model/units';
 import { EditableLength } from './EditableLength';
+import { Segmented } from './inspector/shared';
+import { DOOR_STYLES, DOOR_STYLE_LABEL, doorStyleOf } from '../geometry/doorStyles';
+import type { DoorStyle } from '../model/types';
 
 /** Name the wall's two ends the way she sees them on screen. */
 function endNames(level: Level, wall: Wall): [string, string] {
@@ -135,7 +138,39 @@ export function OpeningPanel({ level, openingId }: { level: Level; openingId: st
         </div>
       )}
 
-      {opening.type === 'door' && opening.swing && (
+      {opening.type === 'door' && (
+        <div className="field column">
+          <span className="field-label">How it opens</span>
+          <Segmented<DoorStyle>
+            label="How the door opens"
+            value={doorStyleOf(opening)}
+            options={DOOR_STYLES.map((k) => ({ value: k, label: DOOR_STYLE_LABEL[k] }))}
+            onChange={(k) =>
+              change('Change how the door opens', (o) => {
+                if (k === 'hinged') delete o.style;
+                else o.style = k;
+                o.swing ??= { hinge: 'start', side: 'left', angle: 90 };
+              })
+            }
+          />
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={!!opening.glazed}
+              onChange={(e) => {
+                const v = e.target.checked;
+                change(v ? 'Make the door glass' : 'Make the door solid', (o) => {
+                  if (v) o.glazed = true;
+                  else delete o.glazed;
+                });
+              }}
+            />
+            Glass door
+          </label>
+        </div>
+      )}
+
+      {opening.type === 'door' && opening.swing && doorStyleOf(opening) === 'hinged' && (
         <div className="field column">
           <span className="field-label">Door swing</span>
           <div className="actions">

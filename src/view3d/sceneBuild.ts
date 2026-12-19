@@ -19,8 +19,11 @@ import { roomForLoop, wallSideRooms, type WallSides } from '../model/faces';
 import { add, dot, mul, perpL, perpR, sub } from '../geometry/vec';
 import { findCatalogueItem, itemParts, localToPlan } from '../catalogue/catalogue';
 import { wallDir, wallEndExtensions, wallProfile, type WallProfile } from './wallProfile';
-import { ceilingMaterialFor, floorSurface, tintedMaterial, tokenMaterial, wallMaterial, woodworkMaterial } from './materials';
+import { ceilingMaterialFor, floorSurface, glassBlockMaterial, tintedMaterial, tokenMaterial, wallMaterial, woodworkMaterial } from './materials';
 import { partMaterialKey } from './itemLooks';
+import { leafParts } from './doorLeaves';
+import { doorLayout, doorStyleOf, isGlazed } from '../geometry/doorStyles';
+import { screenCells, SCREEN_BAR } from '../geometry/glazedScreen';
 import { defaultFloorId, wallFaceFinishId, woodworkHex } from './finishes';
 import { flatRegion, heightAt, lowestBetween, planeAt, slopedRegions, slopeZones, wallTop, type SlopeZone } from '../geometry/roof';
 
@@ -141,8 +144,8 @@ function profileShapes(profile: WallProfile, cut: boolean, top?: TopFn): { shape
   return { shapes, sills };
 }
 
-/** The door leaf, placed exactly as the 2D plan draws its swing. */
-function doorLeaf(o: Opening, a: Vec2, d: Vec2, half: number, elevation: number): THREE.BufferGeometry {
+/** The hinged door leaf, placed exactly as the 2D plan draws its swing. */
+function doorLeaf(o: Opening, a: Vec2, d: Vec2, half: number, elevation: number): ReturnType<typeof leafParts> {
   const sw = o.swing ?? { hinge: 'start', side: 'left', angle: 90 };
   const sideN = sw.side === 'left' ? perpL(d) : perpR(d);
   const n = perpL(d);
@@ -158,13 +161,32 @@ function doorLeaf(o: Opening, a: Vec2, d: Vec2, half: number, elevation: number)
   while (da > Math.PI) da -= 2 * Math.PI;
   while (da < -Math.PI) da += 2 * Math.PI;
   const ang = a0 + da * Math.min(1, (sw.angle ?? 90) / 90);
-  const len = o.width - 20;
-  const g = new THREE.BoxGeometry(len * MM, (o.height - 10) * MM, 0.04);
-  g.translate((len / 2) * MM, ((o.height - 10) / 2) * MM, 0);
-  // Box +x along plan direction (cos ang, sin ang): world rotation y = -ang.
-  g.rotateY(-ang);
-  g.translate(H.x * MM, elevation * MM, H.y * MM);
-  return g;
+  const parts = leafParts(o.width - 20, o.height - 10, 40, isGlazed(o));
+  for (const g of [...parts.frame, ...parts.glass, ...parts.slab]) {
+    // Local +x along plan direction (cos ang, sin ang): world rotation y = -ang.
+    g.rotateY(-ang);
+    g.translate(H.x * MM, elevation * MM, H.y * MM);
+  }
+  return parts;
+}
+
+/** Leaves of a sliding, pocket or folding door, with the track, in the wall's frame. */
+function styledLeaves(o: Opening, wall: Wall, length: number, height: number, basis: THREE.Matrix4): ReturnType<typeof leafParts> & { track: THREE.BufferGeometry[] } {
+  const lay = doorLayout(o, { length, thickness: wall.thickness, height });
+  const out = { frame: [] as THREE.BufferGeometry[], glass: [] as THREE.BufferGeometry[], slab: [] as THREE.BufferGeometry[], track: [] as THREE.BufferGeometry[] };
+  for (const l of lay.leaves) {
+    const parts = leafParts(l.len, Math.max(100, l.v1 - l.v0), l.t, isGlazed(o));
+    for (const [list, src] of [[out.frame, parts.frame], [out.glass, parts.glass], [out.slab, parts.slab]] as const) {
+      for (const g of src) {
+        g.rotateY(-l.angle);
+        g.translate(l.u * MM, l.v0 * MM, l.n * MM);
+        g.applyMatrix4(basis);
+        list.push(g);
+      }
+    }
+  }
+  if (lay.track) out.track.push(wallBox(basis, lay.track.u0, lay.track.u1, lay.track.v0, lay.track.v1, lay.track.n0, lay.track.n1));
+  return out;
 }
 
 /** Intervals [s, e] of [u0, u1] left after removing the blocked ones. */
@@ -231,8 +253,28 @@ function wallMeshes(
   }
   const base = profileShapes(profile, cut);
   const sills = base.sills;
+  const infill = wall.infill;
+  if (infill === 'glassBlock') {
+    // One translucent slab for the whole thickness (no room finish on glass).
+    const g = new THREE.ExtrudeGeometry(tops.L ? profileShapes(profile, cut, tops.L).shapes : base.shapes, { depth: wall.thickness * MM, bevelEnabled: false, curveSegments: 1 });
+    g.translate(0, 0, -half * MM);
+    g.applyMatrix4(basis);
+    push(out, 'infill:glassBlock', g, { wallId: wall.id, side: 'L' });
+    for (const sl of sills) push(out, 'infill:glassBlock', wallBox(basis, sl.u0, sl.u1, 0, sl.v1, -half, half), { wallId: wall.id, side: 'L' });
+  } else if (infill === 'glazedScreen') {
+    const { u0, u1 } = profile.outer;
+    const depth = Math.min(50, wall.thickness);
+    for (const c of screenCells(u0, u1, height, profile.holes)) {
+      push(out, 'token:glass', wallBox(basis, c.u0, c.u1, c.v0, c.v1, -4, 4));
+      const bw = (full: boolean) => (full ? SCREEN_BAR : SCREEN_BAR / 2);
+      push(out, 'token:steel', wallBox(basis, c.u0, c.u0 + bw(c.full.l), c.v0, c.v1, -depth / 2, depth / 2));
+      push(out, 'token:steel', wallBox(basis, c.u1 - bw(c.full.r), c.u1, c.v0, c.v1, -depth / 2, depth / 2));
+      push(out, 'token:steel', wallBox(basis, c.u0, c.u1, c.v0, c.v0 + bw(c.full.b), -depth / 2, depth / 2));
+      push(out, 'token:steel', wallBox(basis, c.u0, c.u1, c.v1 - bw(c.full.t), c.v1, -depth / 2, depth / 2));
+    }
+  }
   // Two half-thickness slabs, so each side wears its own room's finish.
-  for (const side of ['L', 'R'] as const) {
+  for (const side of infill ? [] : (['L', 'R'] as const)) {
     const shapes = tops[side] ? profileShapes(profile, cut, tops[side]).shapes : base.shapes;
     const g = new THREE.ExtrudeGeometry(shapes, { depth: half * MM, bevelEnabled: false, curveSegments: 1 });
     if (side === 'R') g.translate(0, 0, -half * MM);
@@ -246,7 +288,7 @@ function wallMeshes(
   const woodOf = (hex: string | undefined) => (hex ? `wood:${hex}` : 'token:frame');
   const openingWood = woodOf(woodworkHex(sideRooms.L?.room) ?? woodworkHex(sideRooms.R?.room));
   // Skirting along each face that looks into a room, skipping openings that reach the floor.
-  if (outline) {
+  if (outline && !infill) {
     const skirtH = Math.min(SKIRTING_HEIGHT, height);
     const gaps: [number, number][] = wall.openings.filter((o) => o.sill < SKIRTING_HEIGHT).map((o) => [o.offset, o.offset + o.width]);
     for (const side of ['L', 'R'] as const) {
@@ -280,7 +322,13 @@ function wallMeshes(
       push(out, openingWood, wallBox(basis, hole.u0, hole.u1, mid - 20, mid + 20, -depth / 2, depth / 2));
     } else if (o.type === 'door') {
       const leafWood = woodworkHex(sideRooms.L?.room) ?? woodworkHex(sideRooms.R?.room);
-      push(out, leafWood ? openingWood : 'token:door', doorLeaf(o, a, d, half, level.elevation));
+      const slabKey = leafWood ? openingWood : 'token:door';
+      const style = doorStyleOf(o);
+      const parts = style === 'hinged' ? { ...doorLeaf(o, a, d, half, level.elevation), track: [] as THREE.BufferGeometry[] } : styledLeaves(o, wall, length, height, basis);
+      for (const g of parts.slab) push(out, slabKey, g);
+      for (const g of parts.frame) push(out, 'token:steel', g);
+      for (const g of parts.glass) push(out, 'token:doorGlass', g);
+      for (const g of parts.track) push(out, 'token:steel', g);
       // Frame: a 50 mm architrave round the opening on both faces of the wall.
       const w = 50;
       const t = 12;
@@ -456,8 +504,10 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
           ? tintedMaterial(id.split('|')[0], id.split('|')[1])
           : kind === 'wood'
             ? woodworkMaterial(id)
-            : tokenMaterial(id);
-    const glassy = id === 'glass' || id === 'water';
+            : kind === 'infill'
+              ? glassBlockMaterial()
+              : tokenMaterial(id);
+    const glassy = id === 'glass' || id === 'water' || id === 'doorGlass' || kind === 'infill';
     meshes.push({ key, geometry: merged, material, castShadow: !glassy, receiveShadow: !glassy, wallFaces: wallFaces.length ? wallFaces : undefined });
   }
 

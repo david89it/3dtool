@@ -271,6 +271,8 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 ```
 
 ## 8. Log (newest first, one line each)
+
+- 2026-12-19 · door styles · Doors can slide, sit in a pocket or fold, and be glass (`Opening.style`, `.glazed`); walls can be glass bricks or a steel-framed glass screen (`Wall.infill`). Pure layouts in `src/geometry/doorStyles.ts` and `glazedScreen.ts`, 3D in `sceneBuild.ts` / `doorLeaves.ts` / `glassData.ts`, 2D in `WallLayer.tsx`, panels in `OpeningPanel` and `WallPanel`. The door-swing rule ignores sliding and pocket doors. `e2e/door-styles.spec.ts` writes `docs/render/door-styles-*.png`.
 - 2026-12-13 · Phone viewer: `src/ui/phoneMode.ts` (rule), `src/ui/phone/*` (shell), `src/view3d/phone/*` (dock, sheet, hint), `View3D phone` prop. Test: `e2e/phone-viewer.spec.ts`; screenshots in `docs/phone/`. See DECISIONS.md.
 
 - 2026-12-09 · floor textures · Painted concrete, carpets, tiles, cork, sisal, rubber and pattern tile now have generated colour and bump maps (`view3d/floorFinishData.ts`, seeded, no downloads; `drawFinish` and the 3D floor material both use it, so the swatches match). Real sizes: grey tile 600 x 600 and white tile 300 x 300 with 7 mm grout, sisal squares 31 mm, studs 25 mm apart. Wood floors and patterns are untouched. The overview background is a cooler `#c8d0d7` and the contact shadow has a tighter second halo (`SoftGround.tsx`), so every floor reads against its surroundings. Swatch thumbnails are drawn at 512 px and shrunk (`ui/PaintGrid.tsx`). Test: `floorFinishData.test.ts`; pictures `docs/render/floors-*.png`. See DECISIONS.

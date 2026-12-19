@@ -1,5 +1,5 @@
 import { countRender } from '../../perf';
-import { memo } from 'react';
+import { memo, type ReactElement } from 'react';
 import { Group, Line } from 'react-konva';
 import type { Level, Opening, Vec2, Wall } from '../../model/types';
 import type { JointData, WallOutline } from '../../geometry/joints';
@@ -8,6 +8,8 @@ import { COLORS } from '../theme';
 import type { OpeningGhost } from '../../model/store';
 import { makeOpening } from '../../geometry/openings';
 import { surfaceColor } from '../../view3d/finishes';
+import { doorLayout, doorStyleOf, isGlazed, leafEnd } from '../../geometry/doorStyles';
+import { mullionPositions } from '../../geometry/glazedScreen';
 
 const flat = (pts: Vec2[]) => pts.flatMap((p) => [p.x, p.y]);
 
@@ -47,6 +49,10 @@ function OpeningShape({ o, w, op }: { o: WallOutline; w: Wall; op: Opening }) {
       <Line key="d2" points={flat([at(s, -half), at(e, -half)])} stroke={COLORS.labelMuted} dash={[4, 4]} strokeWidth={1} strokeScaleEnabled={false} listening={false} />,
     );
   } else if (op.type === 'door') {
+    const style = doorStyleOf(op);
+    const leafColor = isGlazed(op) ? COLORS.glassLeaf : COLORS.door;
+    const leafWidth = isGlazed(op) ? 1.8 : 2.5;
+    if (style === 'hinged') {
     const sw = op.swing ?? { hinge: 'start', side: 'left', angle: 90 };
     const sideN = sw.side === 'left' ? perpL(o.dir) : perpR(o.dir);
     const sign = sw.side === 'left' ? 1 : -1;
@@ -66,11 +72,82 @@ function OpeningShape({ o, w, op }: { o: WallOutline; w: Wall; op: Opening }) {
       const t = a0 + (sweep * i) / 20;
       arc.push({ x: H.x + Math.cos(t) * r, y: H.y + Math.sin(t) * r });
     }
-    const leafEnd = arc[arc.length - 1];
+    const leafEndPt = arc[arc.length - 1];
     parts.push(
       <Line key="arc" points={flat(arc)} stroke={COLORS.door} strokeWidth={1} dash={[5, 4]} strokeScaleEnabled={false} listening={false} />,
-      <Line key="leaf" points={flat([H, leafEnd])} stroke={COLORS.door} strokeWidth={2.5} strokeScaleEnabled={false} listening={false} />,
+      <Line key="leaf" points={flat([H, leafEndPt])} stroke={leafColor} strokeWidth={leafWidth} strokeScaleEnabled={false} listening={false} />,
     );
+    } else {
+      const lay = doorLayout(op, { length: o.length, thickness: w.thickness, height: 2400 });
+      const side = op.swing?.side === 'right' ? -1 : 1;
+      if (style === 'sliding') {
+        // Leaves drawn inside the wall's thickness as offset lines, one per track, with the closed position dashed.
+        lay.leaves.forEach((l, i) => {
+          const nn = side * half * (i === 0 ? 0.45 : -0.1);
+          parts.push(<Line key={`l${i}`} points={flat([at(l.u, nn), at(l.u + l.len, nn)])} stroke={leafColor} strokeWidth={leafWidth} strokeScaleEnabled={false} listening={false} />);
+        });
+        parts.push(
+          <Line key="closed" points={flat([at(s, side * half * 0.45), at(e, side * half * 0.45)])} stroke={COLORS.door} strokeWidth={0.8} dash={[3, 3]} opacity={0.6} strokeScaleEnabled={false} listening={false} />,
+        );
+        if (lay.slide) {
+          const nn = side * half * 0.95;
+          const f = lay.slide.from;
+          const t = lay.slide.to;
+          const dir = t > f ? 1 : -1;
+          const head = Math.min(90, Math.abs(t - f) * 0.4);
+          parts.push(
+            <Line key="arrow" points={flat([at(f, nn), at(t, nn)])} stroke={COLORS.door} strokeWidth={1.2} strokeScaleEnabled={false} listening={false} />,
+            <Line key="head" points={flat([at(t - dir * head, nn + head * 0.6), at(t, nn), at(t - dir * head, nn - head * 0.6)])} stroke={COLORS.door} strokeWidth={1.2} strokeScaleEnabled={false} listening={false} />,
+          );
+        }
+      } else if (style === 'pocket') {
+        const pk = lay.pocket;
+        const l = lay.leaves[0];
+        if (pk) parts.push(<Line key="pocket" points={flat([at(pk.u0, pk.n0), at(pk.u1, pk.n0), at(pk.u1, pk.n1), at(pk.u0, pk.n1)])} closed stroke={COLORS.door} strokeWidth={1} dash={[4, 3]} opacity={0.7} strokeScaleEnabled={false} listening={false} />);
+        if (l) {
+          // The part inside the wall is drawn pale so it shows against the wall colour.
+          parts.push(
+            <Line key="leaf-in" points={flat([at(l.u, 0), at(s, 0)])} stroke="#f5f4f1" strokeWidth={leafWidth} opacity={0.85} strokeScaleEnabled={false} listening={false} />,
+            <Line key="leaf" points={flat([at(s, 0), at(l.u + l.len, 0)])} stroke={leafColor} strokeWidth={leafWidth} strokeScaleEnabled={false} listening={false} />,
+          );
+        }
+      } else if (style === 'bifold') {
+        const pts: Vec2[] = [];
+        lay.leaves.forEach((l, i) => {
+          if (i === 0) pts.push(at(l.u, l.n));
+          const end = leafEnd(l);
+          pts.push(at(end.u, end.n));
+        });
+        parts.push(<Line key="fold" points={flat(pts)} stroke={leafColor} strokeWidth={leafWidth} lineJoin="miter" strokeScaleEnabled={false} listening={false} />);
+        parts.push(<Line key="head" points={flat([at(s, 0), at(e, 0)])} stroke={COLORS.door} strokeWidth={0.8} dash={[3, 3]} opacity={0.6} strokeScaleEnabled={false} listening={false} />);
+      }
+    }
+  }
+  return <Group listening={false}>{parts}</Group>;
+}
+
+/** A glass-brick wall (blue-grey with a block grid) or a glazed screen (a thin double line with a tick at each mullion). */
+function InfillWall({ w, o, hover }: { w: Wall; o: WallOutline; hover: boolean }) {
+  const half = w.thickness / 2;
+  const n = perpL(o.dir);
+  const at = (u: number, v: number) => add(add(o.a, mul(o.dir, u)), mul(n, v));
+  const stroke = hover ? COLORS.wallHover : undefined;
+  const parts: ReactElement[] = [];
+  if (w.infill === 'glassBlock') {
+    parts.push(<Line key="fill" points={flat(o.poly)} closed fill={COLORS.glassBlock} stroke={stroke ?? COLORS.glassBlockLine} strokeWidth={hover ? 3 : 1} strokeScaleEnabled={false} listening={false} />);
+    const blocks = Math.min(160, Math.floor(o.length / 190));
+    for (let i = 1; i <= blocks; i++) {
+      parts.push(<Line key={`b${i}`} points={flat([at(i * 190, half), at(i * 190, -half)])} stroke={COLORS.glassBlockLine} strokeWidth={0.6} strokeScaleEnabled={false} listening={false} />);
+    }
+    parts.push(<Line key="mid" points={flat([at(0, 0), at(o.length, 0)])} stroke={COLORS.glassBlockLine} strokeWidth={0.6} strokeScaleEnabled={false} listening={false} />);
+  } else {
+    parts.push(<Line key="fill" points={flat(o.poly)} closed fill="rgba(255,255,255,0.85)" stroke={stroke} strokeWidth={hover ? 3 : 0} strokeScaleEnabled={false} listening={false} />);
+    parts.push(<Line key="l1" points={flat([at(0, half), at(o.length, half)])} stroke={COLORS.screenLine} strokeWidth={1.6} strokeScaleEnabled={false} listening={false} />);
+    parts.push(<Line key="l2" points={flat([at(0, -half), at(o.length, -half)])} stroke={COLORS.screenLine} strokeWidth={1.6} strokeScaleEnabled={false} listening={false} />);
+    const holes = w.openings.map((op) => ({ u0: op.offset, u1: op.offset + op.width, v0: op.sill, v1: op.sill + op.height }));
+    mullionPositions(0, o.length, holes).forEach((u, i) => {
+      parts.push(<Line key={`m${i}`} points={flat([at(u, half * 1.3), at(u, -half * 1.3)])} stroke={COLORS.screenLine} strokeWidth={1.4} strokeScaleEnabled={false} listening={false} />);
+    });
   }
   return <Group listening={false}>{parts}</Group>;
 }
@@ -107,6 +184,7 @@ function WallShapesImpl({
         const o = joints.outlines.get(w.id);
         if (!o) return null;
         const selected = w.id === selectedWallId;
+        if (w.infill && !selected) return <InfillWall key={w.id} w={w} o={o} hover={w.id === hoverWallId} />;
         return (
           <Line
             key={w.id}
