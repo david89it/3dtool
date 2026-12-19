@@ -71,7 +71,7 @@ function wetRoom(main: Level) {
   b.against('W', 2270, -3000, 'wc');
   b.against('W', 2270, -2250, 'towel-rail');
   // Laundry in the old cupboard, behind folding doors.
-  b.against('S', -215, 3860, 'washer-dryer');
+  b.against('S', -215, 3860, 'washer-dryer', { d: 520 });
   b.against('S', -215, 4335, 'utility-tall', { w: 350 });
   b.name([4040, -700], 'Laundry');
   b.name([3400, -2400], 'Wet room');

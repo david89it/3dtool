@@ -5,6 +5,7 @@
 // computed once per level geometry and reused while the fixer tries out
 // item positions; only the item part is rebuilt.
 
+import { doorSide, doorStyleOf, foldZone } from '../geometry/doorStyles';
 import type { CatalogueItem, Id, Level, PlacedItem, Project, Room, Vec2, Wall } from '../model/types';
 import { computeJoints, type JointData, type WallOutline } from '../geometry/joints';
 import { detectRooms, type DetectedRoom } from '../geometry/rooms';
@@ -121,8 +122,18 @@ function doorSwings(w: Wall, o: WallOutline): DoorSwing[] {
   const half = w.thickness / 2;
   for (const op of w.openings) {
     if (op.type !== 'door') continue;
-    // Sliding, pocket and folding doors do not swing into the room.
-    if (op.style && op.style !== 'hinged') continue;
+    const style = doorStyleOf(op);
+    // Sliding and pocket doors never swing into the room. A folding door needs only a small strip.
+    if (style === 'sliding' || style === 'pocket') continue;
+    if (style === 'bifold') {
+      const z = foldZone(op, w);
+      const nn = perpL(o.dir);
+      const pt = (u: number, v: number) => add(add(o.a, mul(o.dir, u)), mul(nn, v));
+      const sector = [pt(z.u0, z.n0), pt(z.u1, z.n0), pt(z.u1, z.n1), pt(z.u0, z.n1)];
+      const hinge = pt((op.swing?.hinge ?? 'start') === 'start' ? z.u0 : z.u1, doorSide(op) > 0 ? z.n0 : z.n1);
+      out.push({ wallId: w.id, openingId: op.id, hinge, radius: 250, sector });
+      continue;
+    }
     const sw = op.swing ?? { hinge: 'start', side: 'left', angle: 90 };
     const sideN = sw.side === 'left' ? perpL(o.dir) : perpR(o.dir);
     const sign = sw.side === 'left' ? 1 : -1;

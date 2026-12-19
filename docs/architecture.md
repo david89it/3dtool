@@ -67,6 +67,7 @@ A short map of the code and the habits that keep it easy to change. Start with
 - **Survey-only detail.** Read `useSurvey()` / `isSurvey()` (`src/ui/viewMode.ts`); Design is the default and must stay calm.
 - **A design token.** `src/ui/tokens.css`; use the variables in new CSS rather than raw colours.
 - **Layouts (alternatives of a floor).** Pure helpers in `src/model/layouts.ts` (on top of `schemes.ts`); the pill, compare view and their actions in `src/ui/layouts/`.
+- **Layout ideas.** Pure generators in `src/model/variants/` (builder `kit.ts`, one file per floor, `addLayoutIdeas` in `index.ts`); the action is `addIdeaLayouts` in `src/ui/layouts/layoutActions.ts`. Pictures: `docs/variants/`.
 - **A saved-data change.** Types in `model/types.ts` (mark new fields
   `EXTENSION:`), repair in `model/repair.ts`, and a test.
 

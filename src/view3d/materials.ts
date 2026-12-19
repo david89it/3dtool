@@ -9,6 +9,7 @@ import { PATTERN_ROTATION, PATTERN_TILE_M } from './floorTextures';
 import { FLOOR_BUMP, hasFloorBump, paintFloorBump } from './floorFinishData';
 import { proceduralTexture, type TextureKind } from './proceduralTextures';
 import { DEPTH, tokenDepth, wallDepth } from './depthOrder';
+import { GLASS_BLOCK_MM, paintGlassBlock, paintGlassBlockAlpha } from './glassData';
 
 interface Token {
   color: string;
@@ -45,6 +46,9 @@ const TOKENS: Record<string, Token> = {
   art: { color: '#c46a4a', roughness: 0.8 },
   custom: { color: '#9fb3c8', roughness: 0.7 },
   door: { color: '#f6f5f1', roughness: 0.55 },
+  // Black steel glazing frames (glazed doors and screens), and the glass of a glazed door: clear with a slight green-blue tint.
+  steel: { color: '#1d1f22', roughness: 0.42, metalness: 0.55 },
+  doorGlass: { color: '#cfe4ea', roughness: 0.03, opacity: 0.22, clearcoat: 1 },
   frame: { color: '#f4f4f1', roughness: 0.5 },
   stair: { color: '#c9b08a', roughness: 0.6, tex: 'wood', bump: 0.25 },
   masonry: { color: '#e9e6df', roughness: 0.95, tex: 'plaster', bump: 0.4 },
@@ -241,5 +245,50 @@ export function woodworkMaterial(hex: string): THREE.Material {
   if (hit) return hit;
   const m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: DEPTH.woodwork });
   woodCache.set(hex, m);
+  return m;
+}
+
+const blockCache: { m?: THREE.Material } = {};
+
+/**
+ * Glass bricks: a 190 mm grid, mostly clear with solid joints, slightly frosted. It lets light through
+ * (the mesh casts no shadow), and sits in the glass layer of the depth order.
+ */
+export function glassBlockMaterial(): THREE.Material {
+  if (blockCache.m) return blockCache.m;
+  const m = new THREE.MeshPhysicalMaterial({
+    color: '#ffffff',
+    roughness: 0.38,
+    metalness: 0,
+    transparent: true,
+    depthWrite: false,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.25,
+    polygonOffset: true,
+    polygonOffsetFactor: 0,
+    polygonOffsetUnits: DEPTH.glass,
+    side: THREE.DoubleSide,
+  });
+  if (typeof document !== 'undefined') {
+    const n = 128;
+    const make = (paint: (c: CanvasRenderingContext2D, n: number) => void, srgb: boolean) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = n;
+      const ctx = c.getContext('2d');
+      if (!ctx) return null;
+      paint(ctx, n);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(1000 / GLASS_BLOCK_MM, 1000 / GLASS_BLOCK_MM);
+      t.anisotropy = 4;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    };
+    m.map = make(paintGlassBlock, true);
+    m.alphaMap = make(paintGlassBlockAlpha, false);
+    m.bumpMap = m.alphaMap;
+    m.bumpScale = 1.2;
+  }
+  blockCache.m = m;
   return m;
 }
