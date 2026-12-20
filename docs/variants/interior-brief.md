@@ -14,7 +14,7 @@ flats (Ridge Road, Loraine Road and the shower rooms). Prices are rough UK 2026 
 | First | Architect · Arched opening, lighter works (dressed) | the fallback plan, lightly furnished |
 | Half-landing | Interior · Shower room and guest WC, finished | the architect's half-landing, same walls |
 | Second | Interior · Guest study, bedroom 1, stair storage | the architect's second floor, same walls |
-| Loft | Interior · Loft TV snug | the measured loft |
+| Loft | Interior · Loft media room | the loft with its real roof (photo) |
 
 The three first-floor schemes share one **music and screen wall** (below), so the listening and the projector are solved once and the
 schemes differ in how people eat, sit and what the rooms look like. Everything is a suggestion to react to: the USM colours, the
@@ -45,8 +45,8 @@ the speakers in towards the north seat.
 pieces at the sofa's ends, no coffee table. The layout rules ("Room to fold down", an error) enforce this.
 
 **TV in the attic, projector in the living room.** Kept. There is no compelling reason to swap: the C9 OLED is for the loft, where it
-sits 1.7 m from a low seat; the M2 Pro gets the wall with the speakers. A swap would put the OLED on the chimney breast and leave a
-100 inch picture with nowhere to go in the loft (2.05 m ceiling, 35 degree slopes).
+sits about 1.6 m from a low seat; the M2 Pro gets the wall with the speakers. A swap would put the OLED on the chimney breast and leave a
+100 inch picture with nowhere to go in the loft (2.05 m ridge, 47 degree slopes, 0.5 m knee walls).
 
 ---
 
@@ -168,20 +168,30 @@ panelling is a joinery detail, not geometry.
 
 ---
 
-## Loft: TV snug
+## Loft: media room
 
-The loft is 2.05 m at its highest, 1.0 m at the knee walls, rising 35 degrees (a flat strip only 0.1 m wide), so every piece is low.
+The roof (from the owner's photo): dual pitch, the ridge along the loft between the two gables (the party walls), both slopes falling to
+0.5 m knee walls at the back and front, a narrow flat ridge 2.05 m up. At 47 degrees the slopes reach 2.05 m after 1.445 m, so the flat
+ridge is 0.21 m wide and the strip with standing height (1.9 m or more) is **0.49 m deep** (y 2885 to 3375). Everything else is for
+sitting, lying or low storage. The room is about 4.4 x 3.1 m.
 
-- The LG C9 55" on its stand sits on a 2 x 1 USM (1.5 m wide, 0.78 m high) on the gable wall between the chimney breasts: the panel
-  centre is 1.16 m up, the top 1.53 m, under a 1.5 to 2.05 m ceiling there. The seat is a low two-seater (1.5 m wide, 0.70 m high)
-  facing it on a rug, two sage poufs. Putty walls and ceiling, oatmeal carpet.
-- Checked in the tests: nothing is taller than the ceiling above its footprint.
-- The eaves are left free: eaves cupboards were tried and the rules say you cannot stand to use them (the ceiling is 1.7 m at 0.6 m
-  out), so push-in boxes are the answer.
+- **The arrangement.** The LG C9 55" hangs on the Pedestal Bendy Low stand (80 x 50 x 76 cm, maker's figures; screen lower edge about
+  0.40 m, centre about 0.77 m) against the left gable between the chimney breasts, centred 3.35 m from the back wall so the 1.23 m
+  panel stays under both slopes. The Togo 2-seater (about 1.74 x 1.02 x 0.70 m, seat 0.40 m, in cognac) faces it along the ridge, back
+  to the stair box, on an oat rug with a linen pouf. A floor lamp stands behind it in the full-height strip. One 2 x 1 USM (1.5 m wide,
+  0.75 m high) stands 0.33 m off the back knee wall (a 0.75 m box touches the roof if it is against the wall).
+  Biscuit walls and ceiling over the slopes, warm white woodwork, the existing pale laminate.
+- **Why along the ridge.** The Togo's long side must cross the middle of the room: its back (0.70 m) and arms fit under both slopes,
+  and you stand up in the strip. Sitting across the room would put the 1.7 m long sofa into the knee-wall zones.
+- **Why the TV is on the gable.** The only wall that is full height across 1.2 m of panel is the gable between the breasts. The stair
+  wall has the door and, past the door, the panel would touch the front slope.
+- Checked in the tests: nothing is taller than the ceiling above its footprint; the Togo clears the stair door's swing.
 
-**Weak points.** The seat is 1.66 m from the TV (a rule warning: 2.1 to 3.5 m is comfortable for 55 inches): the stair door swings 0.75
-m into the loft, so the seat cannot go back. A slim bench along the knee wall or a sliding stair door fixes it. Within 0.3 m of either
-knee wall the ceiling is under 1.2 m: sitting only.
+**Weak points.** Eye to screen is about 1.6 m (the rule says 2.1 to 3.5 m centre to centre): the Togo's back stops at x 2250 because the
+stair door swings 0.75 m into the loft. A sliding or pocket stair door, or the door moved to the front end of its wall, would allow about
+2.2 m; the Togo would then block the way to the door, so it needs the stair box rearranged, not just a door. The gap between the stand
+and the Togo's front is 0.74 m (the walkway rule wants 0.75 m). The low USM cannot be stood in front of (ceiling 1.4 m there). The
+Togo is drawn as stepped slabs, not rounded rolls.
 
 ---
 
@@ -191,7 +201,7 @@ No layout has an error-level finding (the tests check all seven). What remains i
 
 - *Dining table to USM 600 mm* (scheme 2) and *dining table to wall 435 mm* (scheme 3): see above; a bench fills the gap in the second
   and the Warren needs its 1.4 m in the first.
-- *Seat to TV 1.66 m* (loft): see above.
+- *Togo to TV 1.49 m* and *TV to Togo 740 mm* (loft): see above; the stair door's swing sets the distance.
 - *Structural opening* (arched plan, half-landing, second floor): the engine's reminder that a wider opening or door needs an engineer
   and the landlord's licence. It is the architect's warning and stays.
 - Tips: *sink to hob 400 mm*, *worktop beside the hob 310 mm* (the architect's kitchen run, unchanged); *WC front 640 mm* and *wardrobe
@@ -206,7 +216,7 @@ Twenty eye-level views (1.45 to 1.65 m, the High tier) in `docs/variants/`, list
 - **Bedroom 1, stair storage (view 4).** The folding leaves are drawn stacked back, so the cupboard reads as an open doorway, and the tan
   behind it is the loft stair's underside: stairs are not paintable in the app (the reference has a painted staircase). The wardrobe view
   (view 3) is the picture that shows the storage.
-- **Loft, view 2** (from the TV wall): the low sloping ceiling is the point, but the view is mostly ceiling.
+- **Loft, view 2** (from the screen end): the Togo, drawn as stepped slabs, fills the bottom of the picture; the slopes, the lamp and the stair door show.
 - **The fallback plan**, both views: a rectangular cased opening stands in for the arch (the app has no arch), so it reads as a plain doorway.
 
 ## Changes to the app that this pass needed

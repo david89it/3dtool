@@ -13,7 +13,6 @@
 
 import type { Id, Level, Project, Vec2 } from './types';
 import { findWallNear } from '../geometry/wallGraph';
-import { DEFAULT_PITCH } from '../geometry/roof';
 import { uid } from './ids';
 import { chimneyBreast, chimneyBreastAtWall, chimneyItem, emptyLevel, marker, nameRooms, opening, wall } from './seedBuild';
 
@@ -23,8 +22,9 @@ export const SEED_SCALE_MM_PER_PX = 12.18;
  * Bumped whenever the seed changes in a way saved plans should hear about.
  * 2: the loft is measured off the agent's floor plan (see seedRefresh.ts).
  * 3: the owner's own measurements of the first, half-landing and second floors.
+ * 4: the loft's real roof shape (0.5 m knee walls, 47 degree slopes, 2.05 m ridge) from the owner's photo.
  */
-export const SEED_REVISION = 3;
+export const SEED_REVISION = 4;
 
 export const LEVEL_IDS = {
   ground: 'lvl-ground',
@@ -270,12 +270,17 @@ function secondFloor(measured: boolean): Level {
 }
 
 /**
- * The loft as measured off the agent's floor plan (scaled against the labelled second floor).
+ * The loft as measured off the agent's floor plan and the owner's photo.
  * Only the usable part of the loft is drawn: the rest of the house depth is eaves and roof void.
  * Plan x is the same as the floors below (party wall to party wall). The room is about 3.10 m deep
  * (y 1580 to 4680 inside), and its right-hand front corner sits over the stair and the bedroom 1
- * cupboard on the second floor.
+ * cupboard. The roof is dual-pitch with the ridge running along x between the two gables (the party walls):
+ * both slopes fall to low knee walls (0.5 m) at the back and the front, and meet at a narrow flat ridge
+ * 2.05 m up. At 47 degrees the slopes reach 2.05 m after 1.445 m, so the flat ridge is 0.21 m wide, and
+ * the strip where you can stand (1.9 m or more) is 0.49 m deep (y 2885 to 3375).
  */
+export const LOFT_KNEE = 500;
+export const LOFT_PITCH = 47;
 export function buildLoft(): Level {
   const L = emptyLevel(LEVEL_IDS.loft, 'Loft', 8800, 2050);
   const BACK = 1415; // wall centrelines: inside faces are 1580 and 4680
@@ -302,8 +307,8 @@ export function buildLoft(): Level {
   const back = findWallNear(L, { x: 2000, y: BACK }, 5)?.wall;
   const front = findWallNear(L, { x: 2000, y: FRONT }, 5)?.wall;
   if (room && back && front) {
-    // The roof comes down to a knee wall at the front and back; the flat ceiling is the highest point.
-    room.slopes = [back, front].map((w) => ({ id: uid('sl'), wallId: w.id, kneeHeight: 1000, pitchDeg: DEFAULT_PITCH, estimated: ['knee', 'pitch'] }));
+    // Slopes toward the front and the back: the ridge runs party wall to party wall.
+    room.slopes = [back, front].map((w) => ({ id: uid('sl'), wallId: w.id, kneeHeight: LOFT_KNEE, pitchDeg: LOFT_PITCH, estimated: ['knee', 'pitch'] }));
   }
   // The stair up from the second floor arrives here, over the bedroom 1 cupboard.
   L.stairs.push({
@@ -315,12 +320,13 @@ export function buildLoft(): Level {
     toLevelId: LEVEL_IDS.second,
     direction: 'down',
   });
-  marker(L, [1900, 3900], "Estimated from the agent's floor plan. Measure. Room about 4.4 m wide by 3.1 m deep inside (about 13.5 m²); the rest of the house depth is eaves and roof void.");
+  marker(L, [1900, 3900], "Estimated from the agent's floor plan. Measure. (Roof from the owner's photo.) Room about 4.4 m wide (gable to gable) by 3.1 m deep (knee wall to knee wall), about 13.5 m².");
   marker(L, [250, 2000], "Estimated from the agent's floor plan. Measure. Chimney breast about 40 cm deep and 80 cm wide, starting at the back wall.");
   marker(L, [250, 4400], "Estimated from the agent's floor plan. Measure. Chimney breast about 40 cm deep and 60 cm wide, ending at the front wall.");
   marker(L, [3900, 3000], "Estimated from the agent's floor plan. Measure. Stair enclosure about 1.4 m wide by 2.4 m deep, with a door on its left side near the back. It sits over the bedroom 1 cupboard.");
-  marker(L, [1900, 3000], "Estimated from the agent's floor plan. Measure. Roof window about 1.35 m x 0.85 m, roughly central (not drawn).");
-  marker(L, [1900, 2600], 'Headroom: highest ceiling point about 2.05 m (owner says 2.0 to 2.1 m). Measure it, and measure where the slope starts at the front and back (knee-wall height about 1.0 m is a guess).');
+  marker(L, [1900, 1900], 'Roof window in the back slope, about 1.35 m x 0.85 m (the dashed box on the agent\'s plan, photo shows it in one slope): not drawn. Measure its size and where it sits.');
+  marker(L, [1900, 3130], 'Headroom, roof shape from the owner\'s photo: the roof slopes down toward the front and the back, to knee walls about 0.5 m high, and meets in a narrow flat ridge about 2.05 m up (owner: 2.0 to 2.1 m). Only a strip about 0.5 m deep along the middle has standing height (1.9 m or more). Measure the knee-wall height, the ridge height and how wide the flat ridge is.');
+  marker(L, [2650, 1750], 'Electric panel heater on the back knee wall (from the owner\'s photo, not drawn). Measure where it sits, and keep furniture off it.');
   return L;
 }
 

@@ -3,20 +3,23 @@
 // forever. `Project.seedRevision` now records what a plan has taken. Only reachable from
 // non-public builds (see persistence.ts), like the seed itself.
 //
+// Revision 4: the loft's real roof shape (0.5 m knee walls, 47 degree slopes, 2.05 m ridge, from the owner's photo).
+// A loft that is still exactly what revision 1, 2 or 3 gave is replaced in place; an edited one stays and the new one
+// is added as the layout "Loft · roof shape from photo".
+//
 // Revision 3 does the same for the owner's own measurements of the first, half-landing and
 // second floors; a floor she has changed gets an extra layout "<Floor> · measured".
 //
-// Revision 2: the loft was copied from the floor below; it is now measured off the agent's
-// floor plan. If the saved loft is still exactly the old starting loft it is replaced.
-// If she has changed it, her loft stays and the new one is added as an extra layout.
+// Revision 2: the loft was copied from the floor below; it was then measured off the agent's floor plan.
 
 import { produce } from 'immer';
 import type { Level, Project } from './types';
 import { LEVEL_IDS, SEED_REVISION, buildLoft, buildSeedLevel } from './seed';
 import { buildLoftV1 } from './seedLoftV1';
+import { buildLoftV2 } from './seedLoftV2';
 import { addLevelAsOption, optionsOf } from './schemes';
 
-export const LOFT_ESTIMATE_LAYOUT = 'Loft · estimated from the floor plan';
+export const LOFT_ROOF_LAYOUT = 'Loft · roof shape from photo';
 
 /** A level with ids and bookkeeping left out, so two levels can be compared by what they contain. */
 function shape(l: Level): string {
@@ -45,15 +48,15 @@ function shape(l: Level): string {
 }
 
 /** True when the saved floor is still exactly what the starting plan gave it (`was`). */
-function untouched(project: Pick<Project, 'levels'>, id: string, was: Level): boolean {
+function untouched(project: Pick<Project, 'levels'>, id: string, was: Level | Level[]): boolean {
   const opts = optionsOf(project, id);
   if (opts.length !== 1 || opts[0].id !== id || opts[0].scheme) return false;
-  return shape(opts[0]) === shape(was);
+  return (Array.isArray(was) ? was : [was]).some((w) => shape(opts[0]) === shape(w));
 }
 
 /** True when the saved loft is still exactly the loft the starting plan used to have. */
 export function loftIsUntouched(project: Project): boolean {
-  return untouched(project, LEVEL_IDS.loft, buildLoftV1());
+  return untouched(project, LEVEL_IDS.loft, [buildLoftV1(), buildLoftV2()]);
 }
 
 export interface RefreshResult {
@@ -70,7 +73,7 @@ export function refreshSeed(project: Project): RefreshResult {
   if (!project.levels.some((l) => l.id === LEVEL_IDS.loft)) return { project, notices: [] }; // not the owners' plan
   const notices: string[] = [];
   // What each step does to one floor: swap it in place when she has not touched it, otherwise add a layout.
-  const apply = (p: Project, id: string, was: Level, now: Level, layoutName: string, done: string, extra: string) => {
+  const apply = (p: Project, id: string, was: Level | Level[], now: Level, layoutName: string, done: string, extra: string) => {
     const old = p.levels.find((l) => l.id === id);
     if (untouched(project, id, was)) {
       const i = p.levels.findIndex((l) => l.id === id);
@@ -84,15 +87,15 @@ export function refreshSeed(project: Project): RefreshResult {
     }
   };
   const next = produce(project, (p) => {
-    if (rev < 2) {
+    if (rev < 4) {
       apply(
         p,
         LEVEL_IDS.loft,
-        buildLoftV1(),
+        [buildLoftV1(), buildLoftV2()],
         buildLoft(),
-        LOFT_ESTIMATE_LAYOUT,
-        "The loft now uses sizes estimated from the agent's floor plan. They are still to be measured.",
-        `Your loft is unchanged. A new loft layout, "${LOFT_ESTIMATE_LAYOUT}", was added to compare.`,
+        LOFT_ROOF_LAYOUT,
+        'The loft now has its real roof shape from your photo: low side walls and a narrow high strip along the middle.',
+        `Your loft is unchanged. A new loft layout, "${LOFT_ROOF_LAYOUT}", was added to compare.`,
       );
     }
     if (rev < 3) {

@@ -22,7 +22,36 @@ const WARREN_BED = [
   ...[-1, 1].map((sx) => slab(sx * 620, 0, 1080, 40, 300, 40, 'dark')),
 ];
 
+// Ligne Roset Togo 2-seater (loveseat): about 174 wide, 102 deep, 70 high, seat about 40 high. Soft, low and quilted, no
+// legs: it sits on the floor. Drawn as stacked, stepped slabs to suggest the rolls: seat, two arm rolls, and a back
+// that leans away in three folds.
+const TOGO = [
+  slab(0, 20, 120, 1300, 360, 760, 'fabric'), // seat, low roll
+  slab(0, 380, 140, 1220, 40, 700, 'fabric'), // seat top, softer
+  ...[-1, 1].flatMap((sx) => [
+    slab(sx * 755, 20, 20, 230, 400, 980, 'fabric'), // arm roll
+    slab(sx * 755, 420, 40, 190, 80, 900, 'fabric'),
+  ]),
+  slab(0, 20, -300, 1740, 400, 380, 'fabric'), // back, lower fold
+  slab(0, 420, -340, 1640, 160, 320, 'fabric'), // middle fold, leaning back
+  slab(0, 580, -390, 1540, 120, 250, 'fabric'), // top fold
+];
+
 export const SIT_ITEMS: CatalogueItem[] = [
+  {
+    id: 'sofa-togo-2',
+    name: 'Togo 2-seater (Ligne Roset)',
+    aliases: ['ligne roset', 'low sofa', 'loveseat', 'couch'],
+    category: 'sit',
+    defaultDims: { w: 1740, d: 1020, h: 700 },
+    resizable: {},
+    mount: 'floor',
+    geometry: TOGO,
+    clearance: [front(450, 600, 'Leg room: the seat is only about 40 cm high, so you need room to get up')],
+    rules: ['radiator-blocked', 'sofa-tv-distance', 'door-swing', 'walkway', 'loft-headroom'],
+    measureNote: 'Approximate size (about 174 x 102 x 70 cm, seat about 40 cm). Check it against your own Togo.',
+    source: { kind: 'description', text: 'Your own Togo 2-seater, sizes approximate', sizeConfidence: 'typical' },
+  },
   {
     id: 'armchair',
     name: 'Armchair',

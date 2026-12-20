@@ -162,6 +162,15 @@ function repairLevel(raw: Level, index: number, tally: Tally, levelIds: Set<stri
     return isObj(r) && str(r.id) && str(r.name) && Array.isArray(r.boundary) && r.boundary.length >= 3 && r.boundary.every((id) => str(id) && nodeIds.has(id));
   });
 
+  // A sloped ceiling that is damaged is dropped, so the roof never stops the loft from opening.
+  for (const r of L.rooms as unknown[]) {
+    const rr = r as unknown as Rec;
+    if (rr.slopes === undefined) continue;
+    const ok = Array.isArray(rr.slopes) ? rr.slopes.filter((sl) => isObj(sl) && str(sl.wallId) && num(sl.kneeHeight) && num(sl.pitchDeg)) : [];
+    if (ok.length) rr.slopes = ok;
+    else delete rr.slopes;
+  }
+
   // Furniture.
   const itemIds = new Set<string>();
   L.items = list(L.items, tally, 'pieces of furniture', (i): i is PlacedItem => {

@@ -6,7 +6,7 @@ import type { Hit } from '../context';
 import { has, name, ids, ignoreChairs, inBedState, sameRoom, frontMeasure } from '../helpers';
 
 /** The TVs the sofa-distance rule measures to: the unit with a TV, and the owners' LG C9 on its stand or the wall. */
-const TV_IDS = ['tv-unit', 'tv-lg-c9-stand', 'tv-lg-c9-wall'];
+const TV_IDS = ['tv-unit', 'tv-lg-c9-stand', 'tv-lg-c9-wall', 'tv-lg-c9-pedestal'];
 
 export const livingRules: Rule[] = [
   {

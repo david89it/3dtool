@@ -385,17 +385,31 @@ describe('the interior pass', () => {
     expect(L.rooms.some((r) => r.wallFinish === 'paint-blush')).toBe(true);
   });
 
-  it('loft: the TV snug fits under the roof: the TV and its unit are lower than the ceiling above them, and nothing else is taller than the roof allows', () => {
-    const L = build('loft', 'tv-snug');
-    const tv = one(L, 'tv-lg-c9-stand');
-    expect(topHeight(tv, cat(tv.catalogueId))).toBeLessThan(loftHeightAt(tv.pos.y + tv.dims.w / 2));
-    expect(topHeight(tv, cat(tv.catalogueId))).toBeLessThan(loftHeightAt(tv.pos.y - tv.dims.w / 2));
+  it('loft: the media room fits under the real roof: nothing is taller than the slope above it, and the door swing is clear', () => {
+    const L = build('loft', 'media-room');
+    const tv = one(L, 'tv-lg-c9-pedestal');
+    const togo = one(L, 'sofa-togo-2');
+    // Along the ridge: the Togo faces the screen from the east, and both sit on the strip.
+    expect(togo.pos.x).toBeGreaterThan(tv.pos.x + 1400);
+    expect(Math.abs(togo.pos.y - tv.pos.y)).toBeLessThan(80);
     for (const it of L.items.filter((i) => cat(i.catalogueId).category !== 'structure' && !i.catalogueId.startsWith('rug'))) {
       const fp = footprint(it, cat(it.catalogueId));
       const low = Math.min(...fp.map((p) => loftHeightAt(p.y)));
       expect(topHeight(it, cat(it.catalogueId)), `${it.catalogueId} at ${Math.round(it.pos.x)}, ${Math.round(it.pos.y)}`).toBeLessThanOrEqual(low + 1);
     }
+    // The stair door's swing (hinged at y 2380, 750 wide) is clear of the Togo.
+    const fp = footprint(togo, cat(togo.catalogueId));
+    expect(Math.min(...fp.map((p) => Math.hypot(Math.max(0, 3070 - p.x), Math.max(0, p.y - 2380))))).toBeGreaterThan(750);
     expect(L.items.some((i) => i.catalogueId === 'modular-storage')).toBe(true);
+  });
+
+  it('loft: the roof is 0.5 m at the knee walls, 2.05 m along the ridge, and the standing strip is half a metre deep', () => {
+    expect(loftHeightAt(1580)).toBe(500);
+    expect(loftHeightAt(4680)).toBe(500);
     expect(loftHeightAt(3130)).toBe(2050);
+    let strip = 0;
+    for (let y = 1580; y <= 4680; y += 5) if (loftHeightAt(y) >= 1900) strip += 5;
+    expect(strip).toBeGreaterThan(450);
+    expect(strip).toBeLessThan(540);
   });
 });

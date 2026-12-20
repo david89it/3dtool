@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { LEVEL_IDS, SEED_REVISION, buildSeedLevel, buildSeedProject } from './seed';
+import { LEVEL_IDS, SEED_REVISION, buildLoft, buildSeedLevel, buildSeedProject } from './seed';
+import { detectRooms } from '../geometry/rooms';
+import { slopeZones, zoneHeightAt } from '../geometry/roof';
+import { pointInPolygon } from '../geometry/vec';
 import { buildLoftV1 } from './seedLoftV1';
-import { LOFT_ESTIMATE_LAYOUT, loftIsUntouched, refreshSeed } from './seedRefresh';
+import { buildLoftV2 } from './seedLoftV2';
+import { LOFT_ROOF_LAYOUT, loftIsUntouched, refreshSeed } from './seedRefresh';
 import { repairProject } from './repair';
 import { optionsOf, activeOf } from './schemes';
 import type { Project } from './types';
@@ -48,6 +52,60 @@ describe("refreshSeed, the owner's measurements", () => {
   });
 });
 
+describe('refreshSeed, the loft roof from the photo', () => {
+  /** A plan saved with revision 2 or 3: the loft with the guessed roof, floors already measured. */
+  function v2Plan(): Project {
+    const p = buildSeedProject();
+    p.levels[p.levels.findIndex((l) => l.id === LEVEL_IDS.loft)] = buildLoftV2();
+    p.seedRevision = 3;
+    return repairProject(JSON.parse(JSON.stringify(p))).project;
+  }
+  const kneeOf = (l: { rooms: { slopes?: { kneeHeight: number; pitchDeg: number }[] }[] }) => l.rooms.find((r) => r.slopes)!.slopes!;
+
+  it('the old guessed loft had 1.0 m knee walls at 35 degrees; the new one has 0.5 m at 47 degrees and a 2.05 m ridge', () => {
+    expect(kneeOf(buildLoftV2()).map((s) => [s.kneeHeight, s.pitchDeg])).toEqual([[1000, 35], [1000, 35]]);
+    const now = buildLoft();
+    expect(kneeOf(now).map((s) => [s.kneeHeight, s.pitchDeg])).toEqual([[500, 47], [500, 47]]);
+    expect(now.ceilingHeight).toBe(2050);
+  });
+
+  it('the standing strip (1.9 m or more) is about half a metre deep along the ridge', () => {
+    const loft = buildLoft();
+    const d = detectRooms(loft).find((r) => !r.solid && r.inner.some((p) => p.x > 4000) && pointInPolygon({ x: 1500, y: 3130 }, r.inner))!;
+    const zones = slopeZones(loft, [d]);
+    const h = (y: number) => zoneHeightAt(zones, { x: 1500, y })!;
+    expect(h(3130)).toBe(2050);
+    expect(h(1600)).toBeLessThan(560);
+    let strip = 0;
+    for (let y = 1600; y < 4660; y += 5) if (h(y) >= 1900) strip += 5;
+    expect(strip).toBeGreaterThan(450);
+    expect(strip).toBeLessThan(540);
+  });
+
+  it('replaces a loft that is still the revision 2 or 3 one, in place', () => {
+    const saved = v2Plan();
+    expect(loftIsUntouched(saved)).toBe(true);
+    const { project, notices } = refreshSeed(saved);
+    const loft = project.levels.find((l) => l.id === LEVEL_IDS.loft)!;
+    expect(project.levels).toHaveLength(5);
+    expect(kneeOf(loft)[0].kneeHeight).toBe(500);
+    expect(project.seedRevision).toBe(SEED_REVISION);
+    expect(notices.join(' ')).toMatch(/real roof shape/);
+  });
+
+  it('keeps an edited loft and adds "Loft · roof shape from photo" next to it', () => {
+    const saved = v2Plan();
+    saved.levels.find((l) => l.id === LEVEL_IDS.loft)!.items.push({ id: 'mine', catalogueId: 'rug', pos: { x: 1500, y: 3100 }, rotationDeg: 0 } as never);
+    expect(loftIsUntouched(saved)).toBe(false);
+    const { project } = refreshSeed(saved);
+    const opts = optionsOf(project, LEVEL_IDS.loft);
+    expect(opts.map((o) => o.scheme?.name)).toEqual(['Layout A', LOFT_ROOF_LAYOUT]);
+    expect(opts[0].items.some((i) => i.id === 'mine')).toBe(true);
+    expect(kneeOf(opts[0])[0].kneeHeight).toBe(1000);
+    expect(kneeOf(opts[1])[0].kneeHeight).toBe(500);
+  });
+});
+
 describe('refreshSeed', () => {
   it('replaces a loft that was never edited with the measured one, in place', () => {
     const saved = oldSavedPlan();
@@ -60,7 +118,7 @@ describe('refreshSeed', () => {
     const second = project.levels.find((l) => l.id === LEVEL_IDS.second)!;
     expect(second.walls.some((w) => w.openings.length && project.levels && second.nodes.find((n) => n.id === w.a)!.pos.x === 2770)).toBe(true);
     expect(project.seedRevision).toBe(SEED_REVISION);
-    expect(notice).toMatch(/loft now uses/);
+    expect(notice).toMatch(/real roof shape/);
     expect(notice).toMatch(/First floor now has your own measurements/);
     expect(second.stairs.some((s) => s.toLevelId === LEVEL_IDS.loft)).toBe(true);
   });
@@ -76,7 +134,7 @@ describe('refreshSeed', () => {
     expect(opts).toHaveLength(2);
     expect(opts[0].ceilingHeight).toBe(2300); // hers, untouched
     expect(opts[0].scheme?.name).toBe('Layout A');
-    expect(opts[1].scheme?.name).toBe(LOFT_ESTIMATE_LAYOUT);
+    expect(opts[1].scheme?.name).toBe(LOFT_ROOF_LAYOUT);
     expect(opts[1].ceilingHeight).toBe(2050);
     expect(opts[1].id).not.toBe(LEVEL_IDS.loft);
     expect(activeOf(project, LEVEL_IDS.loft)!.id).toBe(LEVEL_IDS.loft); // hers keeps showing

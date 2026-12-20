@@ -21,7 +21,54 @@ const speakerBody = (w: number, d: number, h: number, bottom: number) => [
   slab(0, bottom + h * 0.2, d / 2, w * 0.7, h * 0.4, 6, 'metal'), // woofer
 ];
 
+// Pedestal "Bendy Low" stand, charcoal (maker's figures, https://uk.pedestal.com/products/bendy-low-stand-charcoal):
+// 80 cm wide, 50 cm deep, 76 cm high, powder-coated steel. Two bent uprights: each goes up straight from a flat floor
+// rail, kinks back at about knee height and rises vertically; two horizontal VESA rails join them at the top and the TV
+// hangs on those, its lower edge around 0.40 m. Drawn simply: two floor rails, two bent uprights, two cross rails.
+const BENDY_SOURCE = { kind: 'link', url: 'https://uk.pedestal.com/products/bendy-low-stand-charcoal', text: 'Pedestal Bendy Low stand, charcoal: 80 x 50 x 76 cm', sizeConfidence: 'stated' } as const;
+const bendyStand = (withTv: boolean) => [
+  ...[-1, 1].flatMap((sx) => [
+    slab(sx * 380, 0, 0, 40, 30, 500, 'dark'), // floor rail, front to back
+    slab(sx * 380, 30, 150, 36, 320, 36, 'dark'), // upright, front
+    slab(sx * 380, 330, -15, 36, 36, 366, 'dark'), // the kink: back at knee height
+    slab(sx * 380, 350, -180, 36, 410, 36, 'dark'), // upright, set back
+    slab(sx * 380, 30, -180, 36, 320, 36, 'dark'), // back post down to the rail
+  ]),
+  slab(0, 480, -180, 760, 30, 20, 'dark'), // VESA rails
+  slab(0, 700, -180, 760, 30, 20, 'dark'),
+  ...(withTv ? [slab(0, 400, -137, 1228, 738, 47, 'screen'), slab(0, 560, -170, 300, 300, 14, 'dark')] : []),
+];
+
 export const AV_ITEMS: CatalogueItem[] = [
+  {
+    id: 'stand-pedestal-bendy-low',
+    name: 'Pedestal Bendy Low TV stand, charcoal',
+    aliases: ['pedestal', 'bendy low', 'bendy stand', 'tv stand', 'floor stand', 'steel tv stand'],
+    category: 'av',
+    defaultDims: { w: 800, d: 500, h: 760 },
+    resizable: {},
+    mount: 'floor',
+    geometry: bendyStand(false),
+    clearance: [],
+    rules: ['door-swing', 'loft-headroom'],
+    measureNote: 'Sizes from the maker (80 x 50 x 76 cm). The TV hangs on its two rails, lower edge about 40 cm up.',
+    source: BENDY_SOURCE,
+  },
+  {
+    id: 'tv-lg-c9-pedestal',
+    name: 'LG C9 55" OLED TV on the Pedestal Bendy Low stand',
+    aliases: ['lg c9 pedestal', 'tv on bendy low', 'lg c9 on pedestal', 'low tv stand', 'oled'],
+    category: 'av',
+    defaultDims: { w: 1228, d: 500, h: 1138 },
+    resizable: {},
+    mount: 'floor',
+    // The screen's lower edge is about 0.40 m, its centre about 0.77 m: a good height for low seating.
+    geometry: bendyStand(true),
+    clearance: [],
+    rules: ['door-swing', 'loft-headroom'],
+    measureNote: 'The stand is 80 x 50 x 76 cm (maker). The LG panel is about 1228 x 738 mm (approximate, check against yours) and hangs on its rails: lower edge about 0.40 m, centre about 0.77 m.',
+    source: BENDY_SOURCE,
+  },
   {
     id: 'speaker-kef-q1',
     name: 'KEF Q1 bookshelf speaker',

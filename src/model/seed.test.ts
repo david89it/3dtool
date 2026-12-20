@@ -35,7 +35,7 @@ describe('seed project', () => {
       for (const w of L.walls) if (L !== first || !lb.includes(w)) expect(w.structural).toBe('unknown');
   });
 
-  it('gives the loft a room with two estimated roof slopes, knee 1.0 m and 35 degrees, on the front and back walls', () => {
+  it('gives the loft a room with two estimated roof slopes, knee 0.5 m and 47 degrees, on the front and back walls', () => {
     const loft = p.levels.find((l) => l.name === 'Loft')!;
     const room = loft.rooms.find((r) => r.name === 'Loft')!;
     expect(room.slopes).toHaveLength(2);
@@ -44,8 +44,8 @@ describe('seed project', () => {
       const a = loft.nodes.find((n) => n.id === w.a)!.pos;
       const b = loft.nodes.find((n) => n.id === w.b)!.pos;
       expect(a.y).toBe(b.y); // the front and back walls run across the plan
-      expect(s.kneeHeight).toBe(1000);
-      expect(s.pitchDeg).toBe(35);
+      expect(s.kneeHeight).toBe(500);
+      expect(s.pitchDeg).toBe(47);
       expect(s.estimated).toEqual(['knee', 'pitch']);
       return a.y;
     });

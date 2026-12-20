@@ -111,16 +111,16 @@ export const CONCEPTS: Record<string, Concept> = {
       { caption: 'Bedroom 1, stair storage: the cupboard under the loft stair, painted warm white against the blush wall like the reference', eye: [4150, 6350, 1550], look: [4150, 4500, 1000], fov: 55 },
     ],
   },
-  'Interior · Loft TV snug': {
+  'Interior · Loft media room': {
     floor: 'loft',
     concept:
-      'A calm TV snug under the roof. The loft is 2.05 m at the highest point and slopes down at 35 degrees from 1.0 m knee walls, so everything is low. The LG C9 55 inch stands on a low 2 x 1 USM on the gable wall between the chimney breasts; a low two-seater faces it on a rug with two poufs.',
-    palette: 'Putty walls and ceiling, chalk woodwork, oatmeal carpet, linen seat, oat rug, sage poufs, light stone USM.',
-    items: 'LG C9 55 inch on its stand on a 2 x 1 USM (1.5 m wide, 0.78 m high). The TV is up here and the projector is downstairs, where the music is.',
-    takes: '£: paint, carpet, the USM modules. No building work. The viewing distance is only 1.7 m (the stair door\'s swing stops the seat sliding back), a little under the usual 2.1 m for 55 inches.',
+      'A media room under a dual-pitch roof. The ridge runs along the loft between the two gable walls, and both slopes fall to 0.5 m knee walls at the back and the front, so only a strip about 0.5 m deep along the middle is 1.9 m high or more. So the room is low on purpose: the Togo 2-seater faces the LG C9 on the Pedestal Bendy Low stand along the ridge, you sit with your head under the slope and stand up in the strip. A rug, a floor lamp in the strip, and one low USM under the slope at the back.',
+    palette: 'Biscuit walls and ceiling over the slopes, warm white woodwork, the existing pale laminate floor, a cognac Togo, an oat rug, a linen pouf, a light stone USM.',
+    items: 'Togo 2-seater (Ligne Roset), about 1.74 x 1.02 m and 0.70 m high; the LG C9 55 inch hung on the Pedestal Bendy Low stand (80 x 50 x 76 cm, screen centre about 0.77 m up) against the left gable between the chimney breasts; a 2 x 1 USM (1.5 m wide, 0.75 m high) 0.33 m off the back knee wall. The TV is up here and the projector stays downstairs, where the music is.',
+    takes: '£: paint on the walls and the slopes, a rug, the USM modules and the stand. No building work. Eye to screen is only about 1.6 m (the stair door\'s swing stops the Togo sliding back), under the 2.0 to 2.5 m usually advised for 55 inches; the app says so.',
     views: [
-      { caption: 'The snug from the stair door: the LG on its low USM, the low seat, the rug', eye: [2850, 2450, 1500], look: [200, 3300, 1050], fov: 90 },
-      { caption: 'From the TV wall: the seat, the stair door and the long low ceiling', eye: [700, 3300, 1250], look: [3000, 3000, 900], fov: 90 },
+      { caption: 'From the Togo: the LG on the Bendy Low stand between the chimney breasts, the rug, the slopes coming down on both sides', eye: [1750, 3400, 850], look: [150, 3350, 780], fov: 95 },
+      { caption: 'From the screen end, standing in the full-height strip: the Togo, the lamp behind it and the stair door beyond', eye: [450, 3050, 1450], look: [2700, 3300, 750], fov: 90 },
     ],
   },
 };

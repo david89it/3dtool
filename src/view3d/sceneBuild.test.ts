@@ -128,8 +128,8 @@ describe('paint, ceiling and woodwork in the 3D build', () => {
           return [m.geometry.boundingBox!.min.y, m.geometry.boundingBox!.max.y];
         });
       for (const [lo, hi] of heights) {
-        expect(lo).toBeGreaterThan(8.8 + 0.95);
-        expect(lo).toBeLessThan(8.8 + 1.05);
+        expect(lo).toBeGreaterThan(8.8 + 0.45);
+        expect(lo).toBeLessThan(8.8 + 0.55);
         expect(hi).toBeCloseTo(8.8 + 2.05, 2);
       }
     });
@@ -157,7 +157,7 @@ describe('paint, ceiling and woodwork in the 3D build', () => {
       const { p, loft } = loftScene();
       const y = (id: string) => loft.nodes.find((n) => n.id === id)!.pos.y;
       const front = loft.walls.find((w) => y(w.a) === 4845 && y(w.b) === 4845)!;
-      front.openings.push({ id: 'ow', type: 'window', offset: 1500, width: 1000, height: 1500, sill: 800 }); // reaches above the 1 m knee
+      front.openings.push({ id: 'ow', type: 'window', offset: 1500, width: 1000, height: 1500, sill: 800 }); // reaches above the 0.5 m knee
       loft.rooms.find((r) => r.name === 'Loft')!.slopes!.pop();
       expect(() => buildLevel(loft, p)).not.toThrow();
       expect(() => buildLevel(loft, p, { cutHeight: 1200 })).not.toThrow();

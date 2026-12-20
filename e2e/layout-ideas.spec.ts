@@ -113,8 +113,12 @@ test('layout ideas: a picture of every idea: plan, two or three eye-level views,
   await page.reload();
   await page.waitForFunction(() => (window as any).__flatplan?.store.getState().ready);
   await menuItem(page, "Add Claude's layout ideas");
-  const ideas = await readIdeas(page);
-  expect(ideas.length).toBe(IDEA_COUNT);
+  const everyIdea = await readIdeas(page);
+  expect(everyIdea.length).toBe(IDEA_COUNT);
+  // IDEAS_FLOOR=loft takes the pictures of one floor only (and leaves index.json alone, so the other floors' pictures stay as they are).
+  const onlyFloor = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.IDEAS_FLOOR;
+  const ideas = onlyFloor ? everyIdea.filter((i) => i.floor === onlyFloor) : everyIdea;
+  expect(ideas.length).toBeGreaterThan(0);
   mkdirSync('docs/variants', { recursive: true });
 
   const counters: Record<string, number> = {};
@@ -193,6 +197,6 @@ test('layout ideas: a picture of every idea: plan, two or three eye-level views,
     await page.locator('.view3d-stage').screenshot({ path: `docs/variants/${index[i].overview}` });
   }
   // The Overview click hides nothing else; the hint bar is hidden by CSS above.
-  writeFileSync('docs/variants/index.json', JSON.stringify(index, null, 2) + '\n');
+  if (!onlyFloor) writeFileSync('docs/variants/index.json', JSON.stringify(index, null, 2) + '\n');
   expect(errors).toEqual([]);
 });
