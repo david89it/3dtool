@@ -152,8 +152,8 @@ describe('what each idea changes in the walls', () => {
 
   it('first floor, open plan: the stair keeps its enclosure as fire-rated glass blocks, with one door onto it', () => {
     const { main, level } = get('first', 'dining-in-kitchen');
-    // The corner: the stair-hall wall from y 1450 to the partition line, and the stub along it.
-    const wall = wallOnX(level, 2860, 1450, 3370);
+    // The corner: the stair-hall wall from the fridge's south end (y 2550) to the partition line, and the stub along it.
+    const wall = wallOnX(level, 2860, 2550, 3370);
     const stub = wallOnLine(level, 3370, 2860, 3500);
     expect(wall.length).toBeGreaterThan(0);
     expect(stub.length).toBeGreaterThan(0);
@@ -162,8 +162,8 @@ describe('what each idea changes in the walls', () => {
     expect(wall.flatMap((w) => w.openings)).toHaveLength(0);
     expect(wallAcross(main, 2860, 2500, 3350).flatMap((w) => w.openings).length).toBe(1);
     expect(wallAcross(level, 2860, 2500, 3350).flatMap((w) => w.openings)).toHaveLength(0);
-    // The upper part of the stair-hall wall is untouched, and the reception door is kept.
-    expect(wallOnX(level, 2860, -165, 1450).every((w) => !w.infill)).toBe(true);
+    // The upper part of the stair-hall wall (behind the hob and the fridge) is untouched, and the reception door is kept.
+    expect(wallOnX(level, 2860, -165, 2550).every((w) => !w.infill)).toBe(true);
     expect(wallOnLine(level, 3790, 3500, 4635).flatMap((w) => w.openings)).toHaveLength(1);
   });
 
@@ -205,6 +205,25 @@ describe('what each idea changes in the walls', () => {
       expect(sink.pos.x).toBeLessThan(1605);
       expect(sink.pos.y).toBeLessThan(400);
       expect(level.items.some((i) => i.catalogueId === 'sofa-bed-warren')).toBe(true);
+    }
+  });
+
+  it('first floor: the kitchen is kept as today, an L with the sink on the north wall and the hob and fridge-freezer on the east wall', () => {
+    for (const slug of ['japandi', 'dining-in-living', 'dining-in-kitchen', 'arch-opening']) {
+      const { level } = get('first', slug);
+      const one = (id: string) => level.items.find((i) => i.catalogueId === id)!;
+      const sink = one('kitchen-sink');
+      expect(sink.pos.y).toBeLessThan(400);
+      for (const id of ['kitchen-hob', 'fridge-freezer']) {
+        const it = one(id);
+        expect(it, id).toBeTruthy();
+        // Back against the inside face x 2810: centre at 2810 minus half the depth.
+        expect(it.pos.x + it.dims.d / 2, id).toBeCloseTo(2810, 0);
+      }
+      // The fridge is the south end of the run, just north of the old door (y 2550).
+      const f = one('fridge-freezer');
+      expect(f.pos.y + f.dims.w / 2).toBeLessThanOrEqual(2550);
+      expect(one('kitchen-hob').pos.y).toBeLessThan(f.pos.y);
     }
   });
 

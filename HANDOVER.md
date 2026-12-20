@@ -400,3 +400,4 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 - **Free sizing:** every piece's width, depth and height can be edited from 1 cm to 20 m; the catalogue range only triggers an "unusual size" note (see DECISIONS.md).
 
 - First-floor stair-hall wall: reception door moved to the east end as a hidden flush fire door (`FIRST.hallDoor` in `src/model/variants/first.ts`), with a test and one Japandi picture of the corner. Not modelled: concealed frame and the reeded vision panel (notes only).
+- First-floor kitchen kept as today (L-shaped: sink north, hob and fridge-freezer on the east wall x 2810): `kitchenRun`, `FIRST.glassWall.y0` 2550, `FIRST.nook`, tables re-fitted south of the fridge; text, briefs and views updated; test added. See DECISIONS.md, "First floor: the kitchen is kept as today".

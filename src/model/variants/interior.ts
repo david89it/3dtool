@@ -183,9 +183,9 @@ function japandi(main: Level): Builder {
   const m = musicWall(b, { usm: '#d6d1c6', sofaTint: LINEN, twoByOne: true, fitted: '#f0eadf' });
   kitchenBars(b, '#f0eadf');
   usmConsole(b, '#d6d1c6');
-  // Dining: one round pale-oak table by the glass corner, four chairs, one pendant. Nothing else on the long axis.
-  const tx = 1850;
-  const ty = 2400;
+  // Dining: one round pale-oak table south of the fridge, by the glass corner (the fridge and hob doors need the floor in front of the east run), four chairs, one pendant. Nothing else on the long axis.
+  const tx = 1750;
+  const ty = 3150;
   b.item('table-round', tx, ty, 0, { w: 950, d: 950, finish: PALE_OAK });
   const r = 950 / 2 + 170;
   for (const [x, y, rot] of [[tx, ty - r, 0], [tx + r, ty, 90], [tx, ty + r, 180], [tx - r, ty, 270]] as [number, number, number][]) b.item('chair-dining', x, y, rot, { finish: PALE_OAK });
@@ -226,15 +226,15 @@ function diningInLiving(main: Level): Builder {
   sofaEnd(b, m, '#d9b79a', true);
   bayChair(b, '#8c5648');
   // The old dining corner at the glass wall becomes a reading seat: a bench and a lamp.
-  b.against('E', 2810, 2650, 'bench-seat', { w: 1500, d: 420, finish: TEAK });
+  b.against('E', 2810, 3000, 'bench-seat', { w: 800, d: 420, finish: TEAK });
   b.item('lamp-floor', 2550, 3700, 0);
-  b.marker([1400, 5200], 'IDEA (dining in the living room): a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end like the owners\' sketch. Dusty clay walls (the colour breaks at the beam line), pine boards, a kilim. The glass corner becomes a reading seat.');
+  b.marker([1400, 5200], 'IDEA (dining in the living room): a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end like the owners\' sketch. Dusty clay walls (the colour breaks at the beam line), pine boards, a kilim. The glass corner, below the fridge, becomes a reading seat.');
   b.marker([300, 3700], 'Music wall: the same fitted joinery as the other schemes. The table sits between the speakers and the sofa, so the sound crosses a table top (a little comb filtering); the benches are low (45 cm). The group is 1.5 m wide and ends 1.4 m from the sofa so the Warren can still unfold, which leaves 0.3 m between the west bench and the chimney breast: the benches are got onto from the ends.');
   return b;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 3. Dining in the kitchen: the table straddles the old partition line, a bench along the glass-brick wall. Warm cream and teak.
+// 3. Dining in the kitchen: the table straddles the old partition line, a bench along the glass-brick wall below the fridge. Warm cream and teak.
 // ---------------------------------------------------------------------------------------------------------------------
 
 function diningInKitchen(main: Level): Builder {
@@ -246,19 +246,19 @@ function diningInKitchen(main: Level): Builder {
   kitchenBars(b, '#efe6d2');
   usmConsole(b, '#7a7d5b');
   // The table runs north to south across the old partition line (y 3370); the bench sits against the glass wall.
-  const cx = 1950;
-  const cy = 2900;
+  const cx = 1700;
+  const cy = 3050;
   const len = 1700;
   b.item('rug', cx, cy, 0, { w: 1700, d: 2600, tint: '#b99a82' });
   b.item('table-dining', cx, cy, 90, { w: len, d: 850, finish: OAK });
-  b.against('E', 2810, cy - 250, 'bench-seat', { w: 1500, d: 420, finish: TEAK });
+  b.against('E', 2810, cy, 'bench-seat', { w: 900, d: 420, finish: TEAK });
   for (let i = 0; i < 3; i++) b.item('chair-dining', cx - 425 - 170, cy - len / 2 + (len / 3) * (i + 0.5), 270, { finish: TEAK });
   chairsAtEnds(b, cx, cy, len, TEAK);
   b.item('pendant', cx, cy, 0, { tint: '#e8dcc2' });
   // Living end: the sofa on a kilim, a cream armchair in the bay, one lamp.
   sofaEnd(b, m, '#c4a58a');
   bayChair(b, '#e6dac3');
-  b.marker([2100, 3000], 'IDEA (dining in the kitchen): the long table straddles the old partition line and a teak bench runs along the glass-brick wall, so the glass corner is where you eat. Warm cream walls, teak, oak, an olive USM wall at the other end.');
+  b.marker([2100, 3000], 'IDEA (dining in the kitchen): the long table straddles the old partition line and a teak bench runs along the glass-brick wall, so the glass corner, just south of the fridge, is where you eat; the L-shaped kitchen stays as it is. Warm cream walls, teak, oak, an olive USM wall at the other end.');
   b.marker([300, 3700], 'Music wall: the same fitted joinery as the other schemes. The table is in the other half of the room, so the line from the speakers to the sofa is clear. The USM unit on the west wall is about 0.8 m from the table chairs: tight but passable.');
   return b;
 }
@@ -300,7 +300,7 @@ export const FIRST_FLOOR_IDEAS: IdeaDef[] = [
     floor: 'first',
     slug: 'dining-in-kitchen',
     name: 'Interior · Dining in the kitchen',
-    summary: 'The table straddles the old partition line, with a bench along the glass-brick wall. Warm cream, teak and a kilim.',
+    summary: 'The table straddles the old partition line, with a bench along the glass-brick wall below the fridge. Warm cream, teak and a kilim.',
     build: (main) => diningInKitchen(main).finish(),
   },
   {

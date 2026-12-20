@@ -82,8 +82,8 @@ sofa bed.
 chairs, fitted alcove units in warm white, a light stone USM console, a cream drum pendant.
 
 **Pieces and placement.**
-- Kitchen: the architect's run along the back wall.
-- Dining: one round pale oak table (0.95 m, four chairs) at the glass corner, one pendant over it. The only table in the plan.
+- Kitchen: the architect's L, kept as today (sink on the back wall under the window, hob and fridge-freezer on the right-hand wall).
+- Dining: one round pale oak table (0.95 m, four chairs) south of the fridge at the glass corner (centre x 1750, y 3150, clear of the fridge and hob doors), one pendant over it. The only table in the plan.
 - Lounge: the Warren and a 2.5 x 2.0 m oat rug, one floor lamp at the sofa's south end.
 - Music wall: the two fitted units with books, the speakers, the Marantz, the turntable and the sub on their tops, the screen on the breast,
   the projector hung. The USM is a 1 x 1 console against the front wall.
@@ -100,7 +100,7 @@ chairs, fitted alcove units in warm white, a light stone USM console, a cream dr
 ## 2. Dining in the living room
 
 **Concept.** The owners' sketch: a long oak table, a teak bench on each side, a yellow chair at each end, in the middle of the
-living end. The old dining corner at the glass wall becomes a reading seat.
+living end. The old dining corner at the glass wall, just south of the fridge, becomes a reading seat. The kitchen is kept as today (L-shaped, sink under the window, hob and fridge on the right-hand wall).
 
 **Palette.** Dusty clay walls (#b98170, a dusty clay pink matched to the Ridge Road photographs after rendering it: #b5593f was a saturated orange, and #a26a5b rendered too dark and brown) on the living end, warm white on the kitchen end (the colour breaks at the beam line), white cornice,
 ceiling and woodwork, even pine boards, a light oak table, teak benches, yellow chairs, a dusty-rose kilim, a clay armchair in the bay,
@@ -110,7 +110,7 @@ fitted alcove units in cream, a graphite USM console, two globe-style pendants o
 - Table 1.8 x 0.8 m centred at y 5000, with the benches either side: a 1.5 m wide group that ends 1.4 m from the sofa (the Warren must
   still unfold). It sits between the speakers and the sofa, on the axis of the projector, so the pendants hang over the **ends** of the
   table, not the middle.
-- Reading seat: a 1.5 m teak bench against the glass bricks and a floor lamp.
+- Reading seat: a 0.8 m teak bench against the glass bricks south of the fridge, and a floor lamp.
 - Armchair in the bay, facing the room.
 - Music wall as above (fitted units with books; graphite USM console).
 
@@ -125,15 +125,15 @@ fitted alcove units in cream, a graphite USM console, two globe-style pendants o
 
 ## 3. Dining in the kitchen
 
-**Concept.** The long table straddles the old partition line and a teak bench runs along the glass-brick wall, so the glass corner is
-where you eat. The lounge is the other half of the room.
+**Concept.** The long table straddles the old partition line and a teak bench runs along the glass-brick wall just south of the fridge, so the glass corner is
+where you eat. The L-shaped kitchen is kept as today (sink under the window, hob and fridge on the right-hand wall). The lounge is the other half of the room.
 
 **Palette.** Soft cream walls, chalk ceiling and woodwork, even pale oak boards, a light oak table, teak bench and chairs, a terracotta
 kilim under the table and a tan one under the sofa, fitted alcove units in cream, an olive USM console, a cream armchair in the bay.
 
 **Pieces and placement.**
-- Table 1.7 x 0.85 m centred at y 2900 (it spans y 2050 to 3750 and the old line is y 3370), three teak chairs on the west side, one at
-  each end, a 1.5 m teak bench against the glass wall, one pendant.
+- Table 1.7 x 0.85 m centred at x 1700, y 3050 (it spans y 2200 to 3900 and the old line is y 3370; it stays clear of the fridge, which ends at y 2550 against x 2810), three teak chairs on the west side, one at
+  each end, a 0.9 m teak bench against the glass wall, one pendant.
 - Lounge: as in the other schemes, plus a cream armchair in the bay.
 - Music wall as above (fitted units with books; olive USM console). The table is in the other half of the room, so the line from the speakers to the sofa is clear.
 
@@ -267,7 +267,7 @@ No layout has an error-level finding (the tests check all eight). What remains i
 - *Togo to TV 1.49 m* and *TV to Togo 740 mm* (loft): see above; the stair door's swing sets the distance.
 - *Structural opening* (arched plan, half-landing, second floor): the engine's reminder that a wider opening or door needs an engineer
   and the landlord's licence. It is the architect's warning and stays.
-- Tips: *sink to hob 400 mm*, *worktop beside the hob 310 mm* (the architect's kitchen run, unchanged); *WC front 640 mm* and *wardrobe
+- Kitchen (the L kept as today): *hob to fridge 1.05 m* (warning: the fridge stays beside the door) and the tip *worktop beside the hob 300 mm*; *WC front 640 mm* and *wardrobe
   to shower 700 mm* (half-landing, the architect's trade-off); *bed side to wall 680 mm* (bedroom 1).
 
 ## The stair-hall wall: a hidden flush fire door

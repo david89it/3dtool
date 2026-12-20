@@ -1353,3 +1353,12 @@ The owners like wide arched openings between rooms, so any opening can now have 
 ## First floor: the reception door as a hidden flush fire door
 
 The reception door moves to the east end of the stair-hall wall (x 3830 to 4580, 2400 high, hinged on the east side) in every first-floor plan, so the wall reads as one clean plane from the glass corner. It stays an FD30S self-closing fire door because it protects the escape stair; a fire-rated slider was considered and not proposed (about £3-5k+, Building Control to accept). "Concealed frame" and "painted to match" are in the marker only, because the model draws a leaf in the room's woodwork colour; a reeded vision panel is not drawn either.
+
+## First floor: the kitchen is kept as today (2026-12-20)
+
+The owner asked for the existing kitchen layout to stay in every first-floor idea: an L, the sink under the window on the back wall, the hob and the fridge-freezer on the right-hand (east) wall, the fridge next to the kitchen door. It saves plumbing, gas and electrics and costs less. The fridge does not fit on the west wall (chimney breast).
+
+- `kitchenRun` (`src/model/variants/first.ts`): north run = base, sink (x 600 to 1500, unchanged), dishwasher, corner unit; east run on the inner face x 2810 = 300 of worktop, hob (y 900 to 1500), 450 of worktop, fridge-freezer (y 1950 to 2550, just north of the door, which is at y 2550 to 3300).
+- Glass blocks now start where the east run ends: `FIRST.glassWall.y0` 1450 to 2550, so nothing sits behind the hob or the fridge. The kitchen door is still closed in the open plan and its opening is glass; the arch fallback keeps the door.
+- `FIRST.nook` shrinks to y 2550 to 3320. Tables moved south of the fridge: the Japandi round table (1750, 3150), the dining-in-kitchen table (centre 1700, 3050) and both benches (a shorter bench at the glass wall).
+- Warnings left on purpose: hob to fridge is 1.05 m (the fridge must stay by the door) and 300 mm of worktop at the corner side of the hob. No error-level findings. A test checks the hob and the fridge sit against x 2810 and the sink is on the north wall in all four ideas.

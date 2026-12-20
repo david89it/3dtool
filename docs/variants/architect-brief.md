@@ -25,11 +25,11 @@ The loft is left as it is (measurements are being updated separately).
 
 **What is wrong today.** A 2.8 m kitchen (3.3 m deep) and a 4.5 m reception, split by a load-bearing partition, so the kitchen is dark and
 too small for a table and the reception is the only room that can seat people. The stair hall is a dark box: its wall to the kitchen
-is solid, and the kitchen door opens right onto the stair arrival. The hob is on the east wall, the sink under the window.
+is solid, and the kitchen door opens right onto the stair arrival. The kitchen is an L: worktop along the back wall with the sink under the window, turning down the east wall with the hob, and the fridge-freezer on the east wall next to the door (it does not fit on the west wall because of the chimney breast).
 
 **Purpose after.** One long kitchen-and-living room, 7.4 m from the garden window to the bay:
-- the kitchen run along the back wall;
-- a dining corner beside the glass wall at the kitchen's south-east, with room for a bench against the glass and a 1.4 m table;
+- the kitchen kept as today (L-shaped: the sink under the window on the back wall, the hob and the fridge on the right-hand wall);
+- a dining corner beside the glass wall at the kitchen's south-east, south of the fridge (y 2550 to 3320), with room for a bench against the glass and a 1.4 m table;
 - the lounge at the front, the Warren sofa on the east wall facing the chimney breast, the bay as it is.
 
 **Walls.**
@@ -37,14 +37,12 @@ is solid, and the kitchen door opens right onto the stair arrival. The hob is on
   table straddle the old line (dining in the kitchen) or sit in the middle of the living room (dining in the living room) with the
   same plan. Beam: steel, right end on a slim steel post hidden in the glass corner, left end in the party wall; ceiling is 2.6 m, so the beam
   must be flush or boxed shallow. The head can be formed as a shallow plaster arch (like the reference flats) under it.
-- *Kitchen / stair-hall wall (x 2860).* Not removed (see fire). From y 1450 to the partition line it becomes fire-rated glass blocks,
+- *Kitchen / stair-hall wall (x 2860).* Not removed (see fire). From y 2550 (the fridge's south end, the old door's north jamb) to the partition line it becomes fire-rated glass blocks,
   and so does the stub of partition round the corner (x 2860 to 3500). That is the "clean corner": one L of light that lights the darkest part of
-  the stair hall (the arrival strip) and the dining corner. The upper 1.6 m of the wall stays plaster behind the up-flight. The kitchen door is
-  closed up.
+  the stair hall (the arrival strip) and the dining corner. The wall behind the hob and the fridge stays plaster. The kitchen door is
+  closed up and its opening is filled with glass blocks.
 - *Reception door onto the stair hall:* stays exactly where it is; it is now the only door onto the stair, so it is the one fire door.
-- *Kitchen:* the sink stays under the window (waste and supply stay). The hob moves from the east wall to the back wall (short gas run, or
-  induction and no gas). A tall column houses the fridge-freezer. The dishwasher goes beside the sink in the interior scheme. The east wall is
-  left free for the dining corner.
+- *Kitchen:* Kitchen kept as today: L-shaped, sink under the window, hob and fridge on the right-hand wall. This saves plumbing, gas and electrics and costs less. North run: a base unit, the sink (y 0 to 600, x 600 to 1500, unchanged), the dishwasher beside it and a corner unit. East run (x 2810 inner face, going south from the corner): 300 of worktop, the hob (y 900 to 1500), 450 of worktop, then the tall fridge-freezer at the south end (y 1950 to 2550), next to the kitchen door. The dining corner moves south of the fridge.
 
 **Fire safety (the one to take seriously).** This is a maisonette and the second floor is more than 4.5 m above ground, so the internal
 stair is the escape route and normally stays a protected enclosure (30 minutes). An open kitchen onto the stair usually is not allowed without
@@ -63,7 +61,7 @@ needed wherever a door stays.
 - Beam, post, propping, making good: ££ (£5k to £10k), structural engineer, Building Control, landlord's licence.
 - Glass blocks, about 6 m² of fire-rated blocks: ££ (£3k to £7k). Their size is the cost lever: a shorter panel costs less.
 - Fire door and closing the kitchen door: £.
-- Hob move: £. Kitchen units themselves are not counted here.
+- Kitchen: no move, so no new plumbing, gas or electrics. Units themselves are not counted here.
 
 **Second plan: arched opening, lighter works** (the fallback). A 1.7 m cased opening between two piers (450 and 710 mm), nothing else:
 the kitchen stays a room, both doors onto the stair become fire doors, no glass. Shorter beam, less to approve, ££. It cannot hold a
@@ -74,9 +72,7 @@ the long axis. (b) Dining as bench and table in the living room: the dining corn
 kitchen with the wall opened: the table and a bench along the glass wall are already indicated. Only if the engineer insists on piers would
 the second plan be needed.
 
-**Remaining rule notes (open plan):** tips only: the table is 845 mm from the breast and the glass wall (900 is comfortable), the sink and hob are 400 mm
-apart (600 is comfortable), 310 mm of worktop beside the hob (400 is comfortable). The fridge is in a tall column, so the work-triangle check does
-not apply; in a 2.8 m kitchen with the sink under the window the three points cannot be 1.2 m apart.
+**Remaining rule notes (open plan):** one warning, left on purpose: hob to fridge is 1.05 m (1.2 m is comfortable), because the fridge must stay next to the door and the hob needs 300 mm of worktop each side. A tip: 300 mm of worktop on the corner side of the hob (400 is comfortable).
 
 ---
 

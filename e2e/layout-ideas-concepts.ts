@@ -32,7 +32,7 @@ export const CONCEPTS: Record<string, Concept> = {
   'Interior · Japandi minimal': {
     floor: 'first',
     concept:
-      'The long room is the luxury, so very little is in it. One kitchen run, one small round oak table by the glass corner, a linen sofa and a big rug in the lounge, and the music wall: the screen drops in front of the chimney breast, the speakers stand on fitted alcove units with the owners\' books above. Nothing stands on the long axis and nothing stands in front of the sofa bed.',
+      'The long room is the luxury, so very little is in it. The kitchen stays as it is today (an L, the sink under the window, the hob and the fridge on the right-hand wall), one small round oak table south of the fridge by the glass corner, a linen sofa and a big rug in the lounge, and the music wall: the screen drops in front of the chimney breast, the speakers stand on fitted alcove units with the owners\' books above. Nothing stands on the long axis and nothing stands in front of the sofa bed.',
     palette: 'Warm white walls, chalk ceiling and woodwork, even pale oak boards, linen sofa, oat rug, pale oak table and chairs, fitted alcove units in warm white, a light stone USM console, a cream drum pendant.',
     items: MUSIC,
     takes:
@@ -40,7 +40,8 @@ export const CONCEPTS: Record<string, Concept> = {
     views: [
       { caption: 'The film-night view from the sofa: the 100 inch screen over the chimney breast, the KEFs on the alcove cupboards, the projector hung 2.66 m away', eye: [4250, 5200, 1450], look: [300, 5100, 1250], fov: 75 },
       { caption: 'The long room from the bay: the Warren facing the music wall, the glass corner and the kitchen at the far end', eye: [2000, 7250, 1600], look: [1900, 300, 1200], fov: 75 },
-      { caption: 'The glass corner: a round oak table by the glass bricks, where the old partition stood', eye: [900, 900, 1550], look: [2500, 3000, 900], fov: 80 },
+      { caption: 'The kitchen kept as today: the L with the sink under the window, the hob and the tall fridge-freezer on the right-hand wall, and the round oak table by the glass corner beyond', eye: [700, 1000, 1650], look: [2810, 1900, 1000], fov: 90 },
+      { caption: 'The glass corner: a round oak table by the glass bricks, south of the fridge, where the old partition stood', eye: [700, 3300, 1550], look: [2500, 3100, 900], fov: 80 },
       { caption: 'The coffee bar (Gaggia E24 and Eureka Mignon on the worktop) in the south kitchen alcove and the drinks bar on the breast, both in the wall colour, with the books above', eye: [2650, 1350, 1550], look: [150, 2650, 1200], fov: 95 },
       { caption: 'The music wall with its books: the north alcove (KEF, Marantz, turntable on the cupboard top), the screen over the breast, the south alcove with the second KEF and the sub', eye: [3300, 6500, 1500], look: [150, 5100, 1300], fov: 85 },
       { caption: 'The clean corner: the stair-hall wall as one unbroken plane from the glass corner, with the hidden flush fire door at its east end, painted to match', eye: [2300, 6000, 1500], look: [4050, 3790, 1250], fov: 75 },
@@ -49,7 +50,7 @@ export const CONCEPTS: Record<string, Concept> = {
   'Interior · Dining in the living room': {
     floor: 'first',
     concept:
-      'The owners\' sketch: a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end. Dusty clay walls like Ridge Road (the colour changes at the beam line), pine boards, a kilim. The old dining corner by the glass wall becomes a reading seat.',
+      'The owners\' sketch: a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end. Dusty clay walls like Ridge Road (the colour changes at the beam line), pine boards, a kilim. The old dining corner by the glass wall, just south of the fridge, becomes a reading seat. The kitchen stays as it is today: an L, the sink under the window, the hob and the fridge on the right-hand wall.',
     palette: 'Dusty clay living end, warm white kitchen end, white cornice, ceiling and woodwork, even pine boards, light oak table, teak benches, yellow chairs, a dusty-rose kilim, a clay armchair, fitted alcove units in cream, a graphite USM console, two globe pendants.',
     items: MUSIC + ' The dining group is 1.5 m wide and stops 1.4 m short of the sofa so the Warren can still unfold.',
     takes:
@@ -57,19 +58,19 @@ export const CONCEPTS: Record<string, Concept> = {
     views: [
       { caption: 'Bench dining in the middle of the living room: table, two teak benches, yellow chairs', eye: [1000, 2000, 1550], look: [1400, 6000, 800], fov: 70 },
       { caption: 'From the bay: the screen and the music wall beyond the table, the Warren on the right', eye: [3400, 6750, 1550], look: [800, 4700, 1150], fov: 85 },
-      { caption: 'The old dining corner as a reading seat against the glass bricks', eye: [800, 1100, 1550], look: [2800, 3000, 800], fov: 80 },
+      { caption: 'The kitchen kept as today (the L with the hob and the fridge on the right-hand wall) and the reading seat against the glass bricks just south of it', eye: [700, 1000, 1650], look: [2810, 2200, 900], fov: 95 },
     ],
   },
   'Interior · Dining in the kitchen': {
     floor: 'first',
     concept:
-      'The table straddles the old partition line with a teak bench along the glass-brick wall, so the glass corner is where you eat. The lounge is the other half of the room: the same music wall, a kilim, a cream armchair in the bay. Warm cream and teak like Loraine Road.',
+      'The table straddles the old partition line with a teak bench along the glass-brick wall, so the glass corner, just south of the fridge, is where you eat. The kitchen is kept as today: an L, the sink under the window, the hob and the fridge on the right-hand wall. The lounge is the other half of the room: the same music wall, a kilim, a cream armchair in the bay. Warm cream and teak like Loraine Road.',
     palette: 'Soft cream walls, chalk ceiling and woodwork, even pale oak boards, light oak table, teak bench and chairs, a clay-rose kilim under the table and a tan one under the sofa, fitted alcove units in cream, an olive USM console, a cream armchair.',
     items: MUSIC + ' The dining table is in the other half of the room, so the line from the speakers to the sofa is clear.',
     takes:
       'The open plan (£££) plus about £1,500 to £3,500: paint, a bench (£400 to £1,200), a table, a ceiling bracket and a screen case. The glass blocks are what make this scheme work: if Building Control refuses them, the fallback plan keeps the kitchen a room and this scheme goes.',
     views: [
-      { caption: 'The glass corner: the long table and the teak bench against the glass bricks', eye: [800, 1100, 1550], look: [2800, 3000, 900], fov: 80 },
+      { caption: 'The kitchen kept as today: the L with the hob and the fridge on the right-hand wall, and the long table with its teak bench against the glass bricks beyond', eye: [700, 1000, 1650], look: [2810, 2300, 950], fov: 95 },
       { caption: 'From the lounge: the table in the kitchen half, the music wall on the left', eye: [3300, 6700, 1550], look: [1500, 2800, 1100], fov: 70 },
       { caption: 'From the sofa end: the music wall with its books, the screen over the breast, the table in the kitchen half beyond', eye: [4000, 6850, 1550], look: [700, 4900, 1100], fov: 85 },
     ],
@@ -77,7 +78,7 @@ export const CONCEPTS: Record<string, Concept> = {
   'Architect · Arched opening, lighter works': {
     floor: 'first',
     concept:
-      'The lighter alternative, dressed: the kitchen stays a room of its own, joined to the lounge by a wide arched opening. The lounge has the same screen, speakers and sofa as the open plan. Cheaper and easier to approve, less open, and there is no dining table.',
+      'The lighter alternative, dressed: the kitchen stays a room of its own, kept as today (an L, the sink under the window, the hob and the fridge on the right-hand wall), joined to the lounge by a wide arched opening. The lounge has the same screen, speakers and sofa as the open plan. Cheaper and easier to approve, less open, and there is no dining table.',
     palette: 'Warm white walls, chalk ceiling and woodwork, even pale oak boards, linen sofa, oat rug, light stone USM.',
     items: 'The same music wall as the open plan, with the Marantz M1 and the turntable sharing the two speaker modules, because the partition pier takes the space for a 2 x 1 unit.',
     takes: '££: roughly £6,000 to £11,000 for the shorter beam, arch, two fire doors and making good. Structural engineer, Building Control, landlord\'s licence.',
@@ -85,6 +86,7 @@ export const CONCEPTS: Record<string, Concept> = {
     views: [
       { caption: 'From the lounge, across the rug to the arched opening and the kitchen beyond', eye: [3500, 6500, 1550], look: [1300, 3400, 1200], fov: 80 },
       { caption: 'The sofa facing the screen from the bay', eye: [3400, 6750, 1550], look: [800, 4700, 1150], fov: 85 },
+      { caption: 'The kitchen kept as today: the L with the sink under the window, the hob and the fridge on the right-hand wall, the fridge next to the kitchen door', eye: [700, 1000, 1650], look: [2810, 1900, 1000], fov: 90 },
     ],
   },
   'Interior · Shower room and guest WC, finished': {
