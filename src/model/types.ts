@@ -17,6 +17,10 @@ export interface Project {
   // EXTENSION (phase 6, compare mode): which option of each floor is shown,
   // keyed by Level.scheme.group. Missing means the first option.
   activeSchemes?: Record<Id, Id>;
+  // EXTENSION (seed updates): which version of the starting plan this project last took
+  // updates from (see src/model/seedRefresh.ts). Missing = a plan saved before updates existed.
+  // Only the owners' own plan has it; a plan started empty never does.
+  seedRevision?: number;
   // EXTENSION (materials and paint): saved colour schemes ("finish schemes", not
   // the floor "options" above). Each keeps a room's floor, wall, ceiling and
   // woodwork finish, keyed by ROOM NAME so a scheme saved on one option can be
@@ -328,6 +332,7 @@ export interface CatalogueItem {
     | 'utility'
     | 'lighting'
     | 'decor'
+    | 'av'
     | 'structure';
   defaultDims: { w: number; d: number; h: number };
   resizable: { w?: [number, number]; d?: [number, number]; h?: [number, number] };

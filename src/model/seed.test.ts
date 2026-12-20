@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSeedProject, LEVEL_IDS } from './seed';
 import { detectRooms } from '../geometry/rooms';
+import { pointInPolygon } from '../geometry/vec';
 
 describe('seed project', () => {
   const p = buildSeedProject();
@@ -34,7 +35,7 @@ describe('seed project', () => {
       for (const w of L.walls) if (L !== first || !lb.includes(w)) expect(w.structural).toBe('unknown');
   });
 
-  it('gives the loft a room with two estimated roof slopes, knee 900 mm and 35 degrees, on the front and back walls', () => {
+  it('gives the loft a room with two estimated roof slopes, knee 1.0 m and 35 degrees, on the front and back walls', () => {
     const loft = p.levels.find((l) => l.name === 'Loft')!;
     const room = loft.rooms.find((r) => r.name === 'Loft')!;
     expect(room.slopes).toHaveLength(2);
@@ -43,15 +44,32 @@ describe('seed project', () => {
       const a = loft.nodes.find((n) => n.id === w.a)!.pos;
       const b = loft.nodes.find((n) => n.id === w.b)!.pos;
       expect(a.y).toBe(b.y); // the front and back walls run across the plan
-      expect(s.kneeHeight).toBe(900);
+      expect(s.kneeHeight).toBe(1000);
       expect(s.pitchDeg).toBe(35);
       expect(s.estimated).toEqual(['knee', 'pitch']);
       return a.y;
     });
-    expect(ys.sort((x, y) => x - y)).toEqual([-165, 7065]);
-    expect(loft.markers!.some((m) => /knee-wall height/.test(m.text))).toBe(true);
+    expect(ys.sort((x, y) => x - y)).toEqual([1415, 4845]);
+    expect(loft.markers!.some((m) => /Headroom/.test(m.text))).toBe(true);
     // And a stair that comes up into it.
     expect(loft.stairs.some((s) => s.toLevelId === LEVEL_IDS.second)).toBe(true);
+  });
+
+  it('measures the loft off the floor plan: 4.4 m x 3.1 m, two chimney breasts, a stair box over the cupboard', () => {
+    const loft = p.levels.find((l) => l.name === 'Loft')!;
+    expect(loft.ceilingHeight).toBe(2050);
+    expect(loft.markers!.some((m) => /Estimated from the agent's floor plan\. Measure\./.test(m.text))).toBe(true);
+    expect(loft.markers!.some((m) => /copied from the floor below/.test(m.text))).toBe(false);
+    expect(loft.rooms.map((r) => r.name).sort()).toEqual(['Loft', 'Stair']);
+    const loftRoom = detectRooms(loft).find((r) => !r.solid && r.nodeIds.length >= 8 && pointInPolygon({ x: 1900, y: 3300 }, r.inner))!;
+    const ys = loftRoom.inner.map((v) => v.y);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(3100, -1);
+    expect(loft.items.filter((i) => i.catalogueId === 'chimney-breast')).toHaveLength(2);
+    // The stair box sits over the bedroom 1 cupboard (second floor, x 3790 to 4635, y 3094 to 4580).
+    const stair = loft.stairs[0];
+    expect(stair.pos.x).toBeGreaterThan(3790);
+    expect(stair.pos.y - stair.length / 2).toBeLessThan(3094);
+    expect(stair.pos.y + stair.length / 2).toBeGreaterThan(4580);
   });
 
   it('puts estimated chimney breast pieces where the solid masses are', () => {

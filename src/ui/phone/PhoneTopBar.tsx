@@ -23,10 +23,10 @@ function FloorPicker() {
   useDismiss(open, ref, () => setOpen(false));
   const current = levels.find((l) => l.group === group) ?? levels.find((l) => l.id === levelId) ?? levels[0];
   if (!current) return null;
-  if (levels.length < 2) return <span className="phone-pill phone-floor-static">{current.text}</span>;
+  if (levels.length < 2) return <span className="phone-pill phone-floor-static" title={current.text}>{current.text}</span>;
   return (
     <div className="phone-floor" ref={ref}>
-      <button className="phone-pill phone-floor-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`Floor: ${current.text}. Change floor`} data-testid="phone-floor" onClick={() => setOpen((o) => !o)}>
+      <button className="phone-pill phone-floor-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`Floor: ${current.text}. Change floor`} title={current.text} data-testid="phone-floor" onClick={() => setOpen((o) => !o)}>
         <span className="phone-floor-name">{current.text}</span>
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
           <path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

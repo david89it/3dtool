@@ -46,7 +46,7 @@ test('sloped ceiling: add in the room panel, see the 1.5 m line, build 3D', asyn
   await expect.poll(async () => (await marks(page)).lines).toBe(0);
 
   const wallPick = section.getByLabel('Wall the roof comes down to');
-  await wallPick.selectOption(await wallPick.locator('option').filter({ hasText: /back wall/ }).getAttribute('value'));
+  await wallPick.selectOption(await wallPick.locator('option').filter({ hasText: /back wall/ }).first().getAttribute('value'));
   await section.getByRole('button', { name: 'Add a sloped ceiling' }).click();
   await expect(page.getByTestId('slope-card')).toHaveCount(1);
   await expect(section.locator('.approx').first()).toBeVisible(); // 900 mm and 35 degrees are guesses until typed

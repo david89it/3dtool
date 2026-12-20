@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE } from './items';
 import { effectiveDims, footprint, footprintCentre, itemParts, newPlacedItem, isFloorObstacle } from './catalogue';
+import { THROW_100_IN } from './data/av';
 
 const cat = (id: string) => CATALOGUE.find((c) => c.id === id)!;
 
@@ -40,6 +41,57 @@ describe('catalogue', () => {
     const dep = { ...it0, state: 'deployed' };
     expect(footprint(dep, c)[0].y).toBeCloseTo(0, 6); // folds out from the wall
     expect(footprintCentre(dep, c).y).toBeCloseTo(750, 6);
+  });
+
+  it('the Studio MORPHY upright wall bed uses the maker\'s stated sizes and folds out from the wall', () => {
+    const c = cat('bed-murphy-studio-v');
+    expect(c.defaultDims).toEqual({ w: 1450, d: 400, h: 1935 });
+    expect(c.states?.deployed.dims).toEqual({ w: 1450, d: 2050, h: 1935 });
+    expect(c.price).toBe(1299);
+    expect(c.source?.url).toContain('format=vertical');
+    expect(c.source?.sizeConfidence).toBe('stated');
+    const it0 = newPlacedItem(c, { x: 1000, y: 200 }, 0);
+    const dep = { ...it0, state: 'deployed' };
+    expect(footprint(dep, c)[0].y).toBeCloseTo(0, 6);
+    expect(footprintCentre(dep, c).y).toBeCloseTo(1025, 6);
+    // Narrower but taller than the sideways one, and it needs more room in front.
+    expect(c.defaultDims.w).toBeLessThan(cat('bed-murphy-studio-h').defaultDims.w);
+    expect(c.defaultDims.h).toBeGreaterThan(cat('bed-murphy-studio-h').defaultDims.h);
+  });
+
+  it('has the owners\' own sound and screen kit, with the sizes they gave', () => {
+    const size = (id: string) => {
+      const d = cat(id).defaultDims;
+      return [d.w, d.d, d.h];
+    };
+    expect(size('speaker-kef-q1')).toEqual([180, 271, 302]);
+    expect(size('sub-cambridge-sx120')).toEqual([300, 340, 330]);
+    expect(size('amp-marantz-m1')).toEqual([217, 245, 86]);
+    expect(size('turntable')).toEqual([450, 350, 130]);
+    expect(size('projector-hisense-m2-pro')).toEqual([140, 140, 170]);
+    expect(size('speaker-stand')[2]).toBe(600);
+    expect(cat('tv-lg-c9-wall').defaultDims.w).toBe(1228);
+    expect(cat('tv-lg-c9-wall').mount).toBe('wall');
+    expect(cat('tv-lg-c9-stand').defaultDims).toEqual({ w: 1228, d: 250, h: 750 });
+    for (const id of ['speaker-kef-q1', 'sub-cambridge-sx120', 'amp-marantz-m1', 'turntable', 'projector-hisense-m2-pro', 'tv-lg-c9-stand']) {
+      const c = cat(id);
+      expect(c.category).toBe('av');
+      expect(c.measureNote).toMatch(/Approximate/);
+      expect(newPlacedItem(c, { x: 0, y: 0 }, 0).estimated).toBe(true); // marked "measure" until she confirms
+    }
+    expect(cat('speaker-kef-q1').name).toBe('KEF Q1 bookshelf speaker');
+  });
+
+  it('a 100-inch picture from the Hisense M2 Pro needs the lens about 2.65 m from the screen', () => {
+    const pr = cat('projector-hisense-m2-pro');
+    const scr = cat('screen-projection-100');
+    expect(THROW_100_IN).toBe(2657); // 2214 mm x 1.2
+    expect(pr.clearance[0]).toMatchObject({ side: 'front', ideal: THROW_100_IN });
+    expect(scr.clearance[0]).toMatchObject({ side: 'front', ideal: THROW_100_IN });
+    const image = scr.geometry.find((p) => p.colorToken === 'white')!;
+    expect(image.size[0]).toBe(2214);
+    expect(image.size[1]).toBe(1245);
+    expect(image.size[0] / image.size[1]).toBeCloseTo(16 / 9, 2);
   });
 
   it('the Warren sofa bed uses the maker\'s stated sizes and link', () => {

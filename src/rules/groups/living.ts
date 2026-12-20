@@ -5,6 +5,9 @@ import { dist, dot, sub } from '../../geometry/vec';
 import type { Hit } from '../context';
 import { has, name, ids, ignoreChairs, inBedState, sameRoom, frontMeasure } from '../helpers';
 
+/** The TVs the sofa-distance rule measures to: the unit with a TV, and the owners' LG C9 on its stand or the wall. */
+const TV_IDS = ['tv-unit', 'tv-lg-c9-stand', 'tv-lg-c9-wall'];
+
 export const livingRules: Rule[] = [
   {
     id: 'dining-chair-pullback',
@@ -37,7 +40,7 @@ export const livingRules: Rule[] = [
     applies: (p) => has(p, 'sofa-tv-distance'),
     measure: (p, ctx, { minFactor, maxFactor }) => {
       const tvs = ctx.placed
-        .filter((t) => t.cat.id === 'tv-unit' && sameRoom(ctx, p, t))
+        .filter((t) => TV_IDS.includes(t.cat.id) && sameRoom(ctx, p, t))
         .filter((t) => dot(sub(t.centre, p.centre), p.front) > 0 && dot(sub(p.centre, t.centre), t.front) > 0)
         .sort((a, b) => dist(a.centre, p.centre) - dist(b.centre, p.centre));
       const tv = tvs[0];

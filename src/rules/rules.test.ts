@@ -375,6 +375,17 @@ describe('rules: pass and fail', () => {
     expect(bad(close, 'sofa-tv-distance')).toHaveLength(1);
   });
 
+  it('sofa-tv-distance also measures to the owners\' LG C9 on its stand', () => {
+    const ok = room(5000, 5000);
+    againstTop(ok, 'tv-lg-c9-stand', 2500);
+    put(ok, 'sofa-3', 2500, 175 + 2800, 180);
+    expect(issues(ok, 'sofa-tv-distance')).toHaveLength(0);
+    const close = room(5000, 5000);
+    againstTop(close, 'tv-lg-c9-stand', 2500);
+    put(close, 'sofa-3', 2500, 175 + 1250, 180);
+    expect(bad(close, 'sofa-tv-distance')).toHaveLength(1);
+  });
+
   it('desk-chair: passes when there is room', () => {
     const ok = room();
     againstTop(ok, 'desk', 2000);

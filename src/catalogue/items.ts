@@ -13,6 +13,7 @@ import { BATH_ITEMS } from './data/bath';
 import { LIGHTING_ITEMS } from './data/lighting';
 import { DECOR_ITEMS } from './data/decor';
 import { STRUCTURE_ITEMS } from './data/structure';
+import { AV_ITEMS } from './data/av';
 
 export const CATALOGUE: CatalogueItem[] = [
   ...SLEEP_ITEMS,
@@ -24,6 +25,7 @@ export const CATALOGUE: CatalogueItem[] = [
   ...BATH_ITEMS,
   ...LIGHTING_ITEMS,
   ...DECOR_ITEMS,
+  ...AV_ITEMS,
   ...STRUCTURE_ITEMS,
 ];
 
@@ -38,6 +40,7 @@ export const CATEGORY_LABEL: Record<CatalogueItem['category'], string> = {
   utility: 'Utility',
   lighting: 'Lights',
   decor: 'Decor',
+  av: 'Sound and screens',
   structure: 'Fixtures',
 };
 

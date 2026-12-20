@@ -56,16 +56,18 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
       L.nodes = [];
       L.rooms = [];
       L.stairs = [];
+      L.items = [];
+      L.markers = L.markers.slice(0, 1); // keep one note: the next line looks for it
     }),
   );
-  await expect(page.getByText('Dimensions unknown, measure on site').first()).toBeVisible();
+  await expect(page.getByText("Estimated from the agent's floor plan. Measure.").first()).toBeVisible();
   await page.keyboard.press('w');
   for (const p of [
-    { x: 0, y: 0 },
-    { x: 3000, y: 0 },
-    { x: 3000, y: 2500 },
-    { x: 0, y: 2500 },
-    { x: 0, y: 0 },
+    { x: 0, y: 2000 },
+    { x: 3000, y: 2000 },
+    { x: 3000, y: 4500 },
+    { x: 0, y: 4500 },
+    { x: 0, y: 2000 },
   ]) {
     await clickWorld(page, p);
   }
@@ -75,7 +77,7 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
 
   // Select the top wall and type an exact inside length in the panel.
   await page.keyboard.press('v');
-  await clickWorld(page, { x: 1500, y: 0 });
+  await clickWorld(page, { x: 1500, y: 2000 });
   await expect(page.getByTestId('wall-panel')).toBeVisible();
   await page.getByRole('button', { name: /Wall length/ }).click();
   await page.getByRole('textbox', { name: 'Wall length', exact: true }).fill('3.5');
@@ -116,8 +118,8 @@ test('phase 1: trace, edit, undo, reload, calibrate', async ({ page }) => {
   await page.getByTestId('underlay-input').setInputFiles('assets/floorplan-bleuplan.png');
   await expect(page.getByText('1 image pixel = 10.0 mm', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Click two points/ })).toBeVisible();
-  await clickWorld(page, { x: 500, y: 500 });
-  await clickWorld(page, { x: 2500, y: 500 });
+  await clickWorld(page, { x: 500, y: 2500 });
+  await clickWorld(page, { x: 2500, y: 2500 });
   await page.getByLabel('Real distance').fill("4 m");
   await page.getByRole('button', { name: 'Set scale' }).click();
   await expect(page.getByText('1 image pixel = 20.0 mm', { exact: true })).toBeVisible();

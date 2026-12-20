@@ -50,12 +50,13 @@
 .topbar-floors {
   display: flex;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
 }
 .levels {
   display: flex;
   gap: 2px;
   min-width: 0;
+  max-width: 100%;
   overflow: visible;
 }
 .topbar-floors {
@@ -75,12 +76,39 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* A tab shortens (with an ellipsis; the full name is its tooltip) before it can push into the Ask bar. */
 .level-tab {
   white-space: nowrap;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 300px;
+}
+.level-tab .tab-text {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.level-tab .tab-name,
+.level-tab .tab-option {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The layout name gives way first, so the floor's own name stays readable. */
+.level-tab .tab-name {
+  flex: 0 0.01 auto;
+}
+.level-tab .tab-option {
+  flex: 0 1 auto;
+}
+.levels-measure .level-tab {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .level-tab.more {
   color: var(--c-text-2);
+  flex: none;
 }
 .levels::-webkit-scrollbar {
   display: none;

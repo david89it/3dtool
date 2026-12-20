@@ -112,6 +112,19 @@ export function chimneyBreast(level: Level, y0: number, y1: number, depth = 320)
 }
 
 /**
+ * Chimney breast that starts at a cross wall (the loft's back or front wall): the same
+ * three walls, but the breast's side joins the wall at `wallY` (the wall's centreline).
+ * `farY` is the breast's outer edge on the room side.
+ */
+export function chimneyBreastAtWall(level: Level, wallY: number, farY: number, depth = 320): void {
+  const fx = depth - 50;
+  const dir = farY > wallY ? -1 : 1; // the face runs 50 mm in from the outer edge
+  const faceY = farY + dir * 50;
+  wall(level, [-115, faceY], [fx, faceY], 'party', { thickness: 100 });
+  wall(level, [fx, faceY], [fx, wallY], 'party', { thickness: 100 });
+}
+
+/**
  * The chimney breast as a catalogue piece too, so it can be resized and counted by the
  * rules: a masonry box on the left party wall from y0 to y1, up to the ceiling. The size
  * is a guess from the plan, so it is marked estimated until measured.
