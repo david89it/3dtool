@@ -16,15 +16,15 @@ describe('addLayoutIdeas', () => {
     expect(r.replaced).toBe(0);
     expect(r.skipped).toEqual([]);
     expect(p.levels.length).toBe(before.length + IDEAS.length);
-    for (const floor of ['first', 'half', 'second'] as const) {
+    for (const floor of ['first', 'half', 'second', 'loft'] as const) {
       const opts = optionsOf(p, LEVEL_IDS[floor]);
       expect(opts[0].id).toBe(LEVEL_IDS[floor]);
       expect(opts[0].scheme?.name).toBe('Layout A');
       expect(opts.length).toBe(1 + IDEAS.filter((i) => i.floor === floor).length);
       expect(opts.slice(1).every((o) => o.scheme?.name.startsWith(IDEA_PREFIX) && groupOf(o) === LEVEL_IDS[floor])).toBe(true);
     }
-    // The ground floor and the loft have no ideas and are left alone.
-    for (const floor of ['ground', 'loft'] as const) {
+    // The ground floor has no ideas and is left alone.
+    for (const floor of ['ground'] as const) {
       expect(optionsOf(p, LEVEL_IDS[floor])).toHaveLength(1);
       expect(p.levels.find((l) => l.id === LEVEL_IDS[floor])).toEqual(before.find((l: { id: string }) => l.id === LEVEL_IDS[floor]));
     }

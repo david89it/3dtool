@@ -10,6 +10,7 @@ import { detectRooms, syncRooms } from '../../geometry/rooms';
 import { dist, dot, norm, perpL, pointInPolygon, projectOnSegment, sub } from '../../geometry/vec';
 import { CATALOGUE } from '../../catalogue/items';
 import { newPlacedItem, stateNames } from '../../catalogue/catalogue';
+import { moduleDims } from '../../catalogue/builders';
 
 export type Side = 'N' | 'E' | 'S' | 'W';
 type P = [number, number];
@@ -41,6 +42,10 @@ export interface ItemOpts {
   w?: number;
   d?: number;
   h?: number;
+  /** Raise the piece off the floor by this many mm (a speaker on a USM unit, a projector on the ceiling, a pull-down screen). */
+  lift?: number;
+  /** Parametric pieces: the USM Haller grid is { cols, rows }. */
+  params?: Record<string, number>;
 }
 
 export interface WallOpts {
@@ -234,6 +239,7 @@ export class Builder {
     if (o.w) it.dims.w = o.w;
     if (o.d) it.dims.d = o.d;
     if (o.h) it.dims.h = o.h;
+    if (o.params || o.lift) it.params = { ...it.params, ...o.params, ...(o.lift ? { lift: o.lift } : {}) };
     this.L.items.push(it);
     return it;
   }
@@ -253,6 +259,12 @@ export class Builder {
     return this.item(id, x, y, ROT[side], o);
   }
 
+  /** A USM Haller unit of `cols` x `rows` modules with its back on a wall (750 wide, 750 high and 370 deep per module). */
+  usm(side: Side, face: number, along: number, cols: number, rows: number, o: ItemOpts = {}): PlacedItem | undefined {
+    const dims = moduleDims(cols, rows);
+    return this.against(side, face, along, 'modular-storage', { ...o, w: dims.w, d: dims.d, h: dims.h, params: { cols, rows } });
+  }
+
   /** A run of pieces along a wall, each as [catalogue id, width], starting at `start` along the wall. Returns where it ends. */
   run(side: Side, face: number, start: number, parts: [string, number, ItemOpts?][]): number {
     let at = start;
@@ -267,6 +279,12 @@ export class Builder {
   marker(at: P, text: string): void {
     const m: Marker = { id: uid('m'), pos: pt(at), text };
     this.L.markers!.push(m);
+  }
+
+  /** Replace the "IDEA:" pin (the one-sentence summary of the layout) with another, for a layout that builds on an earlier one. */
+  retitle(at: P, text: string): void {
+    this.L.markers = (this.L.markers ?? []).filter((m) => !m.text.startsWith('IDEA:'));
+    this.marker(at, `IDEA: ${text}`);
   }
 
   /** Give the room that contains a point a name. */

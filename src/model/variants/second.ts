@@ -71,12 +71,55 @@ export function secondFloorBase(main: Level): Builder {
   return b;
 }
 
+const OAT = '#e6dcc8';
+const BLUSH = '#ebd0cc';
+const TEAK = '#9a6a3f';
+
+/**
+ * The architect's second floor, finished in place. Guest room: a study by day (a desk under the window, teak shelving beside it, a
+ * chair tucked in, the vertical Studio MORPHY on the right-hand wall), wall-coloured wardrobes in the alcoves. Bedroom 1: blush walls
+ * like Ridge Road, a double bed with its head on the north wall, teak drawers, a kilim, and the stair cupboard
+ * as painted panelled storage.
+ */
+export function secondFloorFinished(main: Level): Builder {
+  const b = secondFloorBase(main);
+  const L = b.L;
+  // ---- Guest room: Oat walls, pale oak, the wardrobes in the wall colour.
+  b.look([1400, 1700], { floor: 'floor-pale-oak-even', wall: paint('Oat'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
+  for (const it of L.items) if (it.catalogueId === 'cupboard-alcove' && it.pos.y < 3400) it.finish = OAT;
+  // The desk under the window (the window is x 605 to 1605), the chair tucked in, teak shelving beside it, a lamp, a kilim.
+  const desk = L.items.find((i) => i.catalogueId === 'desk');
+  if (desk) {
+    desk.pos.x = 1450;
+    desk.dims.w = 900;
+    desk.finish = TEAK;
+  }
+  b.item('chair-desk', 1450, 330, 180);
+  b.against('N', 0, 2330, 'bookcase', { w: 700, d: 300, h: 1900, finish: TEAK });
+  b.item('rug', 1300, 1900, 0, { w: 1500, d: 2000, tint: '#b9704f' });
+  b.item('lamp-floor', 1150, 3150, 0);
+  // ---- Bedroom 1: blush walls, flush wardrobes, a double bed head to the north wall, teak drawers under the front windows.
+  b.look([2000, 5300], { floor: 'floor-pine-even', wall: paint('Blush'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
+  for (const it of L.items) if (it.catalogueId === 'wardrobe-hinged') it.finish = BLUSH;
+  b.against('N', 3450, 1800, 'bed-double', {});
+  b.against('N', 3450, 1800 + 725 + 175 + 25, 'bedside-table', { w: 350, finish: TEAK });
+  b.against('S', 6900, 2300, 'drawers-chest', { w: 1200, d: 450, finish: TEAK });
+  b.against('S', 6900, 2300, 'artwork', { w: 700 });
+  b.item('rug', 1800, 5000, 0, { w: 2500, d: 1700, tint: '#c28a5f' });
+  // The stair cupboard: painted warm white inside and out against the blush wall, like the reference (cream cabinets on a terracotta wall).
+  b.look([4180, 3800], { floor: 'floor-pine-even', wall: paint('Warm white'), ceiling: paint('Chalk white'), wood: paint('Warm white') });
+  for (const it of L.items) if (it.catalogueId === 'shelving-alcove') it.finish = '#efe7d8';
+  b.retitle([1400, 1500], 'the architect\'s layout, finished. Guest room: a study by day, with the vertical wall bed, a desk under the window, teak shelving and wall-coloured wardrobes. Bedroom 1: blush walls, teak, linen, and painted panelled storage under the loft stair.');
+  b.marker([800, 4800], 'FINISH (bedroom 1): blush walls and a white ceiling, pine boards, linen bedding, teak drawers between the front windows and bedside tables, a kilim, flush blush wardrobes in both alcoves and the under-stair cupboard in warm white against the blush wall, with panelled leaves (the reference picture).');
+  return b;
+}
+
 export const SECOND_IDEAS: IdeaDef[] = [
   {
     floor: 'second',
     slug: 'wall-bed-wardrobes',
-    name: 'Architect · Wall bed, wardrobes, stair storage',
-    summary: 'Guest room: a vertical wall bed on the right-hand wall, a desk under the window, small wardrobes in the chimney alcoves. Bedroom 1: wardrobes and panelled under-stair storage.',
-    build: (main) => secondFloorBase(main).finish(),
+    name: 'Interior · Guest study, bedroom 1, stair storage',
+    summary: 'The architect\'s layout, finished: a study by day with the vertical wall bed and wall-coloured wardrobes; blush bedroom 1 with painted panelled stair storage.',
+    build: (main) => secondFloorFinished(main).finish(),
   },
 ];

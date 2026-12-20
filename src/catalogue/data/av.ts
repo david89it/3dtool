@@ -155,7 +155,7 @@ export const AV_ITEMS: CatalogueItem[] = [
     resizable: { w: [1200, 3200] },
     mount: 'wall',
     // The picture is 2214 x 1245; a 40 mm black border all round. A fixed thin panel (a pull-down case works too).
-    geometry: [slab(0, 0, 0, 2294, 1325, 50, 'dark'), slab(0, 40, 22, 2214, 1245, 6, 'white')],
+    geometry: [slab(0, 0, -3, 2294, 1325, 44, 'dark'), slab(0, 40, 22, 2214, 1245, 6, 'white')],
     clearance: [front(2000, THROW_100_IN, 'Place the projector about 2.65 m from this screen for a 100-inch picture')],
     rules: [],
     measureNote: 'The picture is 2214 x 1245 mm (100 inches, 16:9). Plan the wall space about 2.3 m wide.',

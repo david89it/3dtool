@@ -49,7 +49,9 @@ export const ITEM_LOOK: Record<string, Swap> = {
   'cupboard-alcove': { wood: 'joinery' },
   'bed-murphy': { white: 'joinery' },
   'lamp-arc': { metal: 'brushed' },
-  'towel-rail': { metal: 'brushed' },
+  'towel-rail': { metal: 'brass' },
+  'shower-walkin': { metal: 'brass' },
+  vanity: { metal: 'brass' },
 };
 
 /** The material token to draw a part in when no colour has been chosen. */

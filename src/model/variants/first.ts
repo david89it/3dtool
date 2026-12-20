@@ -9,7 +9,6 @@
 
 import type { Level } from '../types';
 import { Builder, paint } from './kit';
-import type { IdeaDef } from './types';
 
 /** 'open': partition out for its whole width, glass-brick corner round the stair. 'arch': a 1.7 m cased opening between two piers; nothing else changes. */
 export type FirstVariant = 'open' | 'arch';
@@ -83,23 +82,3 @@ export function firstFloorBase(main: Level, variant: FirstVariant = 'open'): Bui
   }
   return b;
 }
-
-const openPlan = (main: Level) => firstFloorBase(main, 'open').finish();
-const archOpening = (main: Level) => firstFloorBase(main, 'arch').finish();
-
-export const FIRST_IDEAS: IdeaDef[] = [
-  {
-    floor: 'first',
-    slug: 'open-glass-corner',
-    name: 'Architect · Open plan, glass-brick corner',
-    summary: 'The partition comes out; the stair keeps its fire enclosure as a glass-brick corner that lights the dining nook. One plan for all three interior schemes.',
-    build: openPlan,
-  },
-  {
-    floor: 'first',
-    slug: 'arch-opening',
-    name: 'Architect · Arched opening, lighter works',
-    summary: 'A 1.7 m opening between two piers; the kitchen stays a room. The cheaper fallback if the full-width beam is refused.',
-    build: archOpening,
-  },
-];

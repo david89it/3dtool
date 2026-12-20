@@ -13,6 +13,7 @@ export type FinishKind =
   | 'timber'
   | 'carpet'
   | 'tile'
+  | 'stacked'
   | 'cork'
   | 'concrete'
   | 'paint'
@@ -33,11 +34,15 @@ export interface Finish {
   roughness: number;
   /** Turn the texture (radians) when it is laid, e.g. herringbone at 45 degrees. */
   rotation?: number;
+  /** Timber: boards of one even tone, for rooms where a busy floor would fight the furniture. */
+  even?: boolean;
 }
 
 export const FLOOR_FINISHES: Finish[] = [
   { id: 'floor-oak', name: 'Oak boards', kind: 'timber', color: '#b98f5e', tileM: 1.2, roughness: 0.6 },
   { id: 'floor-pale-oak', name: 'Pale oak', kind: 'timber', color: '#d9bf98', tileM: 1.2, roughness: 0.6 },
+  { id: 'floor-pale-oak-even', name: 'Even pale oak', kind: 'timber', color: '#d9c3a0', tileM: 1.2, roughness: 0.6, even: true },
+  { id: 'floor-pine-even', name: 'Even pine boards', kind: 'timber', color: '#c4915a', tileM: 1.2, roughness: 0.6, even: true },
   { id: 'floor-walnut', name: 'Walnut', kind: 'timber', color: '#6e4b33', tileM: 1.2, roughness: 0.55 },
   { id: 'floor-carpet-grey', name: 'Grey carpet', kind: 'carpet', color: '#8e8f8d', tileM: 0.5, roughness: 1 },
   { id: 'floor-carpet-oatmeal', name: 'Oatmeal carpet', kind: 'carpet', color: '#cbbfa8', tileM: 0.5, roughness: 1 },
@@ -59,6 +64,7 @@ export const WALL_FINISHES: Finish[] = [
   { id: 'wall-blue-grey', name: 'Blue-grey', kind: 'paint', color: '#a9b4bd', tileM: 1, roughness: 0.95 },
   { id: 'wall-plaster-pink', name: 'Plaster pink', kind: 'paint', color: '#e2c1b3', tileM: 1, roughness: 0.95 },
   { id: 'wall-tile-white', name: 'White tile', kind: 'tile', color: '#f2f1ee', tileM: 1.2, roughness: 0.25 },
+  { id: 'wall-tile-beige-stacked', name: 'Beige stacked tile', kind: 'stacked', color: '#d9ccb4', tileM: 1.2, roughness: 0.3 },
   { id: 'wall-timber-panel', name: 'Timber panelling', kind: 'panel', color: '#c49a6c', tileM: 1.2, roughness: 0.6 },
 ];
 
@@ -135,7 +141,7 @@ export function drawFinish(ctx: CanvasRenderingContext2D, f: Finish, size: numbe
     case 'timber':
     case 'herringbone':
     case 'chevron':
-      drawWoodPattern(ctx, pattern ?? finishPattern(f.kind), f.color, size, f.id);
+      drawWoodPattern(ctx, pattern ?? finishPattern(f.kind), f.color, size, f.id, f.even ? 0.07 : undefined);
       break;
     case 'tile': {
       const n = 4;
@@ -159,6 +165,21 @@ export function drawFinish(ctx: CanvasRenderingContext2D, f: Finish, size: numbe
         ctx.fillRect(i * t - 2, 0, 4, size);
         ctx.fillRect(0, i * t - 2, size, 4);
       }
+      break;
+    }
+    case 'stacked': {
+      // Long thin tiles laid upright in a stack: 12 columns, 3 tiles high in each, a soft grout line, a little variation.
+      const cols = 12;
+      const rows = 3;
+      const tw = size / cols;
+      const th = size / rows;
+      ctx.fillStyle = shade(f.color, 0.82);
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < cols; i++)
+        for (let j = 0; j < rows; j++) {
+          ctx.fillStyle = shade(f.color, 0.97 + r() * 0.07);
+          ctx.fillRect(i * tw + 1.5, j * th + 1.5, tw - 3, th - 3);
+        }
       break;
     }
     case 'panel': {

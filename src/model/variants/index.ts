@@ -7,17 +7,19 @@ import { groupOf, optionsOf } from '../schemes';
 import { mainLayout } from '../layouts';
 import { uid } from '../ids';
 import type { Built, FloorKind, IdeaDef } from './types';
-import { FIRST_IDEAS } from './first';
+import { FIRST_FLOOR_IDEAS } from './interior';
 import { HALF_IDEAS } from './half';
 import { SECOND_IDEAS } from './second';
+import { LOFT_IDEAS } from './loft';
 
 export type { IdeaDef, FloorKind } from './types';
 export { firstFloorBase, FIRST } from './first';
+export { musicWall } from './interior';
 export type { FirstVariant } from './first';
 export { halfLandingBase, HALF } from './half';
 export { secondFloorBase, SECOND } from './second';
 
-export const IDEAS: IdeaDef[] = [...FIRST_IDEAS, ...HALF_IDEAS, ...SECOND_IDEAS];
+export const IDEAS: IdeaDef[] = [...FIRST_FLOOR_IDEAS, ...HALF_IDEAS, ...SECOND_IDEAS, ...LOFT_IDEAS];
 
 /** What a layout made from an idea is called in the layout pill. */
 export const IDEA_PREFIX = 'Idea · ';

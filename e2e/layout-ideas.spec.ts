@@ -9,8 +9,8 @@ import { CONCEPTS, type InteriorView } from './layout-ideas-concepts';
 // docs/variants/, with an index.json that lists them.
 
 const FLOORS: Record<string, string> = { 'lvl-first': 'first', 'lvl-half': 'half', 'lvl-second': 'second', 'lvl-loft': 'loft' };
-// The small architect set: two on the first floor, one each on the half-landing and the second floor.
-const IDEA_COUNT = 4;
+// The curated set: three furnished schemes and the lighter fallback on the first floor, one each on the half-landing, second floor and loft.
+const IDEA_COUNT = 7;
 
 async function freshStart(page: Page) {
   await page.goto('/?notour');
@@ -73,7 +73,7 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
   const before = await page.evaluate(() => JSON.stringify((window as any).__flatplan.store.getState().project.levels.find((l: any) => l.id === 'lvl-first')));
 
   await menuItem(page, "Add Claude's layout ideas");
-  await expect(toastText(page)).toContainText(/Added 4 layout ideas\. Flip through them with the layout pill\./);
+  await expect(toastText(page)).toContainText(/Added 7 layout ideas\. Flip through them with the layout pill\./);
   const n = (await levelCount(page)) - 5;
   expect(n).toBe(IDEA_COUNT);
   expect((await readIdeas(page)).length).toBe(n);
@@ -85,9 +85,9 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
 
   // The layout pill lists them and can add them too; a second run adds nothing.
   await page.getByTestId('option-switcher').click();
-  await expect(page.getByRole('menuitemradio', { name: /Idea · Architect · Open plan, glass-brick corner/ })).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: /Idea · Interior · Japandi minimal/ })).toBeVisible();
   await page.getByTestId('add-ideas').click();
-  await expect(toastText(page)).toContainText('Replaced 4 older ideas with 4 layout ideas');
+  await expect(toastText(page)).toContainText('Replaced 7 older ideas with 7 layout ideas');
   expect(await levelCount(page)).toBe(5 + n);
 
   // One undo takes them all away; redo brings them back.
@@ -103,7 +103,7 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
   expect(errors).toEqual([]);
 });
 
-test('layout ideas: a picture of every idea: plan, two interior views, overview of that floor', async ({ page }) => {
+test('layout ideas: a picture of every idea: plan, two or three eye-level views, overview of that floor', async ({ page }) => {
   test.setTimeout(1_800_000); // 3D is drawn in software here
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -130,7 +130,8 @@ test('layout ideas: a picture of every idea: plan, two interior views, overview 
     index.push({ floor: idea.floor, name: idea.name, summary: idea.summary, ...text, notes: idea.notes, plan: `${base}-plan.png`, views: c.views.map((v, k) => ({ file: `${base}-view${k + 1}.png`, caption: v.caption })), overview: `${base}-floor.png` });
   }
 
-  // Plan pictures.
+  // Plan pictures (without the toast that says the ideas were added).
+  await page.locator('.toast button').last().click({ timeout: 2000 }).catch(() => {});
   for (let i = 0; i < ideas.length; i++) {
     await page.evaluate((id) => (window as any).__flatplan.store.getState().setLevel(id), ideas[i].levelId);
     await page.evaluate(() => (window as any).__flatplan.canvas.fit());
@@ -182,9 +183,12 @@ test('layout ideas: a picture of every idea: plan, two interior views, overview 
     await only(i);
     const elev: number = await page.evaluate((id) => (window as any).__flatplan.store.getState().project.levels.find((l: any) => l.id === id).elevation / 1000, ideas[i].levelId);
     const half = ideas[i].floor === 'half';
+    const loft = ideas[i].floor === 'loft';
     const cx = half ? 3.4 : 2.3;
-    const cz = half ? -1.9 : 3.4;
-    await page.evaluate(([a, b]) => (window as any).__flatplan3d.place(a, b), [[cx + 1.2, elev + (half ? 4.8 : 9.5), cz + (half ? 4.8 : 8)], [cx, elev, cz]] as any);
+    const cz = half ? -1.9 : loft ? 3.1 : 3.4;
+    const up = half ? 4.8 : loft ? 6.5 : 9.5;
+    const back = half ? 4.8 : loft ? 5.5 : 8;
+    await page.evaluate(([a, b]) => (window as any).__flatplan3d.place(a, b), [[cx + 1.2, elev + up, cz + back], [cx, elev, cz]] as any);
     await page.waitForTimeout(3500);
     await page.locator('.view3d-stage').screenshot({ path: `docs/variants/${index[i].overview}` });
   }

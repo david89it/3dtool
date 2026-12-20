@@ -1,114 +1,223 @@
 [
   {
     "floor": "first",
-    "name": "Architect · Open plan, glass-brick corner",
+    "name": "Interior · Japandi minimal",
     "summary": "one long room, 7.4 m from the garden window to the bay. Cooking at the back, a dining corner beside the glass-brick wall, the lounge at the front. The stair stays a protected enclosure behind fire-rated glass blocks.",
-    "purpose": "One long kitchen-and-living room, 7.4 m from the garden window to the bay. Cooking at the back, a dining corner beside the glass-brick wall, the lounge at the front. Serves a Japandi scheme, dining in the living room, or dining in the kitchen.",
-    "walls": "The load-bearing partition comes out for its whole 2.8 m. The stair keeps its fire enclosure: the kitchen door is closed and the wall from y 1450 down, with the stub round the corner, becomes fire-rated glass blocks. The reception door is the one fire door.",
-    "cost": "£££: roughly £10,000 to £20,000 for beam, corner post, glass blocks, fire door and making good, before the kitchen itself.",
-    "needs": "Structural engineer, Building Control (beam, fire strategy, glass-block rating), landlord's licence.",
+    "concept": "The long room is the luxury, so very little is in it. One kitchen run, one small round oak table by the glass corner, a linen sofa and a big rug in the lounge, and the music wall: the screen drops in front of the chimney breast, the speakers sit on USM plinths in the alcoves. Nothing stands on the long axis and nothing stands in front of the sofa bed.",
+    "palette": "Warm white walls, chalk ceiling and woodwork, even pale oak boards, linen sofa, oat rug, pale oak table and chairs, light stone USM, a cream drum pendant.",
+    "items": "Warren sofa bed on the east wall, facing the 100 inch pull-down screen on the chimney breast. Hisense M2 Pro hung from the ceiling 2.66 m from the screen. Two KEF Q1 on USM modules in the two alcoves, about 2.1 m apart; Cambridge SX-120 in the front corner of the south alcove; Marantz M1 and the turntable on the second module of a 2 x 1 USM beside the left speaker.",
+    "takes": "The architect's open plan (£££: beam, post, glass blocks, fire door) plus about £1,500 to £3,000 of decorating, a ceiling bracket for the projector, a recessed pull-down screen case and the USM modules you add. Same engineer, Building Control and landlord's licence as the open plan.",
     "notes": [
       "Load-bearing partition: it comes out for its whole 2.8 m width. That needs a steel beam, a structural engineer's design, Building Control sign-off and the landlord's licence. The beam's right end lands on a slim steel post hidden in the glass-brick corner; its left end in the party wall. Roughly £5,000 to £10,000 for engineer, beam, propping and making good (rough guess).",
       "Fire safety: the stair is the way out for the bedrooms (second floor is more than 4.5 m up), so it stays a protected enclosure. The kitchen door is closed and the wall becomes fire-rated glass blocks (EI30), with the reception door as the one fire door (FD30S, self-closing). Building Control must confirm: the rating of the blocks and their fixing, that one fire door is enough, the travel distance from the cooker to that door (the guidance asks for about 9 m or less in an open plan), and whether they want a heat alarm or a water-mist system as well. Fallback if they refuse the glass: a water-mist or sprinkler system in the open plan, and a solid wall again.",
       "Kitchen: one run along the back wall. The sink stays under the window, so its waste and water stay put. The hob moves from the east wall to the back wall (a short gas run, or choose induction and no gas at all). The east wall is left free for the dining corner. The tall column houses the fridge-freezer; the dishwasher goes beside the sink in the interior scheme.",
-      "The reception door is the only door onto the stair, so it is the one that becomes a fire door. It stays where it is."
+      "The reception door is the only door onto the stair, so it is the one that becomes a fire door. It stays where it is.",
+      "IDEA (Japandi minimal): pale oak, warm white and linen, very few pieces. The 100 inch screen drops in front of the chimney breast and the projector hangs 2.66 m from it. The long room is the luxury, so nothing stands on its long axis and nothing stands in front of the sofa bed.",
+      "Music wall: two KEF Q1 on USM modules in the alcoves (tweeters at ear height), the Marantz M1 and turntable on the module next to the left speaker, the Cambridge sub in the front corner. A 3 x 1 low unit was considered; the alcoves already give the speakers a home, so the wall stays 2 x 1 + 1 x 1."
     ],
-    "plan": "first-1-architect-open-plan-glass-brick-corner-plan.png",
+    "plan": "first-1-interior-japandi-minimal-plan.png",
     "views": [
       {
-        "file": "first-1-architect-open-plan-glass-brick-corner-view1.png",
-        "caption": "From the bay: the whole room, kitchen at the far end and the glass corner on the right"
+        "file": "first-1-interior-japandi-minimal-view1.png",
+        "caption": "The film-night view from the sofa: the 100 inch screen over the chimney breast, the KEFs on their plinths, the projector hung 2.66 m away"
       },
       {
-        "file": "first-1-architect-open-plan-glass-brick-corner-view2.png",
-        "caption": "From the kitchen: the dining corner against the glass-brick wall and the lounge beyond"
+        "file": "first-1-interior-japandi-minimal-view2.png",
+        "caption": "The long room from the bay: the Warren facing the music wall, the glass corner and the kitchen at the far end"
+      },
+      {
+        "file": "first-1-interior-japandi-minimal-view3.png",
+        "caption": "The glass corner: a round oak table by the glass bricks, where the old partition stood"
       }
     ],
-    "overview": "first-1-architect-open-plan-glass-brick-corner-floor.png"
+    "overview": "first-1-interior-japandi-minimal-floor.png"
+  },
+  {
+    "floor": "first",
+    "name": "Interior · Dining in the living room",
+    "summary": "one long room, 7.4 m from the garden window to the bay. Cooking at the back, a dining corner beside the glass-brick wall, the lounge at the front. The stair stays a protected enclosure behind fire-rated glass blocks.",
+    "concept": "The owners' sketch: a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end. Terracotta walls like Ridge Road (the colour changes at the beam line), pine boards, a kilim. The old dining corner by the glass wall becomes a reading seat.",
+    "palette": "Terracotta living end, warm white kitchen end, white cornice, ceiling and woodwork, even pine boards, light oak table, teak benches, yellow chairs, a rust kilim, a rust armchair, a graphite USM wall, two globe pendants.",
+    "items": "Warren sofa bed on the east wall, facing the 100 inch pull-down screen on the chimney breast. Hisense M2 Pro hung from the ceiling 2.66 m from the screen. Two KEF Q1 on USM modules in the two alcoves, about 2.1 m apart; Cambridge SX-120 in the front corner of the south alcove; Marantz M1 and the turntable on the second module of a 2 x 1 USM beside the left speaker. The dining group is 1.5 m wide and stops 1.4 m short of the sofa so the Warren can still unfold.",
+    "takes": "The open plan (£££) plus about £2,000 to £4,000: painting the living end, two fitted-looking benches (£400 to £1,200 from a joiner), a long table, a ceiling bracket and a screen case. Same approvals as the open plan.",
+    "notes": [
+      "Load-bearing partition: it comes out for its whole 2.8 m width. That needs a steel beam, a structural engineer's design, Building Control sign-off and the landlord's licence. The beam's right end lands on a slim steel post hidden in the glass-brick corner; its left end in the party wall. Roughly £5,000 to £10,000 for engineer, beam, propping and making good (rough guess).",
+      "Fire safety: the stair is the way out for the bedrooms (second floor is more than 4.5 m up), so it stays a protected enclosure. The kitchen door is closed and the wall becomes fire-rated glass blocks (EI30), with the reception door as the one fire door (FD30S, self-closing). Building Control must confirm: the rating of the blocks and their fixing, that one fire door is enough, the travel distance from the cooker to that door (the guidance asks for about 9 m or less in an open plan), and whether they want a heat alarm or a water-mist system as well. Fallback if they refuse the glass: a water-mist or sprinkler system in the open plan, and a solid wall again.",
+      "Kitchen: one run along the back wall. The sink stays under the window, so its waste and water stay put. The hob moves from the east wall to the back wall (a short gas run, or choose induction and no gas at all). The east wall is left free for the dining corner. The tall column houses the fridge-freezer; the dishwasher goes beside the sink in the interior scheme.",
+      "The reception door is the only door onto the stair, so it is the one that becomes a fire door. It stays where it is.",
+      "IDEA (dining in the living room): a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end like the owners' sketch. Terracotta walls (the colour breaks at the beam line), pine boards, a kilim. The glass corner becomes a reading seat.",
+      "Music wall: the same as the other schemes. The table sits between the speakers and the sofa, so the sound crosses a table top (a little comb filtering); the benches are low (45 cm). The group is 1.5 m wide and ends 1.4 m from the sofa so the Warren can still unfold, which leaves 0.3 m between the west bench and the chimney breast: the benches are got onto from the ends."
+    ],
+    "plan": "first-2-interior-dining-in-the-living-room-plan.png",
+    "views": [
+      {
+        "file": "first-2-interior-dining-in-the-living-room-view1.png",
+        "caption": "Bench dining in the middle of the living room: table, two teak benches, yellow chairs"
+      },
+      {
+        "file": "first-2-interior-dining-in-the-living-room-view2.png",
+        "caption": "From the bay: the screen and the music wall beyond the table, the Warren on the right"
+      },
+      {
+        "file": "first-2-interior-dining-in-the-living-room-view3.png",
+        "caption": "The old dining corner as a reading seat against the glass bricks"
+      }
+    ],
+    "overview": "first-2-interior-dining-in-the-living-room-floor.png"
+  },
+  {
+    "floor": "first",
+    "name": "Interior · Dining in the kitchen",
+    "summary": "one long room, 7.4 m from the garden window to the bay. Cooking at the back, a dining corner beside the glass-brick wall, the lounge at the front. The stair stays a protected enclosure behind fire-rated glass blocks.",
+    "concept": "The table straddles the old partition line with a teak bench along the glass-brick wall, so the glass corner is where you eat. The lounge is the other half of the room: the same music wall, a kilim, a cream armchair in the bay. Warm cream and teak like Loraine Road.",
+    "palette": "Soft cream walls, chalk ceiling and woodwork, even pale oak boards, light oak table, teak bench and chairs, a terracotta kilim under the table and a tan one under the sofa, an olive USM wall, a cream armchair.",
+    "items": "Warren sofa bed on the east wall, facing the 100 inch pull-down screen on the chimney breast. Hisense M2 Pro hung from the ceiling 2.66 m from the screen. Two KEF Q1 on USM modules in the two alcoves, about 2.1 m apart; Cambridge SX-120 in the front corner of the south alcove; Marantz M1 and the turntable on the second module of a 2 x 1 USM beside the left speaker. The dining table is in the other half of the room, so the line from the speakers to the sofa is clear.",
+    "takes": "The open plan (£££) plus about £1,500 to £3,500: paint, a bench (£400 to £1,200), a table, a ceiling bracket and a screen case. The glass blocks are what make this scheme work: if Building Control refuses them, the fallback plan keeps the kitchen a room and this scheme goes.",
+    "notes": [
+      "Load-bearing partition: it comes out for its whole 2.8 m width. That needs a steel beam, a structural engineer's design, Building Control sign-off and the landlord's licence. The beam's right end lands on a slim steel post hidden in the glass-brick corner; its left end in the party wall. Roughly £5,000 to £10,000 for engineer, beam, propping and making good (rough guess).",
+      "Fire safety: the stair is the way out for the bedrooms (second floor is more than 4.5 m up), so it stays a protected enclosure. The kitchen door is closed and the wall becomes fire-rated glass blocks (EI30), with the reception door as the one fire door (FD30S, self-closing). Building Control must confirm: the rating of the blocks and their fixing, that one fire door is enough, the travel distance from the cooker to that door (the guidance asks for about 9 m or less in an open plan), and whether they want a heat alarm or a water-mist system as well. Fallback if they refuse the glass: a water-mist or sprinkler system in the open plan, and a solid wall again.",
+      "Kitchen: one run along the back wall. The sink stays under the window, so its waste and water stay put. The hob moves from the east wall to the back wall (a short gas run, or choose induction and no gas at all). The east wall is left free for the dining corner. The tall column houses the fridge-freezer; the dishwasher goes beside the sink in the interior scheme.",
+      "The reception door is the only door onto the stair, so it is the one that becomes a fire door. It stays where it is.",
+      "IDEA (dining in the kitchen): the long table straddles the old partition line and a teak bench runs along the glass-brick wall, so the glass corner is where you eat. Warm cream walls, teak, oak, an olive USM wall at the other end.",
+      "Music wall: the same as the other schemes. The table is in the other half of the room, so the line from the speakers to the sofa is clear. The USM unit on the west wall is about 0.8 m from the table chairs: tight but passable."
+    ],
+    "plan": "first-3-interior-dining-in-the-kitchen-plan.png",
+    "views": [
+      {
+        "file": "first-3-interior-dining-in-the-kitchen-view1.png",
+        "caption": "The glass corner: the long table and the teak bench against the glass bricks"
+      },
+      {
+        "file": "first-3-interior-dining-in-the-kitchen-view2.png",
+        "caption": "From the lounge: the table in the kitchen half, the music wall on the left"
+      },
+      {
+        "file": "first-3-interior-dining-in-the-kitchen-view3.png",
+        "caption": "From the sofa end: the olive USM music wall, the screen over the breast, the table in the kitchen half beyond"
+      }
+    ],
+    "overview": "first-3-interior-dining-in-the-kitchen-floor.png"
   },
   {
     "floor": "first",
     "name": "Architect · Arched opening, lighter works",
     "summary": "the lighter version. A 1.7 m arched opening between two piers; the kitchen stays a room with its own door onto the stair. Cheaper, less to approve, less open.",
-    "purpose": "The lighter alternative: the kitchen stays a room of its own, joined to the lounge by a wide arched opening. Cheaper and easier to approve, less open.",
+    "concept": "The lighter alternative, dressed: the kitchen stays a room of its own, joined to the lounge by a wide arched opening. The lounge has the same screen, speakers and sofa as the open plan. Cheaper and easier to approve, less open, and there is no dining table.",
+    "palette": "Warm white walls, chalk ceiling and woodwork, even pale oak boards, linen sofa, oat rug, light stone USM.",
+    "items": "The same music wall as the open plan, with the Marantz M1 and the turntable sharing the two speaker modules, because the partition pier takes the space for a 2 x 1 unit.",
+    "takes": "££: roughly £6,000 to £11,000 for the shorter beam, arch, two fire doors and making good. Structural engineer, Building Control, landlord's licence.",
     "walls": "A 1.7 m cased opening in the load-bearing partition between two piers. Nothing changes at the stair: both doors onto it become fire doors.",
-    "cost": "££: roughly £6,000 to £11,000 for the shorter beam, arch, two fire doors and making good.",
-    "needs": "Structural engineer, Building Control, landlord's licence.",
     "notes": [
       "Load-bearing partition: a 1.7 m opening between two piers (450 mm and 710 mm). A shorter, lighter beam than the full-width option, and the piers keep the wall's load path. The arched head is formed in plaster under the beam (not drawn here). Still needs an engineer, Building Control and the landlord's licence. Roughly £3,500 to £7,000 (rough guess).",
       "Fire safety: nothing changes at the stair. The stair-hall wall stays, and both doors onto the stair (kitchen and reception) become fire doors (FD30S, self-closing, with a glazed panel if you want light). Building Control to confirm.",
-      "Kitchen: one run along the back wall. The sink stays under the window; the hob moves from the east wall to the back wall (a short gas run, or choose induction). The tall column houses the fridge-freezer."
+      "Kitchen: one run along the back wall. The sink stays under the window; the hob moves from the east wall to the back wall (a short gas run, or choose induction). The tall column houses the fridge-freezer.",
+      "IDEA: the lighter plan, dressed with the owners' kit: the same screen, speakers and sofa as the open plan, a reading chair in the bay and no dining table: the kitchen is too narrow for one and the living end is for the sofa bed. If the full-width beam is refused, the music wall does not change (the Marantz and the turntable share the two speaker modules, because the partition pier takes the space for a 2 x 1)."
     ],
-    "plan": "first-2-architect-arched-opening-lighter-works-plan.png",
+    "plan": "first-4-architect-arched-opening-lighter-works-plan.png",
     "views": [
       {
-        "file": "first-2-architect-arched-opening-lighter-works-view1.png",
-        "caption": "From the lounge, through the opening into the kitchen"
+        "file": "first-4-architect-arched-opening-lighter-works-view1.png",
+        "caption": "From the lounge, across the rug to the arched opening and the kitchen beyond"
       },
       {
-        "file": "first-2-architect-arched-opening-lighter-works-view2.png",
-        "caption": "From the kitchen, back through the opening to the bay"
+        "file": "first-4-architect-arched-opening-lighter-works-view2.png",
+        "caption": "The sofa facing the screen from the bay"
       }
     ],
-    "overview": "first-2-architect-arched-opening-lighter-works-floor.png"
+    "overview": "first-4-architect-arched-opening-lighter-works-floor.png"
   },
   {
     "floor": "half",
-    "name": "Architect · Guest WC, shower room, laundry",
-    "summary": "a guest WC in the old cupboard, entered by the door that is already there. The shower stays in its corner and the laundry is built in where the old toilet stood. The bath goes: a bigger walk-in shower takes its place.",
-    "purpose": "A guest WC where the cupboard was, entered through the door that is already there. The bath goes; a walk-in shower stays in its corner. The washer-dryer is built into a tall cupboard where the old toilet stood.",
-    "walls": "The cupboard's back wall moves 300 mm north (a stud wall) so the pan has 600 mm in front. Its landing door stays, widened to 700 mm as a folding pair. Everything else stays.",
-    "cost": "££: roughly £8,000 to £14,000 all in, because the shower, drain and wet wall are reused.",
-    "needs": "Plumber (where is the soil stack?), Building Control (new WC, ventilation), a lintel check for the wider door.",
+    "name": "Interior · Shower room and guest WC, finished",
+    "summary": "the architect's layout, finished: beige stacked vertical tile in the shower room with brushed brass, a dark vanity and one glass panel; a sage guest WC through the cupboard's own door.",
+    "concept": "The architect's layout, finished in place. Shower room: beige stacked vertical tile, a walk-in shower in its corner with one glass panel, a dark fluted vanity under the window, brushed brass, the laundry in a flush cupboard. Guest WC: painted sage, a wall-hung pan, through the cupboard's own door.",
+    "palette": "Beige stacked vertical tile on every wall of the shower room, a sand floor, a near-black vanity, brushed brass, chalk ceiling; sage walls, door and skirting in the WC.",
+    "items": "None of the owners' own pieces live here. The finishes follow the reference shower room and the green bathroom.",
+    "takes": "££ on top of the architect's works (£8,000 to £14,000): tiling the shower room is about £2,500 to £4,500, brass fittings and a bespoke vanity about £1,500 to £3,000. Plumber, tiler, Building Control for the WC and extract.",
     "notes": [
       "The WC partition moves 300 mm north so the pan (650 mm deep) has 600 mm clear in front: the WC is 1.10 m wide and 1.29 m deep (the utility cupboard is 2.20 m high, so the WC ceiling is low: a wall-hung pan and a low cistern frame keep it comfortable). The door is 700 mm and its leaf lies against the south wall when open. A stud wall, so a modest job: check it on site.",
       "Plumbing: the shower stays in its corner (its taps, drain and the wet wall are already there) and the new WC sits back to back with it, on the same wall. The old WC corner takes the washing-machine waste. Where the soil stack runs is not known: a plumber can tell you in an hour. If the WC is too far from it, a small macerator is the fall-back.",
       "Check what the cupboard holds before you build in it: meters, a tank, pipes or the consumer unit may be in there and need to stay reachable.",
       "Laundry: the washer-dryer is enclosed behind a flush door in a full-height cupboard, 700 wide. It stands where the old WC was, so the waste is there. In the bathroom, not the WC, because the WC has no room and a washer needs a drain, a supply and an air gap.",
-      "Ventilation: the shower room and the WC each need an extractor (a 100 mm duct to the outside or a shaft). Use a condensing washer-dryer, not a vented dryer, so there is no extra duct."
+      "Ventilation: the shower room and the WC each need an extractor (a 100 mm duct to the outside or a shaft). Use a condensing washer-dryer, not a vented dryer, so there is no extra duct.",
+      "FINISH: beige stacked vertical tile on every wall of the shower room, a sand-coloured floor, brushed brass (towel rail, shower fittings, taps), one glass panel on the walk-in, a wall-hung WC, a dark fluted vanity, a tiled niche in the shower wall (the niche is a tiling detail and is not drawn).",
+      "FINISH: the guest WC is painted sage with a sage door and skirting, a wall-hung pan, a brass flush plate and one small shelf. No tile: it is the one room in the flat where the colour does the work."
     ],
-    "plan": "half-1-architect-guest-wc-shower-room-laundry-plan.png",
+    "plan": "half-1-interior-shower-room-and-guest-wc-finished-plan.png",
     "views": [
       {
-        "file": "half-1-architect-guest-wc-shower-room-laundry-view1.png",
-        "caption": "From the landing door: walk-in shower in its corner, vanity under the window, laundry cupboard"
+        "file": "half-1-interior-shower-room-and-guest-wc-finished-view1.png",
+        "caption": "The shower corner: beige stacked tile, a brass towel rail, the walk-in with its one glass panel"
       },
       {
-        "file": "half-1-architect-guest-wc-shower-room-laundry-view2.png",
-        "caption": "Inside the guest WC, looking at the pan on the back wall"
+        "file": "half-1-interior-shower-room-and-guest-wc-finished-view2.png",
+        "caption": "From the door: the dark vanity under the window, the brass rail, tile to the ceiling"
+      },
+      {
+        "file": "half-1-interior-shower-room-and-guest-wc-finished-view3.png",
+        "caption": "The guest WC, painted sage, through the cupboard's own door"
       }
     ],
-    "overview": "half-1-architect-guest-wc-shower-room-laundry-floor.png"
+    "overview": "half-1-interior-shower-room-and-guest-wc-finished-floor.png"
   },
   {
     "floor": "second",
-    "name": "Architect · Wall bed, wardrobes, stair storage",
-    "summary": "a guest room that is a study by day and a double bed at night. The vertical wall bed lives on the right-hand wall and comes down along it, so the window end (the desk) and the door end stay free. Small wardrobes fill the chimney alcoves.",
-    "purpose": "Guest room: a study by day (desk under the window), a double bed at night (vertical wall bed), wardrobes in the chimney alcoves. Bedroom 1: fitted wardrobes and the stair cupboard as panelled storage.",
-    "walls": "No wall moves. The stair cupboard's door is widened to a full-width folding pair of panelled leaves. The guest room door stays.",
-    "cost": "£: roughly £6,000 to £11,000, mostly joinery (wall bed £1,300 to £3,000, wardrobes, stair storage).",
-    "needs": "Joiner; a check of the wall for the bed's fixings; Building Control only for the wider cupboard door.",
+    "name": "Interior · Guest study, bedroom 1, stair storage",
+    "summary": "the architect's layout, finished. Guest room: a study by day, with the vertical wall bed, a desk under the window, teak shelving and wall-coloured wardrobes. Bedroom 1: blush walls, teak, linen, and painted panelled storage under the loft stair.",
+    "concept": "The architect's layout, finished in place. The guest room is a study by day (a desk under the window, teak shelving, a chair tucked in) and a double bed at night (the vertical Studio MORPHY on the right-hand wall); wall-coloured wardrobes fill the alcoves. Bedroom 1 is Ridge Road: blush walls, teak, linen, and the cupboard under the loft stair as painted, panelled storage in warm white against the blush wall.",
+    "palette": "Guest room: oat walls, even pale oak boards, teak desk and shelving, a rust kilim. Bedroom 1: blush walls and wardrobes, even pine boards, linen bed, teak drawers, a tan kilim, chalk woodwork; the stair cupboard in warm white.",
+    "items": "Studio MORPHY upright bed (1.45 m wide, 0.4 m deep folded, 2.05 m out when down) on the east wall of the guest room, folded and down.",
+    "takes": "£ on top of the architect's joinery (£6,000 to £11,000): paint, a desk top and shelving about £800 to £1,800, panelled stair-cupboard leaves about £600 to £1,200. A joiner; Building Control only for the wider cupboard door.",
     "notes": [
       "Wall bed: the cabinet is floor-supported and fixed to the wall; the right-hand wall is a thin partition, so it needs solid timber behind it (noggins) and a check on sound. The bed is the vertical Studio MORPHY (1.45 m wide, 0.4 m deep folded, 2.05 m out when down); a stand-in of about the same size is used only if it is missing from the catalogue.",
       "The wall bed comes down 2.05 m into the room but stops about 0.35 m short of the wardrobes, and 0.3 m clear of the door's swing. Nothing stands in that strip. A horizontal wall bed (2.0 m wide, 1.5 m deep) would use the same wall but cut the room in two across its narrow width, so the vertical one wins.",
       "The alcoves are only 320 mm deep (the breast), too shallow to hang clothes. The wardrobes stand 450 mm deep, 130 mm proud of the breast, with the rail turned front-to-back, so a guest's clothes hang and the alcove looks built in. Bedroom 1 has room for 600 mm deep wardrobes.",
-      "IDEA: the 0.9 m² cupboard under the loft stair becomes proper panelled storage like the picture: a pair of flush leaves painted the wall colour, shelves down the long side. It is 1.4 m deep, so it holds the vacuum, the ironing board and boxes. The ceiling slopes under the stair: check the heights."
+      "FINISH (bedroom 1): blush walls and a white ceiling, pine boards, linen bedding, teak drawers between the front windows and bedside tables, a kilim, flush blush wardrobes in both alcoves and the under-stair cupboard in warm white against the blush wall, with panelled leaves (the reference picture)."
     ],
-    "plan": "second-1-architect-wall-bed-wardrobes-stair-storage-plan.png",
+    "plan": "second-1-interior-guest-study-bedroom-1-stair-storage-plan.png",
     "views": [
       {
-        "file": "second-1-architect-wall-bed-wardrobes-stair-storage-view1.png",
-        "caption": "Guest room, wall bed folded: the study by day"
+        "file": "second-1-interior-guest-study-bedroom-1-stair-storage-view1.png",
+        "caption": "Guest room, wall bed folded: the study by day, desk under the window, teak shelving, the black MORPHY on the right"
       },
       {
-        "file": "second-1-architect-wall-bed-wardrobes-stair-storage-view2.png",
-        "caption": "Guest room, wall bed down: it stops short of the door and the wardrobes"
+        "file": "second-1-interior-guest-study-bedroom-1-stair-storage-view2.png",
+        "caption": "Guest room, wall bed down: a double bed along the east wall, clear of the door and the wardrobes"
       },
       {
-        "file": "second-1-architect-wall-bed-wardrobes-stair-storage-view3.png",
-        "caption": "Bedroom 1: fitted wardrobes and the panelled under-stair storage"
+        "file": "second-1-interior-guest-study-bedroom-1-stair-storage-view3.png",
+        "caption": "Bedroom 1, storage: flush blush wardrobes in both alcoves either side of the chimney breast, the linen bed on the right"
+      },
+      {
+        "file": "second-1-interior-guest-study-bedroom-1-stair-storage-view4.png",
+        "caption": "Bedroom 1, stair storage: the cupboard under the loft stair, painted warm white against the blush wall like the reference"
       }
     ],
-    "overview": "second-1-architect-wall-bed-wardrobes-stair-storage-floor.png"
+    "overview": "second-1-interior-guest-study-bedroom-1-stair-storage-floor.png"
+  },
+  {
+    "floor": "loft",
+    "name": "Interior · Loft TV snug",
+    "summary": "a calm TV snug under the roof. The LG C9 55 inch sits on a low 2 x 1 USM on the gable wall; a low two-seater faces it on a rug with two poufs. Putty walls and ceiling, oatmeal carpet. The knee-wall eaves stay free for push-in boxes.",
+    "concept": "A calm TV snug under the roof. The loft is 2.05 m at the highest point and slopes down at 35 degrees from 1.0 m knee walls, so everything is low. The LG C9 55 inch stands on a low 2 x 1 USM on the gable wall between the chimney breasts; a low two-seater faces it on a rug with two poufs.",
+    "palette": "Putty walls and ceiling, chalk woodwork, oatmeal carpet, linen seat, oat rug, sage poufs, light stone USM.",
+    "items": "LG C9 55 inch on its stand on a 2 x 1 USM (1.5 m wide, 0.78 m high). The TV is up here and the projector is downstairs, where the music is.",
+    "takes": "£: paint, carpet, the USM modules. No building work. The viewing distance is only 1.7 m (the stair door's swing stops the seat sliding back), a little under the usual 2.1 m for 55 inches.",
+    "notes": [
+      "TV wall: the USM is 0.78 m high and the LG on its stand brings the top to 1.53 m. The ceiling there is 1.5 to 2.05 m, so it fits; do not move the TV towards the front or back wall. The viewing distance is about 1.7 m, a little under the usual 2.1 m for 55 inches: sit back on the rug, or keep the stair door shut and slide the seat back.",
+      "The stair door swings into the loft (about 0.75 m): the seat's back stops at x 2250 so it never hits the seat. The low sides are for sitting on a cushion or for storage only: the ceiling is under 1.2 m within 0.3 m of either knee wall."
+    ],
+    "plan": "loft-1-interior-loft-tv-snug-plan.png",
+    "views": [
+      {
+        "file": "loft-1-interior-loft-tv-snug-view1.png",
+        "caption": "The snug from the stair door: the LG on its low USM, the low seat, the rug"
+      },
+      {
+        "file": "loft-1-interior-loft-tv-snug-view2.png",
+        "caption": "From the TV wall: the seat, the stair door and the long low ceiling"
+      }
+    ],
+    "overview": "loft-1-interior-loft-tv-snug-floor.png"
   }
 ]

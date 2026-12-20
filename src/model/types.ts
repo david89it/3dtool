@@ -285,7 +285,8 @@ export interface PlacedItem {
   // or rotated by drag or by a rule fix until unlocked.
   locked?: boolean;
   // EXTENSION: numbers for parametric items (catalogue `builder`), e.g. the
-  // opening a bookcase surround frames: { gapW, gapH } in mm.
+  // opening a bookcase surround frames: { gapW, gapH } in mm; the USM grid { cols, rows }; and
+  // `lift`, how far (mm) the whole piece is raised off the floor (a speaker on a unit, a ceiling projector).
   params?: Record<string, number>;
   // EXTENSION: painted finish colour (hex) chosen for this piece; applies to
   // its painted/timber parts (tokens joinery, cabinet, wood, white).

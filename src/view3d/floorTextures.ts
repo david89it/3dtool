@@ -15,8 +15,8 @@ export const PATTERN_ROTATION: Record<FloorPattern, number> = { straight: 0, wid
 type Ctx = CanvasRenderingContext2D;
 
 /** One board or block: its own tone, a few grain lines along its length, a dark joint around it. */
-function board(ctx: Ctx, x: number, y: number, w: number, h: number, color: string, r: () => number): void {
-  const tone = 0.86 + r() * 0.26;
+function board(ctx: Ctx, x: number, y: number, w: number, h: number, color: string, r: () => number, spread = 0.26): void {
+  const tone = 1 - spread / 2 + r() * spread;
   ctx.fillStyle = shade(color, tone);
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = shade(color, 0.8 * tone);
@@ -40,14 +40,14 @@ function board(ctx: Ctx, x: number, y: number, w: number, h: number, color: stri
 }
 
 /** Long boards in rows, each row's joint at a different place along the tile. */
-function drawBoards(ctx: Ctx, size: number, color: string, rows: number, seed: string): void {
+function drawBoards(ctx: Ctx, size: number, color: string, rows: number, seed: string, spread = 0.26): void {
   const r = rng(seed);
   const bh = size / rows;
   for (let i = 0; i < rows; i++) {
     const offset = 0.15 * size + r() * 0.7 * size;
     // Two boards per row: one ends at `offset`, the next starts there and wraps round the tile.
-    board(ctx, offset - size, i * bh, size, bh, color, r);
-    board(ctx, offset, i * bh, size, bh, color, r);
+    board(ctx, offset - size, i * bh, size, bh, color, r, spread);
+    board(ctx, offset, i * bh, size, bh, color, r, spread);
   }
 }
 
@@ -119,11 +119,12 @@ function drawParquet(ctx: Ctx, size: number, color: string, seed: string): void 
 }
 
 /** Draw one repeat of a wood floor pattern in `color` onto a square canvas of `size` pixels. */
-export function drawWoodPattern(ctx: Ctx, pattern: FloorPattern, color: string, size: number, seed: string): void {
+/** `spread` is how far the tone of one board differs from the next (0.26 is the usual; an even floor uses about 0.07). */
+export function drawWoodPattern(ctx: Ctx, pattern: FloorPattern, color: string, size: number, seed: string, spread = 0.26): void {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, size, size);
   if (pattern === 'herringbone') drawHerringbone(ctx, size, color, seed);
   else if (pattern === 'chevron') drawChevron(ctx, size, color, seed);
   else if (pattern === 'parquet') drawParquet(ctx, size, color, seed);
-  else drawBoards(ctx, size, color, 6, seed + pattern);
+  else drawBoards(ctx, size, color, 6, seed + pattern, spread);
 }

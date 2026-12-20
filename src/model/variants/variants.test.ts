@@ -4,7 +4,9 @@ import { buildSeedProject, LEVEL_IDS } from '../seed';
 import { detectRooms } from '../../geometry/rooms';
 import { pointInPolygon } from '../../geometry/vec';
 import { CATALOGUE } from '../../catalogue/items';
-import { footprint, isFloorObstacle, stateNames } from '../../catalogue/catalogue';
+import { footprint, isFloorObstacle, itemParts, stateNames, topHeight, bottomHeight } from '../../catalogue/catalogue';
+import { THROW_100_IN } from '../../catalogue/data/av';
+import { loftHeightAt } from './loft';
 import { convexOverlap } from '../../rules/poly';
 import { runRules } from '../../rules/engine';
 import { IDEAS, HALF, SECOND, buildIdea, firstFloorBase, halfLandingBase, mainOf, secondFloorBase } from './index';
@@ -140,7 +142,7 @@ describe('what each idea changes in the walls', () => {
     });
 
   it('first floor, open plan: the partition comes out for the kitchen width and the two rooms become one', () => {
-    const { main, level } = get('first', 'open-glass-corner');
+    const { main, level } = get('first', 'dining-in-kitchen');
     expect(wallOnLine(main, 3370, -115, 2860).length).toBeGreaterThan(0);
     expect(wallOnLine(level, 3370, -115, 2860)).toHaveLength(0);
     expect(level.rooms.length).toBe(main.rooms.length - 1);
@@ -149,7 +151,7 @@ describe('what each idea changes in the walls', () => {
   });
 
   it('first floor, open plan: the stair keeps its enclosure as fire-rated glass blocks, with one door onto it', () => {
-    const { main, level } = get('first', 'open-glass-corner');
+    const { main, level } = get('first', 'dining-in-kitchen');
     // The corner: the stair-hall wall from y 1450 to the partition line, and the stub along it.
     const wall = wallOnX(level, 2860, 1450, 3370);
     const stub = wallOnLine(level, 3370, 2860, 3500);
@@ -177,7 +179,7 @@ describe('what each idea changes in the walls', () => {
   });
 
   it('first floor: one run along the back wall, sink under the window, and the owner\'s sofa', () => {
-    for (const slug of ['open-glass-corner', 'arch-opening']) {
+    for (const slug of ['japandi', 'dining-in-living', 'dining-in-kitchen', 'arch-opening']) {
       const { level } = get('first', slug);
       const sink = level.items.find((i) => i.catalogueId === 'kitchen-sink')!;
       expect(sink.pos.x).toBeGreaterThan(605);
@@ -264,12 +266,12 @@ describe('the layouts follow the owner\'s measurements when the plan is re-measu
 });
 
 describe('the small set', () => {
-  it('has about five layouts: first, half-landing and second floor only; the loft is left alone', () => {
-    expect(IDEAS.length).toBeGreaterThanOrEqual(4);
-    expect(IDEAS.length).toBeLessThanOrEqual(6);
-    expect(new Set(IDEAS.map((i) => i.floor))).toEqual(new Set(['first', 'half', 'second']));
+  it('has about seven layouts: three furnished schemes and the fallback on the first floor, one each on the half-landing, second floor and loft', () => {
+    expect(IDEAS.length).toBe(7);
+    expect(IDEAS.filter((i) => i.floor === 'first')).toHaveLength(4);
+    expect(new Set(IDEAS.map((i) => i.floor))).toEqual(new Set(['first', 'half', 'second', 'loft']));
     expect(new Set(IDEAS.map((i) => `${i.floor}/${i.name}`)).size).toBe(IDEAS.length);
-    expect(IDEAS.every((i) => i.name.startsWith('Architect · '))).toBe(true);
+    expect(IDEAS.every((i) => i.name.startsWith('Interior · ') || i.name.startsWith('Architect · '))).toBe(true);
   });
 
   it('exports the architectural bases an interior scheme builds on', () => {
@@ -282,5 +284,117 @@ describe('the small set', () => {
     expect(halfLandingBase(floorOf(IDEAS.find((i) => i.floor === 'half')!))).toBeTruthy();
     expect(secondFloorBase(floorOf(IDEAS.find((i) => i.floor === 'second')!))).toBeTruthy();
     expect(mainOf).toBeTypeOf('function');
+  });
+});
+
+describe('the interior pass', () => {
+  const build = (floor: IdeaDef['floor'], slug: string) => buildIdea(IDEAS.find((i) => i.floor === floor && i.slug === slug)!, floorOf(IDEAS.find((i) => i.floor === floor)!)).level;
+  const first = ['japandi', 'dining-in-living', 'dining-in-kitchen', 'arch-opening'].map((slug) => [slug, build('first', slug)] as const);
+  const one = (L: Level, id: string) => L.items.find((i) => i.catalogueId === id)!;
+
+  it.each(first)('%s: every owners\' item is there (sofa bed, screen, projector, two KEF, sub, Marantz, turntable, USM)', (_slug, L) => {
+    for (const id of ['sofa-bed-warren', 'screen-projection-100', 'projector-hisense-m2-pro', 'sub-cambridge-sx120', 'amp-marantz-m1', 'turntable', 'modular-storage']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
+    expect(L.items.filter((i) => i.catalogueId === 'speaker-kef-q1')).toHaveLength(2);
+  });
+
+  it.each(first)('%s: the projector is 2.66 m from the screen, hung from the ceiling and aimed at it', (_slug, L) => {
+    const screen = one(L, 'screen-projection-100');
+    const proj = one(L, 'projector-hisense-m2-pro');
+    const lens = proj.pos.x - proj.dims.d / 2; // it faces west
+    const face = screen.pos.x + screen.dims.d / 2;
+    expect(Math.abs(lens - face - THROW_100_IN)).toBeLessThan(40);
+    expect(proj.rotationDeg).toBe(90);
+    expect(Math.abs(proj.pos.y - screen.pos.y)).toBeLessThan(2);
+    expect(bottomHeight(proj, cat(proj.catalogueId))).toBeGreaterThan(2000);
+    expect(topHeight(proj, cat(proj.catalogueId))).toBeLessThan(2600);
+  });
+
+  it.each(first)('%s: the screen hangs in front of the chimney breast, above the speakers', (_slug, L) => {
+    const screen = one(L, 'screen-projection-100');
+    const breast = L.items.filter((i) => i.catalogueId === 'chimney-breast').sort((a, b) => b.pos.y - a.pos.y)[0];
+    expect(Math.abs(screen.pos.y - breast.pos.y)).toBeLessThan(2);
+    const kefTop = Math.max(...L.items.filter((i) => i.catalogueId === 'speaker-kef-q1').map((i) => topHeight(i, cat(i.catalogueId))));
+    expect(bottomHeight(screen, cat(screen.catalogueId))).toBeGreaterThan(kefTop);
+    // 100 inch picture: 2.21 m wide, bottom edge at least 1 m up, top under the 2.6 m ceiling.
+    expect(topHeight(screen, cat(screen.catalogueId))).toBeLessThan(2600);
+  });
+
+  it.each(first)('%s: the speakers sit on USM modules with their tweeters at ear height, 2 to 2.5 m apart, away from corners', (_slug, L) => {
+    const kefs = L.items.filter((i) => i.catalogueId === 'speaker-kef-q1');
+    for (const k of kefs) {
+      const tweeter = bottomHeight(k, cat(k.catalogueId)) + 0.68 * k.dims.h;
+      expect(tweeter).toBeGreaterThan(900);
+      expect(tweeter).toBeLessThan(1150);
+      const unit = L.items.find((u) => u.catalogueId === 'modular-storage' && Math.abs(u.pos.y - k.pos.y) < u.dims.w / 2);
+      expect(unit, 'a USM module under each speaker').toBeTruthy();
+      expect(k.pos.x).toBeGreaterThan(100);
+    }
+    const spacing = Math.abs(kefs[0].pos.y - kefs[1].pos.y);
+    expect(spacing).toBeGreaterThan(2000);
+    expect(spacing).toBeLessThan(2500);
+  });
+
+  it.each(first)('%s: USM units are whole modules (750 x 750 x 370)', (_slug, L) => {
+    for (const u of L.items.filter((i) => i.catalogueId === 'modular-storage')) {
+      const cols = u.params?.cols ?? 1;
+      const rows = u.params?.rows ?? 1;
+      expect(u.dims.w).toBe(750 * cols);
+      expect(u.dims.d).toBe(370);
+      expect(u.dims.h).toBe(750 * rows + 30);
+    }
+  });
+
+  it('dining in the living room: a table with a bench each side in the middle of the living end; dining in the kitchen: the table straddles the old partition line, a bench on the glass wall', () => {
+    const living = first.find(([s]) => s === 'dining-in-living')![1];
+    const t = one(living, 'table-dining');
+    expect(t.pos.y).toBeGreaterThan(4300);
+    expect(living.items.filter((i) => i.catalogueId === 'bench-seat' && i.pos.y > 4300)).toHaveLength(2);
+    const kitchen = first.find(([s]) => s === 'dining-in-kitchen')![1];
+    const k = one(kitchen, 'table-dining');
+    expect(k.pos.y - 850).toBeLessThan(3370);
+    expect(k.pos.y + 850).toBeGreaterThan(3370);
+    const bench = kitchen.items.find((i) => i.catalogueId === 'bench-seat')!;
+    expect(bench.pos.x).toBeGreaterThan(2500); // along the glass wall at x 2810
+  });
+
+  it('the lift parameter raises a piece and its heights follow', () => {
+    const k = one(first[0][1], 'speaker-kef-q1');
+    const parts = itemParts(k, cat('speaker-kef-q1'));
+    const rest = itemParts({ ...k, params: undefined }, cat('speaker-kef-q1'));
+    expect(parts[0].pos[1] - rest[0].pos[1]).toBe(780);
+  });
+
+  it('half-landing: finished in place with the same walls, door and fixtures, beige stacked tile and a sage guest WC', () => {
+    const idea = IDEAS.find((i) => i.floor === 'half')!;
+    const L = buildIdea(idea, floorOf(idea)).level;
+    const base = halfLandingBase(floorOf(idea)).finish().level;
+    expect(L.walls.length).toBe(base.walls.length);
+    expect(L.walls.flatMap((w) => w.openings).length).toBe(base.walls.flatMap((w) => w.openings).length);
+    for (const id of ['wc', 'shower-walkin', 'vanity', 'utility-tall', 'towel-rail']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
+    const room = (name: string) => L.rooms.find((r) => r.name === name)!;
+    expect(room('Shower room').wallFinish).toBe('wall-tile-beige-stacked');
+    expect(room('Guest WC').wallFinish).toBe('paint-sage');
+  });
+
+  it('second floor: finished in place with the vertical Studio MORPHY, a desk, shelving and blush bedroom 1 with a bed', () => {
+    const idea = IDEAS.find((i) => i.floor === 'second')!;
+    const L = buildIdea(idea, floorOf(idea)).level;
+    expect(L.items.some((i) => i.catalogueId === 'bed-murphy-studio-v')).toBe(true);
+    for (const id of ['desk', 'chair-desk', 'bookcase', 'bed-double', 'drawers-chest']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
+    expect(L.rooms.some((r) => r.wallFinish === 'paint-blush')).toBe(true);
+  });
+
+  it('loft: the TV snug fits under the roof: the TV and its unit are lower than the ceiling above them, and nothing else is taller than the roof allows', () => {
+    const L = build('loft', 'tv-snug');
+    const tv = one(L, 'tv-lg-c9-stand');
+    expect(topHeight(tv, cat(tv.catalogueId))).toBeLessThan(loftHeightAt(tv.pos.y + tv.dims.w / 2));
+    expect(topHeight(tv, cat(tv.catalogueId))).toBeLessThan(loftHeightAt(tv.pos.y - tv.dims.w / 2));
+    for (const it of L.items.filter((i) => cat(i.catalogueId).category !== 'structure' && !i.catalogueId.startsWith('rug'))) {
+      const fp = footprint(it, cat(it.catalogueId));
+      const low = Math.min(...fp.map((p) => loftHeightAt(p.y)));
+      expect(topHeight(it, cat(it.catalogueId)), `${it.catalogueId} at ${Math.round(it.pos.x)}, ${Math.round(it.pos.y)}`).toBeLessThanOrEqual(low + 1);
+    }
+    expect(L.items.some((i) => i.catalogueId === 'modular-storage')).toBe(true);
+    expect(loftHeightAt(3130)).toBe(2050);
   });
 });

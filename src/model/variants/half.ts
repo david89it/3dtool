@@ -69,12 +69,33 @@ export function halfLandingBase(main: Level): Builder {
   return b;
 }
 
+const SAND = '#cdbfa5';
+
+/**
+ * The architect's half-landing, finished in place (the same walls, door and fixtures): beige stacked vertical tile with a warm sand
+ * floor, brushed brass, a dark vanity, a sage guest WC. Reference: the shower room and green bathroom in the owners' pictures.
+ */
+export function halfLandingFinished(main: Level): Builder {
+  const b = halfLandingBase(main);
+  const wc = b.L.items.find((i) => i.catalogueId === 'wc');
+  const mid = wc ? wc.pos.x : 3970;
+  b.look([3300, -2400], { floor: SAND, wall: 'wall-tile-beige-stacked', ceiling: paint('Chalk white'), wood: paint('Warm white') });
+  b.look([mid, -800], { floor: SAND, wall: paint('Sage'), ceiling: paint('Chalk white'), wood: paint('Sage') });
+  // The laundry cupboard is flush and the colour of the tile, so it disappears.
+  const laundry = b.L.items.find((i) => i.catalogueId === 'utility-tall');
+  if (laundry) laundry.finish = '#d9ccb4';
+  b.retitle([3000, -2900], 'the architect\'s layout, finished: beige stacked vertical tile in the shower room with brushed brass, a dark vanity and one glass panel; a sage guest WC through the cupboard\'s own door.');
+  b.marker([3300, -2100], 'FINISH: beige stacked vertical tile on every wall of the shower room, a sand-coloured floor, brushed brass (towel rail, shower fittings, taps), one glass panel on the walk-in, a wall-hung WC, a dark fluted vanity, a tiled niche in the shower wall (the niche is a tiling detail and is not drawn).');
+  b.marker([mid, -1100], 'FINISH: the guest WC is painted sage with a sage door and skirting, a wall-hung pan, a brass flush plate and one small shelf. No tile: it is the one room in the flat where the colour does the work.');
+  return b;
+}
+
 export const HALF_IDEAS: IdeaDef[] = [
   {
     floor: 'half',
     slug: 'guest-wc-laundry',
-    name: 'Architect · Guest WC, shower room, laundry',
-    summary: 'The cupboard becomes a guest WC through its own door; the shower stays in its corner; the washer-dryer is built in where the old toilet stood.',
-    build: (main) => halfLandingBase(main).finish(),
+    name: 'Interior · Shower room and guest WC, finished',
+    summary: 'The architect\'s layout, finished: beige stacked tile, brushed brass, a dark vanity, a sage guest WC.',
+    build: (main) => halfLandingFinished(main).finish(),
   },
 ];
