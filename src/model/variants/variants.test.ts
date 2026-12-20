@@ -167,6 +167,24 @@ describe('what each idea changes in the walls', () => {
     expect(wallOnLine(level, 3790, 3500, 4635).flatMap((w) => w.openings)).toHaveLength(1);
   });
 
+  it('first floor: the reception fire door sits at the east end of the stair-hall wall, full height and hinged', () => {
+    for (const slug of ['japandi', 'dining-in-living', 'dining-in-kitchen', 'arch-opening']) {
+      const { level } = get('first', slug);
+      const ws = wallOnLine(level, 3790, 3500, 4635);
+      const ops = ws.flatMap((w) => w.openings);
+      expect(ops).toHaveLength(1);
+      const w = ws[0];
+      const nodes = level.nodes.filter((n) => n.id === w.a || n.id === w.b);
+      const start = Math.min(...nodes.map((n) => n.pos.x));
+      const x0 = start + ops[0].offset;
+      expect(x0).toBeGreaterThanOrEqual(3800);
+      expect(x0 + ops[0].width).toBeLessThanOrEqual(4600);
+      expect(ops[0].width).toBeGreaterThanOrEqual(750);
+      expect(ops[0].height).toBeGreaterThanOrEqual(2400);
+      expect(ops[0].swing).toBeTruthy();
+    }
+  });
+
   it('first floor, arched opening: a 1.7 m cased opening in the partition, glass-free, both doors kept', () => {
     const { main, level } = get('first', 'arch-opening');
     const ws = wallOnLine(level, 3370, -115, 3500);
@@ -213,13 +231,20 @@ describe('what each idea changes in the walls', () => {
     const sh = level.items.find((i) => i.catalogueId === 'shower-walkin')!;
     expect(sh.pos.x).toBeGreaterThan(3900); // against the right-hand wall
     expect(sh.pos.y).toBeGreaterThan(-3000); // at the south (bottom-right) end
-    expect(level.items.some((i) => i.catalogueId === 'utility-tall' && i.pos.x < 2700)).toBe(true);
+    expect(level.items.some((i) => i.catalogueId === 'utility-tall' && i.pos.x > 3800 && i.pos.y < -2800)).toBe(true); // the laundry is the top-right corner
+    const vanity = level.items.find((i) => i.catalogueId === 'vanity')!;
+    expect(vanity.dims.w).toBe(1200);
+    expect(vanity.pos.x).toBeLessThan(2700); // XL vanity on the left wall
+    expect(level.items.some((i) => i.catalogueId === 'basin-cloakroom' && i.pos.x > 4300 && i.pos.y > -700)).toBe(true); // the guest WC's hand basin
+    const slider = level.walls.flatMap((w) => w.openings).find((o) => o.style === 'sliding');
+    expect(slider?.width).toBe(700);
+    expect(slider?.glazed).toBe(true);
   });
 
   it('second floor: the wall bed is on the right-hand wall and its footprint stays clear of the door and the chimney breast', () => {
     const { level } = get('second', 'wall-bed-wardrobes');
     const bed = level.items.find((i) => /murphy/.test(i.catalogueId))!;
-    expect(bed.pos.x).toBeGreaterThan(2400);
+    expect(bed.pos.x).toBeGreaterThan(2250);
     const A = footprint(deployed(bed), cat(bed.catalogueId));
     const xs = A.map((p) => p.x);
     expect(Math.min(...xs)).toBeGreaterThan(SECOND.breastDepth + 200);
@@ -230,7 +255,7 @@ describe('what each idea changes in the walls', () => {
   it('second floor: small wardrobes fill both chimney alcoves of both bedrooms, and the stair cupboard has a wide folding door', () => {
     const { level } = get('second', 'wall-bed-wardrobes');
     expect(level.items.filter((i) => (i.catalogueId === 'cupboard-alcove' || i.catalogueId === 'wardrobe-hinged') && i.pos.x < 400)).toHaveLength(4);
-    const op = level.walls.flatMap((w) => w.openings).find((o) => o.style === 'bifold');
+    const op = level.walls.flatMap((w) => w.openings).find((o) => o.type === 'opening' && o.height === 1800);
     expect(op?.width).toBeGreaterThanOrEqual(650);
     expect(level.rooms.map((r) => r.name)).toContain('Under-stair storage');
   });
@@ -260,15 +285,15 @@ describe('the layouts follow the owner\'s measurements when the plan is re-measu
     for (const it of main.items) if (it.catalogueId === 'chimney-breast' && it.pos.y < 3000) { it.pos.y = 1675; it.dims.w = 1350; }
     const L = buildIdea(idea, main).level;
     const bed = L.items.find((i) => /murphy/.test(i.catalogueId))!;
-    expect(bed.pos.x).toBeCloseTo(2720 - 200, -1);
+    expect(bed.pos.x).toBeCloseTo(2720 - 400, -1);
     const wardrobes = L.items.filter((i) => i.catalogueId === 'cupboard-alcove');
     expect(wardrobes.map((w) => Math.round(w.dims.w)).sort()).toEqual([1000, 1000]);
   });
 });
 
 describe('the small set', () => {
-  it('has about seven layouts: three furnished schemes and the fallback on the first floor, one each on the half-landing, second floor and loft', () => {
-    expect(IDEAS.length).toBe(7);
+  it('has about eight layouts: three furnished schemes and the fallback on the first floor, one on the half-landing, two on the second floor and one on the loft', () => {
+    expect(IDEAS.length).toBe(8);
     expect(IDEAS.filter((i) => i.floor === 'first')).toHaveLength(4);
     expect(new Set(IDEAS.map((i) => i.floor))).toEqual(new Set(['first', 'half', 'second', 'loft']));
     expect(new Set(IDEAS.map((i) => `${i.floor}/${i.name}`)).size).toBe(IDEAS.length);
@@ -298,6 +323,17 @@ describe('the interior pass', () => {
     expect(L.items.filter((i) => i.catalogueId === 'speaker-kef-q1')).toHaveLength(2);
   });
 
+  it.each(first.filter(([slug]) => slug !== 'arch-opening'))('%s: a coffee bar (Gaggia E24 and Eureka Mignon on a 900 mm top) and a drinks bar at the kitchen end, fitted units with books at the living end', (_slug, L) => {
+    for (const id of ['alcove-unit-coffee', 'alcove-unit-drinks', 'espresso-gaggia-e24', 'grinder-eureka-mignon']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
+    expect(L.items.filter((i) => i.catalogueId === 'alcove-unit-books')).toHaveLength(2);
+    const gaggia = one(L, 'espresso-gaggia-e24');
+    expect(gaggia.params?.lift).toBe(900);
+    const coffee = one(L, 'alcove-unit-coffee');
+    expect(Math.abs(coffee.pos.y - gaggia.pos.y)).toBeLessThan(coffee.dims.w / 2);
+    expect(coffee.pos.y).toBeLessThan(3400); // the kitchen end
+    expect(coffee.dims.d).toBeGreaterThanOrEqual(400); // proud of the 320 mm breast
+  });
+
   it.each(first)('%s: the projector is 2.66 m from the screen, hung from the ceiling and aimed at it', (_slug, L) => {
     const screen = one(L, 'screen-projection-100');
     const proj = one(L, 'projector-hisense-m2-pro');
@@ -320,19 +356,21 @@ describe('the interior pass', () => {
     expect(topHeight(screen, cat(screen.catalogueId))).toBeLessThan(2600);
   });
 
-  it.each(first)('%s: the speakers sit on USM modules with their tweeters at ear height, 2 to 2.5 m apart, away from corners', (_slug, L) => {
+  it.each(first)('%s: the speakers stand on a USM module (arched plan) or on a fitted alcove unit with their tweeters at ear height, 2 to 3.5 m apart, away from corners', (slug, L) => {
     const kefs = L.items.filter((i) => i.catalogueId === 'speaker-kef-q1');
     for (const k of kefs) {
       const tweeter = bottomHeight(k, cat(k.catalogueId)) + 0.68 * k.dims.h;
       expect(tweeter).toBeGreaterThan(900);
       expect(tweeter).toBeLessThan(1150);
-      const unit = L.items.find((u) => u.catalogueId === 'modular-storage' && Math.abs(u.pos.y - k.pos.y) < u.dims.w / 2);
-      expect(unit, 'a USM module under each speaker').toBeTruthy();
+      const under = slug === 'arch-opening' ? 'modular-storage' : 'alcove-unit-books';
+      const unit = L.items.find((u) => u.catalogueId === under && Math.abs(u.pos.y - k.pos.y) < u.dims.w / 2);
+      expect(unit, 'a unit under each speaker').toBeTruthy();
+      if (slug !== 'arch-opening') expect(k.params?.lift).toBe(900);
       expect(k.pos.x).toBeGreaterThan(100);
     }
     const spacing = Math.abs(kefs[0].pos.y - kefs[1].pos.y);
     expect(spacing).toBeGreaterThan(2000);
-    expect(spacing).toBeLessThan(2500);
+    expect(spacing).toBeLessThan(slug === 'arch-opening' ? 2500 : 3500);
   });
 
   it.each(first)('%s: USM units are whole modules (750 x 750 x 370)', (_slug, L) => {
@@ -362,7 +400,7 @@ describe('the interior pass', () => {
     const k = one(first[0][1], 'speaker-kef-q1');
     const parts = itemParts(k, cat('speaker-kef-q1'));
     const rest = itemParts({ ...k, params: undefined }, cat('speaker-kef-q1'));
-    expect(parts[0].pos[1] - rest[0].pos[1]).toBe(780);
+    expect(parts[0].pos[1] - rest[0].pos[1]).toBe(900);
   });
 
   it('half-landing: finished in place with the same walls, door and fixtures, beige stacked tile and a sage guest WC', () => {
@@ -377,11 +415,11 @@ describe('the interior pass', () => {
     expect(room('Guest WC').wallFinish).toBe('paint-sage');
   });
 
-  it('second floor: finished in place with the vertical Studio MORPHY, a desk, shelving and blush bedroom 1 with a bed', () => {
+  it('second floor: finished in place with the oak desk-front wall bed, shelving, the open wardrobe and blush bedroom 1 with a bed', () => {
     const idea = IDEAS.find((i) => i.floor === 'second')!;
     const L = buildIdea(idea, floorOf(idea)).level;
-    expect(L.items.some((i) => i.catalogueId === 'bed-murphy-studio-v')).toBe(true);
-    for (const id of ['desk', 'chair-desk', 'bookcase', 'bed-double', 'drawers-chest']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
+    expect(L.items.some((i) => i.catalogueId === 'bed-murphy-desk')).toBe(true);
+    for (const id of ['chair-desk', 'bookcase', 'bed-double', 'drawers-chest', 'drawer-bench', 'hanging-rail', 'understairs-doors']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
     expect(L.rooms.some((r) => r.wallFinish === 'paint-blush')).toBe(true);
   });
 

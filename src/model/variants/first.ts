@@ -23,6 +23,9 @@ export const FIRST = {
   glassStub: { y: 3370, x0: 2860, x1: 3500 },
   /** The dining / bench corner in the kitchen end, lit by the glass wall. */
   nook: { x0: 1300, x1: 2810, y0: 1900, y1: 3320 },
+  /** The reception's fire door on the stair-hall wall, moved to the east end: x 3830 to 4580 (750 clear), 2400 high. */
+  hallWallY: 3790,
+  hallDoor: { x0: 3830, x1: 4580, height: 2400 },
   openingArch: { x0: 450, x1: 2150 },
 } as const;
 
@@ -41,6 +44,8 @@ function kitchenRun(b: Builder): void {
   b.run('N', 0, 0, [['kitchen-tall', 600, { finish: '#efe7d8' }], ['kitchen-sink', 900], ['kitchen-base-600', 400], ['kitchen-hob', 600], ['kitchen-base-600', 310]]);
 }
 
+const HIDDEN_DOOR = 'Hidden flush fire door (FD30S, concealed frame, painted to match the wall, concealed closer, slim pull), moved to the east end of the wall, full height. The wall reads as one clean plane from the corner. A narrow reeded-glass vision panel is possible but is not drawn (the model has only a solid or an all-glass leaf). A fire-rated sliding door with an automatic closer is possible (about £3-5k+, Building Control to accept) but not proposed. Hidden door roughly £1,200-2,500 fitted (rough guess).';
+
 /** The architecture of the first floor. Returns the builder before `finish()`, so an interior scheme can add to it. */
 export function firstFloorBase(main: Level, variant: FirstVariant = 'open'): Builder {
   const b = new Builder(main);
@@ -58,6 +63,10 @@ export function firstFloorBase(main: Level, variant: FirstVariant = 'open'): Bui
     cut = !!w && !!b.door([(FIRST.openingArch.x0 + FIRST.openingArch.x1) / 2, P], FIRST.openingArch.x1 - FIRST.openingArch.x0, { type: 'opening', height: 2350, head: 'arch' });
     if (!cut) b.skip('The wall between kitchen and reception: no wall found there, so it was left alone.');
   }
+  // The reception door moves to the east end of the stair-hall wall (x 3830 to 4580, against the external wall), full height and
+  // flush, so the wall reads as one clean plane from the glass corner at x 3500. It stays a fire door (FD30S, self-closing).
+  b.clearOpeningsAt([4015, FIRST.hallWallY]);
+  const hall = b.door([(FIRST.hallDoor.x0 + FIRST.hallDoor.x1) / 2, FIRST.hallWallY], FIRST.hallDoor.x1 - FIRST.hallDoor.x0, { height: FIRST.hallDoor.height, hinge: 'b', into: [4200, 4300] });
   kitchenRun(b);
   // One indicative table where the glass corner makes a dining nook, and the Warren sofa to size the lounge.
   if (variant === 'open') b.item('table-dining', 1565, 2650, 90, { w: 1400, d: 800, finish: '#b98f5e' });
@@ -72,11 +81,12 @@ export function firstFloorBase(main: Level, variant: FirstVariant = 'open'): Bui
       b.marker([1400, 3150], BEAM_OPEN);
       b.marker([3180, 2300], FIRE_OPEN);
       b.marker([2400, 1000], 'Kitchen: one run along the back wall. The sink stays under the window, so its waste and water stay put. The hob moves from the east wall to the back wall (a short gas run, or choose induction and no gas at all). The east wall is left free for the dining corner. The tall column houses the fridge-freezer; the dishwasher goes beside the sink in the interior scheme.');
-      b.marker([3500, 3700], 'The reception door is the only door onto the stair, so it is the one that becomes a fire door. It stays where it is.');
+      b.marker([3500, 3700], 'The reception door is the only door onto the stair, so it is the one that becomes a fire door. ' + HIDDEN_DOOR);
     } else {
       b.marker([1300, P], 'IDEA: the lighter version. A 1.7 m arched opening between two piers; the kitchen stays a room with its own door onto the stair. Cheaper, less to approve, less open.');
       b.marker([1300, 3150], BEAM_ARCH);
       b.marker([3180, 2900], FIRE_ARCH);
+      if (hall) b.marker([3500, 3700], HIDDEN_DOOR);
       b.marker([2400, 1000], 'Kitchen: one run along the back wall. The sink stays under the window; the hob moves from the east wall to the back wall (a short gas run, or choose induction). The tall column houses the fridge-freezer.');
     }
   }

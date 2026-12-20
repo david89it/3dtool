@@ -96,13 +96,24 @@ No guest WC; no laundry place.
   deep, centred, back to back with the shower, so the drains sit together. A wall-hung pan on a short frame keeps the low (2.20 m) ceiling comfortable.
 - *The door:* stays in the same wall, widened from 600 to 700 mm (north side), as a folding pair. A hinged 700 mm leaf sweeps through the 600 mm
   in front of the pan; the engine said so. It needs a lintel check, which is the warning left on the plan.
-- *Laundry: in the bathroom, in a full-height cupboard where the old WC stood.* The WC has no room (it is at its minimum already) and a
-  washer needs a drain, supply and air gap. The old WC's soil connection is right there to take the machine's waste. A condensing washer-dryer,
-  or a washer with a dryer on top, behind flush doors, so no vented dryer and no extra duct. The cupboard is drawn, the machine inside it is not.
-- Basin under the window as it is; towel rail on the east wall.
+- *Laundry: in the bathroom's top-right corner* (x 3870 to 4520, y -3483 to -2803, 0.65 x 0.68 m), in a flush full-height cupboard with a
+  washer-dryer (600 x 600) facing west into the room, on the same east wall as the shower, so its waste joins the shower's drain. The WC has no room (it is at its
+  minimum already) and a washer needs a drain, supply and air gap. A condensing washer-dryer, or a washer with a dryer on top if the 2.6 m height allows, behind
+  flush doors: no vented dryer, no extra duct. 700 mm of floor in front of it.
+- *XL vanity on the left wall*, from the window corner down (y -3483 to -2283): 1.2 m wide, 0.5 m deep, a large basin, a dark fluted cabinet, a mirror above. The old
+  WC's soil pipe is at that corner, so the basin waste is short. The old basin under the window and the old tall laundry cupboard on the left wall are gone.
+  The towel rail is on the window wall between vanity and laundry. 700 mm of floor in front of the vanity.
+- *The bathroom door is a sliding door* (the owners' request). The inside of the south wall runs only about 1.05 m (x 2270 to the WC partition), so one 750 mm
+  leaf cannot park there. A **telescopic two-leaf slider**: about 700 mm clear, the leaves parking over about 350 mm of wall, at the west end of the landing wall
+  (x 2290 to 2990) and sliding east on the bathroom side, with reeded or frosted glass leaves to borrow light onto the landing. It is drawn as one sliding leaf
+  (the planner has no telescopic style) with a note. It needs no swing, so it cannot clash with the WC's folding door on the wall at x 3370, a quarter-turn away, or with the stair arrival.
+- *Guest WC:* a small wall-hung hand basin (400 x 220, brass tap) on the east wall near the south end (y -630 to -230). The pan stays on the north wall facing south,
+  sideways to the door: it is back to back with the shower's wet wall for the drains; the room is 1.29 m deep against 1.10 m wide, so facing south leaves about 640 mm
+  of knee room against about 450 mm facing the door; and you do not see the pan head-on when the door opens. A short-projection pan (about 490 mm) on the east wall
+  facing the door would also just fit, with about 610 mm clear, if the owners prefer that (the basin then goes on the north wall).
 
 **Clearances checked:** WC 1.10 m wide (800 mm minimum) with 640 mm clear in front (600 minimum; 750 is comfortable, shown as a tip);
-shower 0.9 x 1.2 m with 700 mm in front, door swing clear of the shower; the vanity is 0.8 m wide and clear of the shower front.
+shower 0.9 x 1.2 m with 700 mm in front, door swing clear of the shower; the vanity is 1.2 m wide with 700 mm in front and the laundry cupboard has 700 mm in front, both clear of the shower front.
 
 **Cost and who:** ££ (£8k to £14k all in because the shower, drain and wet wall are reused). A plumber must find the soil stack
 (if the new WC is too far, a small macerator is the fall-back); Building Control for the new WC and extract (a duct to outside for each room);
@@ -117,13 +128,10 @@ One plan only; the alternative of keeping the bath would need the WC and laundry
 of the chimney breast are 1.00 m long but only 32 cm deep, too shallow to hang clothes. Bedroom 1 is a good room with a cupboard under
 the loft stair nobody can use.
 
-**Purpose after.** Guest room: a study by day (desk under the window) and a double bed at night. Bedroom 1: fitted wardrobes and proper
+**Purpose after.** Guest room: a study by day (a desk that folds down from the wall bed) and a double bed at night. Bedroom 1: fitted wardrobes and proper
 panelled storage under the stair.
 
-**Wall bed: vertical.** Horizontal (Studio MORPHY, 2.0 m wide, 1.5 m out) on the east wall would cut the room across its narrow width and
-leave no space for the desk. Vertical (1.45 m wide, 0.4 m deep folded, 2.05 m out when down) comes down along the east wall into a strip that
-points at the middle of the room: the window end (desk) and the door end stay free, and the foot stops 0.2 m short of the wardrobes and 0.3 m clear of
-the door swing. It is drawn as the owners' vertical Studio MORPHY (`bed-murphy-studio-v`, 1.45 m wide, 2.05 m out).
+**Wall bed: vertical, with its desk on the front.** Horizontal (Studio MORPHY, 2.0 m wide, 1.5 m out) on the east wall would cut the room across its narrow width. Vertical comes down along the east wall into a strip that points at the middle of the room: the window end and the door end stay free. It is drawn as the oak desk-front cabinet (`bed-murphy-desk`: 1.65 m wide, 0.8 m deep with the desk down, 2.15 m out when the bed is down), which stops 0.12 m short of the wardrobes and clear of the door swing. The owners' own vertical Studio MORPHY (`bed-murphy-studio-v`, 1.45 m wide, 0.4 m deep, 2.05 m out, no desk) swaps in on the same wall; see the interior brief for the comparison.
 
 **Walls.** None move. The guest room's right-hand wall is a thin partition: the cabinet needs timber noggins and a sound check.
 
@@ -131,7 +139,7 @@ the door swing. It is drawn as the owners' vertical Studio MORPHY (`bed-murphy-s
 front-to-back and the doors flush with the wall colour. When the bed is down the front of the wardrobes is tight; a guest uses them
 when the bed is folded, or choose sliding or bifold doors in the interior pass. Bedroom 1 has room for 600 mm deep wardrobes in both alcoves.
 
-**Under-stair storage (Bedroom 1).** The cupboard under the loft stair (about 0.67 x 1.37 m) gets a full-width pair of folding panelled leaves in the wall
+**Under-stair storage (Bedroom 1).** The cupboard under the loft stair (about 0.67 x 1.37 m) gets a full-width pair of panelled leaves (drawn closed, 1.8 m high, the east leaf with a raked top) in the wall
 colour (the reference picture) instead of a 600 mm door, shelves down its east side. The ceiling slopes under the stair: check heights. Wider door means
 a lintel check (the other warning left).
 

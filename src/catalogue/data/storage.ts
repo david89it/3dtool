@@ -78,6 +78,103 @@ export const STORAGE_ITEMS: CatalogueItem[] = [
     rules: ['drawer-pull', 'door-swing'],
   },
   {
+    // A low bench of two wide drawers with fluted fronts (14 mm slats), under an open hanging rail: the "rail over a drawer bench" wardrobe.
+    id: 'drawer-bench',
+    name: 'Low drawer bench (fluted fronts)',
+    aliases: ['drawer bench', 'low drawers', 'bench with drawers', 'fluted bench', 'storage bench', 'under-rail bench'],
+    category: 'storage',
+    defaultDims: { w: 1100, d: 450, h: 450 },
+    resizable: { w: [700, 1800] },
+    mount: 'floor',
+    geometry: [
+      slab(0, 0, -20, 1040, 60, 370, 'dark'), // recessed plinth
+      slab(0, 60, 0, 1100, 350, 450, 'white'), // the carcass
+      ...Array.from({ length: 29 }, (_, i) => slab(-504 + i * 36, 80, 228, 14, 310, 12, 'white')), // fluted drawer fronts
+      slab(0, 70, 232, 6, 330, 8, 'dark'), // the gap between the two drawers
+      slab(0, 410, 5, 1120, 40, 460, 'white'), // the top, a little proud of the front
+    ],
+    clearance: [front(700, 800, 'Room to pull the drawers out and stand', 'drawerPull')],
+    rules: ['drawer-pull', 'door-swing'],
+  },
+  {
+    // An open hanging rail on two wall arms, 300 mm out from the wall, with a shelf above it and a row of short-hang clothes (shirts, jackets: they stay above 0.9 m so the bench below is not a wall of cloth). The footprint is the
+    // 600 mm that hanging needs; it can stand over a low bench.
+    id: 'hanging-rail',
+    name: 'Open hanging rail with shelf',
+    aliases: ['clothes rail', 'hanging rail', 'open wardrobe', 'garment rail', 'rail and shelf', 'capsule wardrobe'],
+    category: 'storage',
+    defaultDims: { w: 1000, d: 600, h: 2050 },
+    resizable: { w: [600, 1600] },
+    mount: 'wall',
+    geometry: [
+      slab(0, 1760, 0, 1000, 24, 24, 'dark'), // the rail, black
+      ...[-1, 1].map((sx) => slab(sx * 480, 1760, -150, 24, 24, 300, 'dark')), // arms to the wall
+      ...[-1, 1].map((sx) => slab(sx * 480, 1700, -296, 60, 130, 8, 'dark')), // wall plates
+      slab(0, 2000, -100, 1000, 30, 400, 'white'), // the shelf above
+      ...['linen', 'oatmeal', 'rug', 'linen', 'stonegrey', 'oatmeal', 'linen', 'shade', 'rug', 'oatmeal'].map((t, i) =>
+        slab(-405 + i * 90, 1710 - [790, 800, 700, 760, 620, 800, 790, 700, 770, 650][i], 0, 55, [790, 800, 700, 760, 620, 800, 790, 700, 770, 650][i], 380, t)),
+    ],
+    clearance: [front(600, 800, 'Room to stand and choose clothes')],
+    rules: [],
+  },
+  {
+    // A linen curtain on a ceiling track, drawn open (gathered at one end), to hide an open rail wardrobe. It hangs from the ceiling, so it is not a floor obstacle.
+    id: 'curtain-linen-track',
+    name: 'Linen curtain on a ceiling track',
+    aliases: ['curtain track', 'wardrobe curtain', 'linen curtain'],
+    category: 'storage',
+    defaultDims: { w: 1300, d: 100, h: 2500 },
+    resizable: { w: [600, 3000] },
+    mount: 'ceiling',
+    geometry: [
+      slab(0, 2470, 0, 1300, 16, 16, 'metal'),
+      ...Array.from({ length: 9 }, (_, i) => slab(400 + i * 28, 100, ((i % 2) - 0.5) * 30, 34, 2360, 56, 'linen')),
+    ],
+    clearance: [],
+    rules: [],
+  },
+  {
+    // The front of a built-in cupboard under a stair: a pair of flush leaves with inset panels, the east one with a raked (stepped) panel top that follows
+    // the stair. It stands in front of the wall opening; the real doors are made by a joiner.
+    id: 'understairs-doors',
+    name: 'Panelled under-stair doors',
+    aliases: ['stair cupboard doors', 'under stairs doors', 'panelled doors', 'understairs storage front'],
+    category: 'storage',
+    defaultDims: { w: 673, d: 40, h: 1800 },
+    resizable: { w: [500, 1400] },
+    mount: 'floor',
+    geometry: (() => {
+      const w = 673;
+      const half = w / 2;
+      const out = [
+        slab(0, 0, -10, w, 1800, 20, 'white'), // the flush face
+        slab(0, 0, 8, w, 110, 14, 'white'), // skirting
+        slab(0, 120, 4, 5, 1600, 8, 'dark'), // the gap between the two leaves
+        slab(-30, 980, 12, 18, 18, 16, 'metal'), // knobs
+        slab(30, 980, 12, 18, 18, 16, 'metal'),
+      ];
+      // West leaf: a plain rectangular panel (inset frame 24 mm wide, 10 mm proud).
+      const wl = -half + 60;
+      const wr = -30;
+      out.push(slab((wl + wr) / 2, 150, 9, wr - wl, 24, 10, 'white'), slab((wl + wr) / 2, 1620, 9, wr - wl, 24, 10, 'white'));
+      out.push(slab(wl + 12, 150, 9, 24, 1494, 10, 'white'), slab(wr - 12, 150, 9, 24, 1494, 10, 'white'));
+      // East leaf: the panel top follows the stair, a stepped line from 1620 down to 1000.
+      const el = 30;
+      const er = half - 60;
+      const n = 8;
+      const step = (er - el) / n;
+      out.push(slab((el + er) / 2, 150, 9, er - el, 24, 10, 'white'), slab(el + 12, 150, 9, 24, 1494, 10, 'white'));
+      out.push(slab(er - 12, 150, 9, 24, 1000 - 150, 10, 'white'));
+      for (let i = 0; i < n; i++) {
+        const top = 1644 - (i * (1644 - 1024)) / (n - 1);
+        out.push(slab(el + step * (i + 0.5), top - 24 - (620 / (n - 1)), 9, step + 1, 24 + 620 / (n - 1), 10, 'white'));
+      }
+      return out;
+    })(),
+    clearance: [front(700, 900, 'Room to open the doors and reach in')],
+    rules: [],
+  },
+  {
     id: 'drawers-tallboy',
     name: 'Tallboy',
     aliases: ['tall chest', 'tall drawers', 'lingerie chest'],
