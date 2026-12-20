@@ -7,7 +7,8 @@
 import type { Level } from '../types';
 import { Builder, paint } from './kit';
 import type { IdeaDef } from './types';
-import { LOFT_KNEE, LOFT_PITCH } from '../seed';
+import { wallEnds } from '../../geometry/wallGraph';
+import { LOFT_KNEE, LOFT_PITCH, buildLoft } from '../seed';
 
 const BACK_FACE = 1580;
 const FRONT_FACE = 4680;
@@ -21,8 +22,21 @@ export function loftHeightAt(y: number): number {
   return Math.min(2050, LOFT_KNEE + Math.max(0, s) * rise);
 }
 
+/** True when the loft still has the measured roof (knee walls on the back and front walls, the 0.5 m knee). An older or redrawn
+ *  loft (the first full-footprint guess had the slopes on the short walls) does not, and the media room's fixed positions would not fit it. */
+export function hasMeasuredLoftShape(main: Level): boolean {
+  const near = (a: number, b: number) => Math.abs(a - b) < 60;
+  const along = (y: number) => main.walls.some((w) => { const [a, b] = wallEnds(main, w); return near(a.y, y) && near(b.y, y); });
+  const back = along(1415);
+  const front = along(4845);
+  const sloped = main.rooms.some((r) => (r.slopes ?? []).some((s) => near(s.kneeHeight, LOFT_KNEE)));
+  return back && front && sloped;
+}
+
 export function loftMediaRoom(main: Level): Builder {
-  const b = new Builder(main);
+  // The idea is drawn for the measured loft. If the saved loft is an older shape, start from the measured one (same floor id and name).
+  const base = hasMeasuredLoftShape(main) ? main : { ...buildLoft(), id: main.id, name: main.name, elevation: main.elevation };
+  const b = new Builder(base);
   b.look([1500, 3300], { floor: 'floor-pale-oak-even', wall: paint('Biscuit'), ceiling: paint('Biscuit'), wood: paint('Warm white') });
   // The screen: the LG C9 on the Pedestal Bendy Low stand against the left gable, between the two chimney breasts (1.70 m of flat wall),
   // centred 3350 so its 1.23 m panel stays under the slope. Screen centre about 0.77 m up.

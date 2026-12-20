@@ -451,3 +451,16 @@ describe('the interior pass', () => {
     expect(strip).toBeLessThan(540);
   });
 });
+
+describe('loft media room on an older loft', () => {
+  it('starts from the measured loft when the saved loft is the first full-footprint guess', async () => {
+    const { buildLoftV1: buildSeedLoftV1 } = await import('../seedLoftV1');
+    const { loftMediaRoom, hasMeasuredLoftShape } = await import('./loft');
+    const { buildLoft } = await import('../seed');
+    const old = buildSeedLoftV1();
+    expect(hasMeasuredLoftShape(old)).toBe(false);
+    expect(hasMeasuredLoftShape(buildLoft())).toBe(true);
+    const L = loftMediaRoom(old).finish().level;
+    expect(hasMeasuredLoftShape(L)).toBe(true);
+  });
+});
