@@ -7,7 +7,7 @@ import { CATALOGUE } from '../../catalogue/items';
 import { footprint, isFloorObstacle, stateNames } from '../../catalogue/catalogue';
 import { convexOverlap } from '../../rules/poly';
 import { runRules } from '../../rules/engine';
-import { IDEAS, buildIdea, mainOf } from './index';
+import { IDEAS, HALF, SECOND, buildIdea, firstFloorBase, halfLandingBase, mainOf, secondFloorBase } from './index';
 import type { IdeaDef } from './types';
 
 const seed = buildSeedProject();
@@ -53,7 +53,7 @@ describe.each(IDEAS)('idea $floor / $slug', (idea) => {
   const rooms = detectRooms(L).filter((r) => !r.solid);
 
   it('has a short name and a summary', () => {
-    expect(idea.name.length).toBeLessThanOrEqual(40);
+    expect(idea.name.length).toBeLessThanOrEqual(48);
     expect(idea.summary.length).toBeGreaterThan(20);
   });
 
@@ -118,16 +118,29 @@ describe('what each idea changes in the walls', () => {
     return { main: floorOf(idea), level: buildIdea(idea, floorOf(idea)).level };
   };
   const nodeAt = (L: Level, x: number, y: number) => L.nodes.find((n) => Math.abs(n.pos.x - x) < 2 && Math.abs(n.pos.y - y) < 2);
-  /** Is there a wall piece lying along the horizontal line y between x0 and x1? */
+  const ends = (L: Level, w: Level['walls'][number]) => [L.nodes.find((n) => n.id === w.a)!.pos, L.nodes.find((n) => n.id === w.b)!.pos] as const;
+  /** Wall pieces lying along the horizontal line y between x0 and x1. */
   const wallOnLine = (L: Level, y: number, x0: number, x1: number) =>
     L.walls.filter((w) => {
-      const a = L.nodes.find((n) => n.id === w.a)!.pos;
-      const b = L.nodes.find((n) => n.id === w.b)!.pos;
+      const [a, b] = ends(L, w);
       return Math.abs(a.y - y) < 2 && Math.abs(b.y - y) < 2 && Math.min(a.x, b.x) >= x0 - 2 && Math.max(a.x, b.x) <= x1 + 2;
     });
+  /** Wall pieces lying along the vertical line x between y0 and y1. */
+  const wallOnX = (L: Level, x: number, y0: number, y1: number) =>
+    L.walls.filter((w) => {
+      const [a, b] = ends(L, w);
+      return Math.abs(a.x - x) < 2 && Math.abs(b.x - x) < 2 && Math.min(a.y, b.y) >= y0 - 2 && Math.max(a.y, b.y) <= y1 + 2;
+    });
 
-  it('first floor: open plan takes the partition out and merges the two rooms', () => {
-    const { main, level } = get('first', 'open-beam');
+  /** Wall pieces on the vertical line x that overlap the stretch y0 to y1 at all. */
+  const wallAcross = (L: Level, x: number, y0: number, y1: number) =>
+    L.walls.filter((w) => {
+      const [a, b] = ends(L, w);
+      return Math.abs(a.x - x) < 2 && Math.abs(b.x - x) < 2 && Math.max(a.y, b.y) > y0 && Math.min(a.y, b.y) < y1;
+    });
+
+  it('first floor, open plan: the partition comes out for the kitchen width and the two rooms become one', () => {
+    const { main, level } = get('first', 'open-glass-corner');
     expect(wallOnLine(main, 3370, -115, 2860).length).toBeGreaterThan(0);
     expect(wallOnLine(level, 3370, -115, 2860)).toHaveLength(0);
     expect(level.rooms.length).toBe(main.rooms.length - 1);
@@ -135,88 +148,139 @@ describe('what each idea changes in the walls', () => {
     expect(nodeAt(level, 2860, 3370)).toBeTruthy();
   });
 
-  it('first floor: glazed sliding doors keep a glass screen with a wide sliding glazed door', () => {
-    const { level } = get('first', 'glazed-sliding');
-    const ws = wallOnLine(level, 3370, -115, 2860);
-    expect(ws.length).toBeGreaterThan(0);
-    expect(ws.every((w) => w.infill === 'glazedScreen')).toBe(true);
-    const door = ws.flatMap((w) => w.openings).find((o) => o.style === 'sliding');
-    expect(door?.glazed).toBe(true);
-    expect(door!.width).toBeGreaterThanOrEqual(2400);
-    expect(door!.width).toBeLessThanOrEqual(3000);
+  it('first floor, open plan: the stair keeps its enclosure as fire-rated glass blocks, with one door onto it', () => {
+    const { main, level } = get('first', 'open-glass-corner');
+    // The corner: the stair-hall wall from y 1450 to the partition line, and the stub along it.
+    const wall = wallOnX(level, 2860, 1450, 3370);
+    const stub = wallOnLine(level, 3370, 2860, 3500);
+    expect(wall.length).toBeGreaterThan(0);
+    expect(stub.length).toBeGreaterThan(0);
+    expect([...wall, ...stub].every((w) => w.infill === 'glassBlock')).toBe(true);
+    // The wall is still there (the enclosure line is kept), and the kitchen door is closed.
+    expect(wall.flatMap((w) => w.openings)).toHaveLength(0);
+    expect(wallAcross(main, 2860, 2500, 3350).flatMap((w) => w.openings).length).toBe(1);
+    expect(wallAcross(level, 2860, 2500, 3350).flatMap((w) => w.openings)).toHaveLength(0);
+    // The upper part of the stair-hall wall is untouched, and the reception door is kept.
+    expect(wallOnX(level, 2860, -165, 1450).every((w) => !w.infill)).toBe(true);
+    expect(wallOnLine(level, 3790, 3500, 4635).flatMap((w) => w.openings)).toHaveLength(1);
   });
 
-  it('first floor: glass bricks keep solid wall, add a cased opening and a glass-brick end', () => {
-    const { level } = get('first', 'glass-brick');
-    const ws = wallOnLine(level, 3370, -115, 2860);
-    expect(ws.some((w) => w.infill === 'glassBlock')).toBe(true);
-    expect(ws.some((w) => !w.infill && w.openings.length === 0)).toBe(true);
-    expect(ws.flatMap((w) => w.openings).some((o) => o.type === 'opening' && o.width >= 1100)).toBe(true);
+  it('first floor, arched opening: a 1.7 m cased opening in the partition, glass-free, both doors kept', () => {
+    const { main, level } = get('first', 'arch-opening');
+    const ws = wallOnLine(level, 3370, -115, 3500);
+    const op = ws.flatMap((w) => w.openings).find((o) => o.type === 'opening');
+    expect(op?.width).toBe(1700);
+    expect(level.walls.every((w) => !w.infill)).toBe(true);
+    expect(level.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['Kitchen', 'Reception']));
+    expect(wallAcross(level, 2860, 2500, 3350).flatMap((w) => w.openings)).toHaveLength(1);
+    expect(level.rooms).toHaveLength(main.rooms.length);
   });
 
-  it('first floor: the kitchen moves to the bay and the old kitchen is called the snug', () => {
-    const { level } = get('first', 'kitchen-bay');
-    expect(wallOnLine(level, 3370, -115, 2860).flatMap((w) => w.openings).some((o) => o.type === 'opening' && o.width >= 1500)).toBe(true);
-    expect(level.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['Snug', 'Kitchen & dining']));
-    expect(level.items.some((i) => i.catalogueId === 'kitchen-sink' && i.pos.y > 6000)).toBe(true);
-  });
-
-  it('half-landing: the cupboard door onto the landing is closed in every idea', () => {
-    for (const slug of ['closet-wc', 'bath-alcove', 'wet-room']) {
-      const { main, level } = get('half', slug);
-      const wallAt = (L: Level) => L.walls.find((w) => {
-        const a = L.nodes.find((n) => n.id === w.a)!.pos;
-        const b = L.nodes.find((n) => n.id === w.b)!.pos;
-        return a.x === 3507 && b.x === 3507 && Math.min(a.y, b.y) <= -1255 && Math.max(a.y, b.y) >= -165;
-      })!;
-      expect(wallAt(main).openings.length).toBe(1);
-      expect(wallAt(level).openings.length).toBe(0);
+  it('first floor: one run along the back wall, sink under the window, and the owner\'s sofa', () => {
+    for (const slug of ['open-glass-corner', 'arch-opening']) {
+      const { level } = get('first', slug);
+      const sink = level.items.find((i) => i.catalogueId === 'kitchen-sink')!;
+      expect(sink.pos.x).toBeGreaterThan(605);
+      expect(sink.pos.x).toBeLessThan(1605);
+      expect(sink.pos.y).toBeLessThan(400);
+      expect(level.items.some((i) => i.catalogueId === 'sofa-bed-warren')).toBe(true);
     }
   });
 
-  it('half-landing: the WC alcove is annexed (opened), or walled in 300 mm further north so the toilet has its 60 cm', () => {
-    expect(get('half', 'bath-alcove').level.rooms.length).toBe(get('half', 'bath-alcove').main.rooms.length - 1);
-    const closet = get('half', 'closet-wc').level;
-    expect(wallOnLine(closet, -1255, 3507, 4635)).toHaveLength(0);
-    const w = wallOnLine(closet, -1555, 3507, 4635);
-    expect(w.flatMap((x) => x.openings).some((o) => o.style === 'bifold')).toBe(true);
-    const wc = closet.items.find((i) => i.catalogueId === 'wc')!;
-    expect(wc.pos.y - 325 - (-1505)).toBeGreaterThanOrEqual(600); // the pan is 650 deep against the back wall; 600 mm clear in front of it
-    expect(closet.walls.some((x) => x.infill === 'glassBlock')).toBe(true);
-    expect(closet.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['WC', 'Shower room']));
+  it('half-landing: the cupboard keeps its door off the landing and becomes a guest WC', () => {
+    const { main, level } = get('half', 'guest-wc-laundry');
+    const door = (L: Level) => wallAcross(L, 3507, -1600, -165).flatMap((w) => w.openings);
+    expect(door(main)).toHaveLength(1);
+    expect(door(level)).toHaveLength(1);
+    expect(level.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['Guest WC', 'Shower room']));
   });
 
-  it('half-landing: laundry is enclosed in every idea', () => {
-    for (const slug of ['closet-wc', 'bath-alcove', 'wet-room']) {
-      const { level } = get('half', slug);
-      expect(level.items.some((i) => i.catalogueId === 'washer-dryer' || i.catalogueId === 'utility-tall')).toBe(true);
-    }
+  it('half-landing: the WC has 600 mm in front, 800 mm wide; the partition moved 300 mm north', () => {
+    const { level } = get('half', 'guest-wc-laundry');
+    expect(wallOnLine(level, -1255, 3507, 4635)).toHaveLength(0);
+    expect(wallOnLine(level, -1555, 3507, 4635).length).toBeGreaterThan(0);
+    const wc = level.items.find((i) => i.catalogueId === 'wc')!;
+    const front = wc.pos.y + 325; // the pan is 650 deep against the wall at y -1505
+    expect(-215 - front).toBeGreaterThanOrEqual(600);
+    expect(HALF.wc.x1 - HALF.wc.x0).toBeGreaterThanOrEqual(800);
   });
 
-  it('second floor: the wall bed with a desk is in three of the guest room ideas', () => {
-    expect(IDEAS.filter((i) => i.floor === 'second' && get('second', i.slug).level.items.some((x) => x.catalogueId === 'bed-murphy-desk')).length).toBe(2);
-    expect(get('second', 'morphy-desk').level.items.some((x) => x.catalogueId === 'bed-murphy-studio-h')).toBe(true);
+  it('half-landing: the shower stays in its corner and the laundry is enclosed', () => {
+    const { level } = get('half', 'guest-wc-laundry');
+    const sh = level.items.find((i) => i.catalogueId === 'shower-walkin')!;
+    expect(sh.pos.x).toBeGreaterThan(3900); // against the right-hand wall
+    expect(sh.pos.y).toBeGreaterThan(-3000); // at the south (bottom-right) end
+    expect(level.items.some((i) => i.catalogueId === 'utility-tall' && i.pos.x < 2700)).toBe(true);
   });
 
-  it('second floor: glass bricks and a pocket door in the landing wall', () => {
-    const { level } = get('second', 'glass-brick-light');
-    const ws = level.walls.filter((w) => w.infill === 'glassBlock');
-    expect(ws.length).toBe(1);
-    expect(level.walls.some((w) => w.openings.some((o) => o.style === 'pocket'))).toBe(true);
+  it('second floor: the wall bed is on the right-hand wall and its footprint stays clear of the door and the chimney breast', () => {
+    const { level } = get('second', 'wall-bed-wardrobes');
+    const bed = level.items.find((i) => /murphy/.test(i.catalogueId))!;
+    expect(bed.pos.x).toBeGreaterThan(2400);
+    const A = footprint(deployed(bed), cat(bed.catalogueId));
+    const xs = A.map((p) => p.x);
+    expect(Math.min(...xs)).toBeGreaterThan(SECOND.breastDepth + 200);
+    // The door at the south end of the same wall (y 2550 to 3300) is not in the way.
+    expect(Math.max(...A.map((p) => p.y))).toBeLessThan(2550);
   });
 
-  it('loft: the shower room is a new walled room', () => {
-    const { main, level } = get('loft', 'main-suite');
-    expect(level.walls.length).toBeGreaterThan(main.walls.length);
-    expect(level.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['Main bedroom', 'Shower room']));
+  it('second floor: small wardrobes fill both chimney alcoves of both bedrooms, and the stair cupboard has a wide folding door', () => {
+    const { level } = get('second', 'wall-bed-wardrobes');
+    expect(level.items.filter((i) => (i.catalogueId === 'cupboard-alcove' || i.catalogueId === 'wardrobe-hinged') && i.pos.x < 400)).toHaveLength(4);
+    const op = level.walls.flatMap((w) => w.openings).find((o) => o.style === 'bifold');
+    expect(op?.width).toBeGreaterThanOrEqual(650);
+    expect(level.rooms.map((r) => r.name)).toContain('Under-stair storage');
   });
 });
 
-describe('every floor of the seed has ideas, except the ground floor', () => {
-  it('counts', () => {
-    expect(IDEAS.length).toBeGreaterThanOrEqual(12);
-    expect(new Set(IDEAS.map((i) => i.floor))).toEqual(new Set(['first', 'half', 'second', 'loft']));
+describe('the layouts follow the owner\'s measurements when the plan is re-measured', () => {
+  /** Move every wall end on a vertical line from x to nx (what the measured seed does to these walls). */
+  const moveLine = (L: Level, x: number, nx: number) => {
+    for (const n of L.nodes) if (Math.abs(n.pos.x - x) < 2) n.pos.x = nx;
+  };
+  it('half-landing: the cupboard is 1.10 m wide and the WC still has its 600 mm', () => {
+    const idea = IDEAS.find((i) => i.floor === 'half')!;
+    const main = structuredClone(floorOf(idea));
+    moveLine(main, 3507, 3370);
+    const built = buildIdea(idea, main);
+    expect(built.skipped).toEqual([]);
+    const L = built.level;
+    const wc = L.items.find((i) => i.catalogueId === 'wc')!;
+    expect(wc.pos.x).toBeCloseTo((3420 + 4520) / 2, -1);
+    const errors = runRules(L, { ...seed, levels: seed.levels.map((l) => (l.id === main.id ? { ...L, id: main.id } : l)) }).filter((i) => i.severity === 'error');
+    expect(errors).toEqual([]);
+  });
+  it('second floor: the landing wall at x 2770 and the guest room breast at y 1000 to 2350', () => {
+    const idea = IDEAS.find((i) => i.floor === 'second')!;
+    const main = structuredClone(floorOf(idea));
+    moveLine(main, 2860, 2770);
+    for (const it of main.items) if (it.catalogueId === 'chimney-breast' && it.pos.y < 3000) { it.pos.y = 1675; it.dims.w = 1350; }
+    const L = buildIdea(idea, main).level;
+    const bed = L.items.find((i) => /murphy/.test(i.catalogueId))!;
+    expect(bed.pos.x).toBeCloseTo(2720 - 200, -1);
+    const wardrobes = L.items.filter((i) => i.catalogueId === 'cupboard-alcove');
+    expect(wardrobes.map((w) => Math.round(w.dims.w)).sort()).toEqual([1000, 1000]);
+  });
+});
+
+describe('the small set', () => {
+  it('has about five layouts: first, half-landing and second floor only; the loft is left alone', () => {
+    expect(IDEAS.length).toBeGreaterThanOrEqual(4);
+    expect(IDEAS.length).toBeLessThanOrEqual(6);
+    expect(new Set(IDEAS.map((i) => i.floor))).toEqual(new Set(['first', 'half', 'second']));
     expect(new Set(IDEAS.map((i) => `${i.floor}/${i.name}`)).size).toBe(IDEAS.length);
+    expect(IDEAS.every((i) => i.name.startsWith('Architect · '))).toBe(true);
+  });
+
+  it('exports the architectural bases an interior scheme builds on', () => {
+    const f = floorOf(IDEAS.find((i) => i.floor === 'first')!);
+    const b = firstFloorBase(f, 'open');
+    expect(b.L.items.some((i) => i.catalogueId === 'kitchen-sink')).toBe(true);
+    // The interior pass adds its own furniture and finishes.
+    b.item('table-dining', 1500, 5000, 0);
+    expect(b.finish().level.items.filter((i) => i.catalogueId === 'table-dining').length).toBeGreaterThanOrEqual(1);
+    expect(halfLandingBase(floorOf(IDEAS.find((i) => i.floor === 'half')!))).toBeTruthy();
+    expect(secondFloorBase(floorOf(IDEAS.find((i) => i.floor === 'second')!))).toBeTruthy();
     expect(mainOf).toBeTypeOf('function');
   });
 });

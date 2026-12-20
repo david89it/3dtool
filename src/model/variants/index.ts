@@ -10,11 +10,14 @@ import type { Built, FloorKind, IdeaDef } from './types';
 import { FIRST_IDEAS } from './first';
 import { HALF_IDEAS } from './half';
 import { SECOND_IDEAS } from './second';
-import { LOFT_IDEAS } from './loft';
 
 export type { IdeaDef, FloorKind } from './types';
+export { firstFloorBase, FIRST } from './first';
+export type { FirstVariant } from './first';
+export { halfLandingBase, HALF } from './half';
+export { secondFloorBase, SECOND } from './second';
 
-export const IDEAS: IdeaDef[] = [...FIRST_IDEAS, ...HALF_IDEAS, ...SECOND_IDEAS, ...LOFT_IDEAS];
+export const IDEAS: IdeaDef[] = [...FIRST_IDEAS, ...HALF_IDEAS, ...SECOND_IDEAS];
 
 /** What a layout made from an idea is called in the layout pill. */
 export const IDEA_PREFIX = 'Idea · ';
@@ -44,19 +47,50 @@ export function mainOf(project: Pick<Project, 'levels'>, group: Id): Level | und
 export interface AddResult {
   /** Layouts added. */
   added: number;
-  /** Ideas left out because a layout of that name is already on the floor. */
-  already: number;
+  /** Older ideas ("Idea · …") that were removed first. */
+  replaced: number;
   /** Steps of an idea that could not be done on a floor she has changed. */
   skipped: string[];
 }
 
+const isIdeaLayout = (l: Level): boolean => !!l.scheme?.name.startsWith(IDEA_PREFIX);
+
 /**
- * Append every idea as an extra layout of its floor (mutates the project, e.g. inside an immer
- * recipe). Each is built from the floor's main layout. Layouts she has are not touched, and an
- * idea whose name is already on the floor is skipped, so running it twice adds nothing.
+ * Remove every layout whose name starts with "Idea · " (they came from this menu item, perhaps in an earlier
+ * version). A floor that was showing one goes back to its main layout; stairs that led to one lead to what is left.
+ * Never removes the last layout of a floor. Returns how many were removed.
+ */
+export function removeIdeaLayouts(project: Project): number {
+  const groups: Id[] = [];
+  for (const l of project.levels) if (!groups.includes(groupOf(l))) groups.push(groupOf(l));
+  let removed = 0;
+  for (const group of groups) {
+    const opts = optionsOf(project, group);
+    const gone = opts.filter(isIdeaLayout);
+    if (!gone.length) continue;
+    // If everything on the floor is an idea (she made one the main layout), the first stays.
+    const drop = gone.length === opts.length ? gone.slice(1) : gone;
+    if (!drop.length) continue;
+    const ids = new Set(drop.map((l) => l.id));
+    project.levels = project.levels.filter((l) => !ids.has(l.id));
+    const rest = optionsOf(project, group);
+    const keep = rest[0];
+    const active = project.activeSchemes?.[group];
+    if (project.activeSchemes && (!active || ids.has(active))) delete project.activeSchemes[group];
+    for (const lv of project.levels) for (const st of lv.stairs) if (ids.has(st.toLevelId)) st.toLevelId = keep.id;
+    if (rest.length === 1 && !isIdeaLayout(keep)) delete keep.scheme; // back to a plain floor
+    removed += drop.length;
+  }
+  return removed;
+}
+
+/**
+ * Replace the layout ideas: older "Idea · …" layouts are removed, then every idea is appended as an extra
+ * layout of its floor (mutates the project, e.g. inside an immer recipe). Each is built from the floor's
+ * main layout. Layouts she made herself are not touched.
  */
 export function addLayoutIdeas(project: Project): AddResult {
-  const out: AddResult = { added: 0, already: 0, skipped: [] };
+  const out: AddResult = { added: 0, replaced: removeIdeaLayouts(project), skipped: [] };
   const groups: Id[] = [];
   for (const l of project.levels) if (!groups.includes(groupOf(l))) groups.push(groupOf(l));
   for (const group of groups) {
@@ -65,10 +99,6 @@ export function addLayoutIdeas(project: Project): AddResult {
     const kind = floorKindOf(main);
     for (const idea of IDEAS.filter((i) => i.floor === kind)) {
       const name = ideaLayoutName(idea);
-      if (optionsOf(project, group).some((o) => o.scheme?.name === name)) {
-        out.already++;
-        continue;
-      }
       const built = idea.build(JSON.parse(JSON.stringify(main)) as Level);
       out.skipped.push(...built.skipped.map((s) => `${idea.name}: ${s}`));
       // The first extra layout turns a plain floor into "Layout A" plus the idea.

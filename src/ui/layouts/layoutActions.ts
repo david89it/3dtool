@@ -5,8 +5,8 @@
 import type { Project } from '../../model/types';
 import { useStore, currentLevel } from '../../model/store';
 import { deleteOption, duplicateAsOption, groupOf } from '../../model/schemes';
-import { layoutName, makeMainLayout, renameLayout, stepLayout } from '../../model/layouts';
-import { addLayoutIdeas, type AddResult } from '../../model/variants';
+import { layoutName, mainLayout, makeMainLayout, renameLayout, stepLayout } from '../../model/layouts';
+import { addLayoutIdeas, IDEA_PREFIX, type AddResult } from '../../model/variants';
 
 const s = () => useStore.getState();
 
@@ -63,18 +63,32 @@ export function cycleLayout(dir: 1 | -1 = 1): void {
 }
 
 /**
- * "Add Claude's layout ideas": every floor gets ready-made alternative layouts, built from its main
- * layout, as extra layouts in the pill. Nothing she has is changed, and running it again adds only
- * what is missing. One undo step.
+ * "Add Claude's layout ideas": every floor gets a few ready-made alternative layouts, built from its main
+ * layout, as extra layouts in the pill. Older ideas ("Idea · …" from earlier runs) are replaced, and a floor that
+ * was showing one goes back to its main layout first. Layouts she made herself are not touched. One undo step.
  */
 export function addIdeaLayouts(): void {
+  const level = currentLevel();
+  if (level?.scheme?.name.startsWith(IDEA_PREFIX)) {
+    const main = mainLayout(s().project, groupOf(level));
+    if (main && main.id !== level.id && !main.scheme?.name.startsWith(IDEA_PREFIX)) s().setLevel(main.id);
+  }
   let result: AddResult | undefined;
   s().commit("Add Claude's layout ideas", (d) => void (result = addLayoutIdeas(d as Project)));
   if (!result) return;
-  if (result.added === 0) {
-    s().toast('The layout ideas are already in your plan. Flip through them with the layout pill.');
-    return;
+  // The floor on screen may have been one of the removed ideas (only when it was the only one left to keep).
+  const shown = s().project.levels.some((l) => l.id === s().levelId);
+  if (!shown) {
+    const first = s().project.levels[0];
+    if (first) s().setLevel(first.id);
   }
-  const n = result.added;
-  s().toast(`Added ${n} layout idea${n === 1 ? '' : 's'}. Flip through them with the layout pill.`);
+  const { added, replaced } = result;
+  s().toast(ideasToast(added, replaced));
+}
+
+/** What the toast says after the ideas are added: how many were replaced and how many are new. */
+export function ideasToast(added: number, replaced: number): string {
+  const n = `${added} layout idea${added === 1 ? '' : 's'}`;
+  if (replaced > 0) return `Replaced ${replaced} older idea${replaced === 1 ? '' : 's'} with ${n}. Flip through them with the layout pill.`;
+  return `Added ${n}. Flip through them with the layout pill.`;
 }

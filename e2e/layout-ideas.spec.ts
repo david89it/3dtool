@@ -9,6 +9,8 @@ import { CONCEPTS, type InteriorView } from './layout-ideas-concepts';
 // docs/variants/, with an index.json that lists them.
 
 const FLOORS: Record<string, string> = { 'lvl-first': 'first', 'lvl-half': 'half', 'lvl-second': 'second', 'lvl-loft': 'loft' };
+// The small architect set: two on the first floor, one each on the half-landing and the second floor.
+const IDEA_COUNT = 4;
 
 async function freshStart(page: Page) {
   await page.goto('/?notour');
@@ -71,9 +73,9 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
   const before = await page.evaluate(() => JSON.stringify((window as any).__flatplan.store.getState().project.levels.find((l: any) => l.id === 'lvl-first')));
 
   await menuItem(page, "Add Claude's layout ideas");
-  await expect(toastText(page)).toContainText(/Added \d+ layout ideas\. Flip through them with the layout pill\./);
+  await expect(toastText(page)).toContainText(/Added 4 layout ideas\. Flip through them with the layout pill\./);
   const n = (await levelCount(page)) - 5;
-  expect(n).toBeGreaterThanOrEqual(12);
+  expect(n).toBe(IDEA_COUNT);
   expect((await readIdeas(page)).length).toBe(n);
 
   // The main layout of a floor is untouched (apart from being named Layout A).
@@ -83,14 +85,18 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
 
   // The layout pill lists them and can add them too; a second run adds nothing.
   await page.getByTestId('option-switcher').click();
-  await expect(page.getByRole('menuitemradio', { name: /Idea · Open plan with steel beam/ }).or(page.getByRole('menuitemradio', { name: /Idea ·/ }).first())).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: /Idea · Architect · Open plan, glass-brick corner/ })).toBeVisible();
   await page.getByTestId('add-ideas').click();
-  await expect(toastText(page)).toContainText('already in your plan');
+  await expect(toastText(page)).toContainText('Replaced 4 older ideas with 4 layout ideas');
   expect(await levelCount(page)).toBe(5 + n);
 
   // One undo takes them all away; redo brings them back.
+  // Running it again was a step of its own (it replaced the ideas): undo it, then the first run.
+  await page.locator('.undo-group').getByRole('button', { name: /Undo/ }).first().click();
+  expect(await levelCount(page)).toBe(5 + n);
   await page.locator('.undo-group').getByRole('button', { name: /Undo/ }).first().click();
   expect(await levelCount(page)).toBe(5);
+  await page.keyboard.press('Control+Shift+z');
   await page.keyboard.press('Control+Shift+z');
   expect(await levelCount(page)).toBe(5 + n);
 
@@ -108,7 +114,7 @@ test('layout ideas: a picture of every idea: plan, two interior views, overview 
   await page.waitForFunction(() => (window as any).__flatplan?.store.getState().ready);
   await menuItem(page, "Add Claude's layout ideas");
   const ideas = await readIdeas(page);
-  expect(ideas.length).toBeGreaterThanOrEqual(12);
+  expect(ideas.length).toBe(IDEA_COUNT);
   mkdirSync('docs/variants', { recursive: true });
 
   const counters: Record<string, number> = {};
@@ -117,10 +123,9 @@ test('layout ideas: a picture of every idea: plan, two interior views, overview 
   for (const idea of ideas) {
     counters[idea.floor] = (counters[idea.floor] ?? 0) + 1;
     const base = `${idea.floor}-${counters[idea.floor]}-${slug(idea.name)}`;
-    const key = Object.keys(CONCEPTS).filter((k) => k.startsWith(idea.floor + '/'))[counters[idea.floor] - 1];
-    const c = CONCEPTS[key];
+    const c = CONCEPTS[idea.name];
     expect(c, `concept for ${idea.floor} ${idea.name}`).toBeTruthy();
-    const { views: _views, ...text } = c;
+    const { views: _views, floor: _floor, ...text } = c;
     specs.push(c.views);
     index.push({ floor: idea.floor, name: idea.name, summary: idea.summary, ...text, notes: idea.notes, plan: `${base}-plan.png`, views: c.views.map((v, k) => ({ file: `${base}-view${k + 1}.png`, caption: v.caption })), overview: `${base}-floor.png` });
   }

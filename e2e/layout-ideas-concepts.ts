@@ -1,5 +1,6 @@
-// The short concept text for each idea (from docs/variants/concepts.md), keyed by "floor/slug", and
-// the two interior views of each idea.
+// The short concept text for each architect layout (the long version is docs/variants/architect-brief.md),
+// keyed by the layout's name without "Idea · ", and the interior views of each.
+
 /** One interior picture: the eye and the look-at point as [plan x mm, plan y mm, height above the floor mm]; horizontal field of view in degrees. `deploy` puts the wall bed down. */
 export interface InteriorView {
   caption: string;
@@ -10,156 +11,62 @@ export interface InteriorView {
 }
 
 export interface Concept {
-  concept: string;
-  intent: string;
-  wow: string;
-  palette: string;
-  realism: string;
-  views: [InteriorView, InteriorView];
+  floor: 'first' | 'half' | 'second';
+  /** What the space is for after the works. */
+  purpose: string;
+  /** Which walls go, stay or move. */
+  walls: string;
+  /** Rough cost tier and range (guesses, London, before VAT and fees). */
+  cost: string;
+  /** Who has to look at it before work starts. */
+  needs: string;
+  views: InteriorView[];
 }
 
 export const CONCEPTS: Record<string, Concept> = {
-  'first/open-beam': {
-    concept: 'One 7.4 m room from the garden window to the bay; the island and the dining table share one axis.',
-    intent: 'A terrace that feels like a loft: the long view is the luxury, so everything stands against a wall or stays low.',
-    wow: 'Standing at the stair door and seeing island, table, sofa and bay in one sweep.',
-    palette: 'Warm white walls, herringbone oak, forest-green island, off-black beam and woodwork, rust sofa, ochre banquette.',
-    realism: 'Load-bearing wall: steel beam, engineer, Building Control (roughly £4,000 to £9,000). Open kitchen by the escape stair needs a fire strategy. Kitchen £10,000 to £25,000.',
+  'Architect · Open plan, glass-brick corner': {
+    floor: 'first',
+    purpose: 'One long kitchen-and-living room, 7.4 m from the garden window to the bay. Cooking at the back, a dining corner beside the glass-brick wall, the lounge at the front. Serves a Japandi scheme, dining in the living room, or dining in the kitchen.',
+    walls: 'The load-bearing partition comes out for its whole 2.8 m. The stair keeps its fire enclosure: the kitchen door is closed and the wall from y 1450 down, with the stub round the corner, becomes fire-rated glass blocks. The reception door is the one fire door.',
+    cost: '£££: roughly £10,000 to £20,000 for beam, corner post, glass blocks, fire door and making good, before the kitchen itself.',
+    needs: "Structural engineer, Building Control (beam, fire strategy, glass-block rating), landlord's licence.",
     views: [
-      {caption: "From the kitchen end, looking along the room to the bay", eye: [2350, 800, 1600], look: [1900, 7000, 1150], fov: 72},
-      {caption: "From the sofa, back to the island and the garden window", eye: [3400, 6400, 1600], look: [700, 1800, 1000], fov: 75},
+      { caption: 'From the bay: the whole room, kitchen at the far end and the glass corner on the right', eye: [3000, 6500, 1600], look: [1300, 500, 1150], fov: 72 },
+      { caption: 'From the kitchen: the dining corner against the glass-brick wall and the lounge beyond', eye: [500, 900, 1600], look: [2700, 3500, 1150], fov: 78 },
     ],
   },
-  'first/glazed-sliding': {
-    concept: 'Two rooms that become one when the black steel sliding doors open.',
-    intent: 'Keep the cooking smells in their room but let the bay light and the view travel through glass.',
-    wow: 'The kitchen framed in black steel like a picture, seen from the sofa.',
-    palette: 'Black steel, clear glass, sage kitchen with a concrete-look floor, oak and warm white lounge, inky-blue sofa.',
-    realism: 'A 2.5 m opening in a load-bearing wall: beam roughly £3,000 to £7,000, made-to-measure steel doors and screen £4,000 to £9,000.',
+  'Architect · Arched opening, lighter works': {
+    floor: 'first',
+    purpose: 'The lighter alternative: the kitchen stays a room of its own, joined to the lounge by a wide arched opening. Cheaper and easier to approve, less open.',
+    walls: 'A 1.7 m cased opening in the load-bearing partition between two piers. Nothing changes at the stair: both doors onto it become fire doors.',
+    cost: '££: roughly £6,000 to £11,000 for the shorter beam, arch, two fire doors and making good.',
+    needs: "Structural engineer, Building Control, landlord's licence.",
     views: [
-      {caption: "Through the black steel screen, from the lounge into the kitchen", eye: [1300, 5600, 1600], look: [1300, 500, 1150], fov: 65},
-      {caption: "From the kitchen, through the glazed doors to the bay", eye: [1400, 1000, 1600], look: [1700, 6800, 1250], fov: 70},
+      { caption: 'From the lounge, through the opening into the kitchen', eye: [1300, 5600, 1600], look: [1300, 400, 1200], fov: 62 },
+      { caption: 'From the kitchen, back through the opening to the bay', eye: [1400, 900, 1600], look: [1300, 6600, 1100], fov: 66 },
     ],
   },
-  'first/glass-brick': {
-    concept: 'A 1.2 m doorway, a stub of wall for the units, and glass bricks that pass light but not the washing-up.',
-    intent: 'A warm, slightly 1930s flat: privacy for the mess, light for the dark kitchen.',
-    wow: 'The brick panel glowing at the end of the room.',
-    palette: 'Pale stone walls, chevron oak, terracotta accent wall, banquette and sofa, ochre armchair.',
-    realism: 'Smaller opening, lighter lintel or beam: roughly £2,500 to £6,000. Bricks about £600 to £1,500 fitted. Fire and sound ratings to check.',
+  'Architect · Guest WC, shower room, laundry': {
+    floor: 'half',
+    purpose: 'A guest WC where the cupboard was, entered through the door that is already there. The bath goes; a walk-in shower stays in its corner. The washer-dryer is built into a tall cupboard where the old toilet stood.',
+    walls: "The cupboard's back wall moves 300 mm north (a stud wall) so the pan has 600 mm in front. Its landing door stays, widened to 700 mm as a folding pair. Everything else stays.",
+    cost: '££: roughly £8,000 to £14,000 all in, because the shower, drain and wet wall are reused.',
+    needs: 'Plumber (where is the soil stack?), Building Control (new WC, ventilation), a lintel check for the wider door.',
     views: [
-      {caption: "Through the wide doorway, looking into the kitchen with the glass brick wall at the side", eye: [1500, 5500, 1550], look: [1500, 300, 1200], fov: 70},
-      {caption: "From the kitchen, through the doorway to the lounge", eye: [1500, 1200, 1550], look: [1500, 6800, 1100], fov: 70},
+      { caption: 'From the landing door: walk-in shower in its corner, vanity under the window, laundry cupboard', eye: [2500, -1500, 1600], look: [3900, -3200, 1050], fov: 88 },
+      { caption: 'Looking into the guest WC through its door', eye: [2900, -700, 1600], look: [4100, -1150, 850], fov: 80 },
     ],
   },
-  'first/kitchen-bay': {
-    concept: 'Swap the rooms: kitchen and dining in the big bright front room, a deep teal snug at the back.',
-    intent: 'Gatherings want the big room and the best light; a snug wants to be small and dark.',
-    wow: 'The deep teal snug glimpsed through the wide opening.',
-    palette: 'Duck-egg walls, herringbone oak, walnut table, deep teal snug with matching ceiling and woodwork.',
-    realism: 'The biggest plumbing change: new waste and water about 6 m from the stack (may need a pump), a gas run for the hob. Opening roughly £3,000 to £7,000; kitchen move £4,000 to £10,000 extra.',
+  'Architect · Wall bed, wardrobes, stair storage': {
+    floor: 'second',
+    purpose: 'Guest room: a study by day (desk under the window), a double bed at night (vertical wall bed), wardrobes in the chimney alcoves. Bedroom 1: fitted wardrobes and the stair cupboard as panelled storage.',
+    walls: "No wall moves. The stair cupboard's door is widened to a full-width folding pair of panelled leaves. The guest room door stays.",
+    cost: '£: roughly £6,000 to £11,000, mostly joinery (wall bed £1,300 to £3,000, wardrobes, stair storage).',
+    needs: "Joiner; a check of the wall for the bed's fixings; Building Control only for the wider cupboard door.",
     views: [
-      {caption: "From the bay, looking across the dining table to the teal snug", eye: [1900, 7000, 1550], look: [1500, 200, 1100], fov: 72},
-      {caption: "From the snug, looking through the opening to the kitchen and bay", eye: [1400, 1000, 1550], look: [1800, 6500, 1100], fov: 70},
-    ],
-  },
-  'half/closet-wc': {
-    concept: 'A proper guest WC where the cupboard was (the wall moves 300 mm), a big shower behind glass bricks, laundry in a tall cupboard.',
-    intent: 'A toilet needs 1.25 m of depth; the cupboard has 0.99 m, so take a little from the bathroom.',
-    wow: 'Window light glowing through the brick screen over the shower.',
-    palette: 'Eucalyptus walls, grey tile, glass bricks, off-black tapware, a forest-green WC jewel box.',
-    realism: 'Stud walls and a new fall for the waste to the stack: roughly £8,000 to £15,000 all in. Extractor needed.',
-    views: [
-      {caption: "From the doorway: glass-brick shower, vanity and laundry tower", eye: [3000, -1450, 1600], look: [3900, -3300, 1100], fov: 90},
-      {caption: "Looking into the separate WC", eye: [4040, -1450, 1600], look: [4040, -300, 900], fov: 80},
-    ],
-  },
-  'half/bath-alcove': {
-    concept: 'Keep the bath; the cupboard opens as an alcove for the WC; the washer-dryer stands in a tall cupboard.',
-    intent: 'The family bath stays and the toilet simply moves into the old cupboard.',
-    wow: 'A deep bath under the window against plaster-pink walls.',
-    palette: 'Plaster-pink walls, pattern tile floor, warm white woodwork, cream cupboard.',
-    realism: 'Light work if the partition is stud: roughly £6,000 to £12,000. WC stays at the stack end.',
-    views: [
-      {caption: "From the doorway: bath under the window and the tall cupboard", eye: [3000, -1400, 1600], look: [3300, -3500, 1000], fov: 90},
-      {caption: "The WC in the alcove, past the vanity", eye: [3400, -2600, 1600], look: [4000, -500, 800], fov: 75},
-    ],
-  },
-  'half/wet-room': {
-    concept: 'One waterproof room with a level walk-in shower; the old cupboard is a laundry behind folding doors.',
-    intent: 'A small bathroom has no business keeping a shower screen: make the whole room the shower.',
-    wow: 'A slate-blue room with the window lighting the shower.',
-    palette: 'Slate-blue walls, grey tile, white ceiling, off-black fittings, navy vanity.',
-    realism: 'Tanking, a drain and a fall to it: roughly £4,000 to £9,000. Ventilation needed.',
-    views: [
-      {caption: "From the doorway: the walk-in shower, vanity and WC", eye: [2350, -1450, 1550], look: [4000, -3000, 1000], fov: 85},
-      {caption: "The WC and the laundry cupboard doors", eye: [2700, -2400, 1550], look: [4000, -1300, 1000], fov: 85},
-    ],
-  },
-  'second/study-by-day': {
-    concept: 'A wall bed with a desk on its front, shelves in the alcoves, a reading chair.',
-    intent: 'The room is a study 340 days a year and a double bedroom for the weekend.',
-    wow: 'The desk-front bed with the room clear.',
-    palette: 'Sage walls, pale oak, white woodwork, mustard armchair.',
-    realism: 'Wall bed with desk roughly £1,500 to £3,500 fitted; the thin partition needs a solid fixing.',
-    views: [
-      {caption: "Wall bed folded: the room as a study", eye: [400, 2900, 1550], look: [2400, 1200, 1000], fov: 85},
-      {caption: "The wall bed down: the room as a guest bedroom", eye: [400, 2900, 1550], look: [2400, 1200, 1000], fov: 85, deploy: true},
-    ],
-  },
-  'second/morphy-desk': {
-    concept: 'The real Studio MORPHY sideways bed on the wall and a proper desk under the window.',
-    intent: 'A proper workspace and a real guest bed.',
-    wow: 'A walnut desk in the window light.',
-    palette: 'Warm grey walls, oak floor, walnut desk, ochre rug.',
-    realism: 'The bed is about £1,300 plus fitting; needs about 1.1 m clear when down.',
-    views: [
-      {caption: "Morphy bed folded on the wall", eye: [700, 1900, 1550], look: [2800, 1500, 1100], fov: 85},
-      {caption: "Morphy bed down", eye: [700, 1900, 1550], look: [2800, 1500, 1100], fov: 85, deploy: true},
-    ],
-  },
-  'second/glass-brick-light': {
-    concept: 'Glass bricks in the landing wall bring daylight to the dark landing; a pocket door frees the corner for a long-wall wall bed.',
-    intent: 'Share the rear window with the stairs.',
-    wow: 'A glowing brick wall between room and landing.',
-    palette: 'Duck-egg walls, pale oak, terracotta bench, ochre chair.',
-    realism: 'Pocket door needs a stud wall and clear cavity; bricks need a fire and sound rating check.',
-    views: [
-      {caption: "Glass bricks bringing light to the landing wall", eye: [500, 800, 1550], look: [2800, 700, 1300], fov: 80},
-      {caption: "Wall bed down, seen from the window end", eye: [2400, 400, 1550], look: [1200, 3000, 1000], fov: 75, deploy: true},
-    ],
-  },
-  'second/bedroom-suite': {
-    concept: 'The stair cupboard becomes a glass-fronted dressing closet and the chimney alcoves become wardrobes.',
-    intent: 'Use the corners Bedroom 1 wastes.',
-    wow: 'A dusty-rose dressing closet seen through glass.',
-    palette: 'Oat walls, inky-blue bed wall, oatmeal carpet, dusty-rose closet.',
-    realism: 'Check the ceiling height under the loft stair and what the cupboard holds.',
-    views: [
-      {caption: "Bedroom 1: bed wall and the new alcove wardrobes", eye: [3500, 6800, 1550], look: [1800, 3600, 1100], fov: 75},
-      {caption: "The glass-fronted dressing closet", eye: [2200, 6300, 1550], look: [3790, 4000, 1250], fov: 70},
-    ],
-  },
-  'loft/main-suite': {
-    concept: 'A double bed on the party wall, a deep teal shower room in the tall middle strip, low cupboards under the slopes.',
-    intent: 'A hotel-style top floor.',
-    wow: 'The bed under the sloping ceiling.',
-    palette: 'Warm white, pale oak, deep teal bathroom.',
-    realism: 'Speculative: roughly £60,000 to £100,000, subject to ownership of the roof space, planning, Building Regulations.',
-    views: [
-      {caption: "The bed under the sloping ceiling", eye: [2200, 500, 1500], look: [3500, 5500, 1000], fov: 75},
-      {caption: "Back towards the teal shower room", eye: [4000, 6700, 1500], look: [1900, 3300, 800], fov: 70},
-    ],
-  },
-  'loft/studio': {
-    concept: 'Two long desks, a guest sofa bed, storage under the slopes.',
-    intent: 'A studio for two with a spare bed.',
-    wow: 'Two desks under the sloping roof.',
-    palette: 'Pale stone, pale oak, slate-blue sofa bed.',
-    realism: 'Speculative; rooflights would transform it and need planning checks.',
-    views: [
-      {caption: "Two desks under the slope", eye: [3200, 6200, 1500], look: [500, 3300, 800], fov: 70},
-      {caption: "The guest sofa bed under the eaves", eye: [1500, 1800, 1500], look: [4300, 4400, 800], fov: 70},
+      { caption: 'Guest room, wall bed folded: the study by day', eye: [800, 3200, 1550], look: [2300, 1100, 1150], fov: 85 },
+      { caption: 'Guest room, wall bed down: it stops short of the door and the wardrobes', eye: [800, 3200, 1550], look: [2300, 1100, 1000], fov: 85, deploy: true },
+      { caption: 'Bedroom 1: fitted wardrobes and the panelled under-stair storage', eye: [800, 6600, 1550], look: [3900, 4400, 1000], fov: 80 },
     ],
   },
 };

@@ -360,3 +360,27 @@ export function seatRound(b: Builder, cx: number, cy: number, dia: number, n = 4
   ];
   for (const [x, y, rot] of spots.slice(0, n)) b.item('chair-dining', x, y, rot);
 }
+
+/** The x of the vertical wall nearest a point (so a layout follows a wall that has been measured and moved). Falls back to `dflt`. */
+export function verticalWallX(b: Builder, near: [number, number], dflt: number, tol = 250): number {
+  const w = b.wallAt(near, tol);
+  if (!w) return dflt;
+  const [p, q] = wallEnds(b.L, w);
+  return Math.abs(p.x - q.x) < 2 ? Math.round(p.x) : dflt;
+}
+
+/** The y range of the chimney breast on the left wall that lies nearest to `aroundY`, from the breast pieces in the level. Falls back to `dflt`. */
+export function breastRange(L: Level, aroundY: number, dflt: [number, number]): [number, number] {
+  let best: [number, number] | undefined;
+  let bd = Infinity;
+  for (const it of L.items) {
+    if (it.catalogueId !== 'chimney-breast' || it.pos.x > 600) continue;
+    const r: [number, number] = [it.pos.y - it.dims.w / 2, it.pos.y + it.dims.w / 2];
+    const d = Math.abs((r[0] + r[1]) / 2 - aroundY);
+    if (d < bd) {
+      bd = d;
+      best = r;
+    }
+  }
+  return best ? [Math.round(best[0]), Math.round(best[1])] : dflt;
+}
