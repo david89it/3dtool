@@ -118,7 +118,9 @@ export function outline(item: PlacedItem, cat: CatalogueItem, n = 48): Vec2[] {
  * centred on the current footprint (use localToPlan / footprintCentre).
  */
 export function itemParts(item: PlacedItem, cat: CatalogueItem): PrimitivePart[] {
-  const parts = itemPartsAtRest(item, cat);
+  const rest = itemPartsAtRest(item, cat);
+  // EXTENSION: `params.mirror` flips a handed piece across its width (the chaise on the other side).
+  const parts = item.params?.mirror ? rest.map((p) => ({ ...p, pos: [-p.pos[0], p.pos[1], p.pos[2]] as typeof p.pos })) : rest;
   // EXTENSION: `params.lift` raises a piece off the floor by that many millimetres: a speaker on a USM unit, a
   // projector hung from the ceiling, a pull-down screen. Heights, 3D and the floor-obstacle test all follow.
   const lift = item.params?.lift;

@@ -3,7 +3,7 @@ import { CommitInput } from '../budgetFields';
 import { turnSelected } from '../../editor2d/selectionActions';
 
 import type { Change } from './shared';
-export function TurnFields({ item, name, change }: { item: PlacedItem; name: string; change: Change }) {
+export function TurnFields({ item, name, change, handed }: { item: PlacedItem; name: string; change: Change; handed?: string }) {
   return (
     <>
       <div className="field">
@@ -39,6 +39,22 @@ export function TurnFields({ item, name, change }: { item: PlacedItem; name: str
         <button title="Turn 90° right (R)" className="btn" disabled={item.locked} onClick={() => turnSelected(90)} aria-label="Turn 90° clockwise">
           ↻ 90°
         </button>
+        {handed && (
+          <button
+            className="btn"
+            data-testid="item-mirror"
+            disabled={item.locked}
+            title="Mirror the piece, so the chaise is on the other side"
+            onClick={() =>
+              change(`${handed} on ${name}`, (i) => {
+                const { mirror, ...rest } = i.params ?? {};
+                return { ...i, params: mirror ? rest : { ...rest, mirror: 1 } };
+              })
+            }
+          >
+            ⇄ {handed}
+          </button>
+        )}
       </div>
     </>
   );

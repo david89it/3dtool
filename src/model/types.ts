@@ -352,6 +352,9 @@ export interface CatalogueItem {
   // for items whose parts must not simply stretch when resized, such as a
   // bookcase surround whose middle gap must stay the size of the opening.
   builder?: string;
+  // EXTENSION: the piece comes in a left- and a right-handed version (a corner sofa's chaise). The text is the
+  // button that swaps it; a placed piece sets `params.mirror = 1` for the other hand (parts flipped across its width).
+  handed?: string;
   // EXTENSION: a colour (hex) for the item's main body materials (fabric, wood,
   // joinery, cabinet, rug...), set for items made from a description such as
   // "tan leather". A piece's own `finish` still wins. See colors.ts `overrideColor`.

@@ -121,3 +121,16 @@ describe('catalogue', () => {
     expect(isFloorObstacle(newPlacedItem(cat('sofa-3'), { x: 0, y: 0 }), cat('sofa-3'))).toBe(true);
   });
 });
+
+describe('handed pieces', () => {
+  it('a mirrored corner sofa has its chaise on the other side', async () => {
+    const { CATALOGUE } = await import('./items');
+    const cat = CATALOGUE.find((c) => c.id === 'sofa-corner')!;
+    expect(cat.handed).toBeTruthy();
+    const base = newPlacedItem(cat, { x: 0, y: 0 });
+    const a = itemParts(base, cat).map((p) => p.pos[0]);
+    const b = itemParts({ ...base, params: { mirror: 1 } }, cat).map((p) => p.pos[0]);
+    expect(b).toEqual(a.map((x) => -x));
+    expect(Math.max(...a)).toBeGreaterThan(0);
+  });
+});

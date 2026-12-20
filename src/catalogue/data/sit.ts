@@ -128,6 +128,7 @@ export const SIT_ITEMS: CatalogueItem[] = [
     ],
     clearance: [front(450, 600, 'Leg room in front')],
     rules: ['radiator-blocked', 'sofa-tv-distance', 'door-swing', 'walkway'],
+    handed: 'Swap chaise side',
   },
   {
     id: 'chair-dining',

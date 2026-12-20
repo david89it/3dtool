@@ -48,7 +48,7 @@ export function ItemPanel({ level, itemId }: { level: Level; itemId: string }) {
 
       <SizeFields item={item} cat={cat} change={change} name={name} />
 
-      <TurnFields item={item} name={name} change={change} />
+      <TurnFields item={item} name={name} change={change} handed={cat.handed} />
 
       <ItemIssues itemId={itemId} />
 
