@@ -51,9 +51,11 @@ export function FloorTabs({ project }: { project: Project }) {
         {shown.map((l) => {
           const on = groupOf(l) === currentGroup;
           return (
-            <button key={groupOf(l)} className={on ? 'level-tab on' : 'level-tab'} aria-pressed={on} title={`Show ${l.name}`} onClick={() => setLevel(l.id)}>
-              {l.name}
-              {l.scheme && <span className="tab-option"> · {l.scheme.name}</span>}
+            <button key={groupOf(l)} className={on ? 'level-tab on' : 'level-tab'} aria-pressed={on} title={`Show ${label(l)}`} onClick={() => setLevel(l.id)}>
+              <span className="tab-text">
+                <span className="tab-name">{l.name}</span>
+                {l.scheme && <span className="tab-option">&nbsp;· {l.scheme.name}</span>}
+              </span>
             </button>
           );
         })}

@@ -85,6 +85,41 @@ export const SLEEP_ITEMS: CatalogueItem[] = [
     },
   },
   {
+    // The same maker's Studio MORPHY, VERTICAL (upright) fold: the bed folds up lengthwise, so it is
+    // narrow (1450) and tall (1935) when closed. The maker's stated figures for the 135 x 190 black
+    // one: frame 1450 wide, 1935 tall, 400 out when closed, 2050 out when down, GBP 1299, bed base
+    // 204 mm off the floor.
+    id: 'bed-murphy-studio-v',
+    name: 'Studio MORPHY upright bed, black (135 x 190)',
+    aliases: ['wallbed king', 'murphy bed', 'studio morphy', 'vertical wall bed', 'upright murphy bed', 'black wall bed', 'morphy vertical'],
+    category: 'sleep',
+    defaultDims: { w: 1450, d: 400, h: 1935 },
+    resizable: {},
+    mount: 'floor',
+    geometry: [slab(0, 0, 0, 1450, 1935, 400, 'dark'), slab(0, 60, 185, 1350, 1815, 30, 'dark')],
+    states: {
+      folded: { dims: { w: 1450, d: 400, h: 1935 }, geometry: [slab(0, 0, 0, 1450, 1935, 400, 'dark'), slab(0, 60, 185, 1350, 1815, 30, 'dark')] },
+      deployed: {
+        dims: { w: 1450, d: 2050, h: 1935 },
+        geometry: [
+          slab(0, 0, -825, 1450, 1935, 400, 'dark'), // the frame stays on the wall
+          slab(0, 204, 75, 1400, 100, 1900, 'dark'), // the bed base, 204 mm off the floor
+          slab(0, 304, 75, 1350, 200, 1880, 'linen'),
+          slab(0, 504, -700, 1100, 110, 380, 'white'),
+          ...[-1, 1].map((sx) => slab(sx * 650, 0, 980, 40, 204, 40, 'dark')), // legs at the foot
+        ],
+      },
+    },
+    clearance: [front(1500, 2100, 'The bed folds down here: keep it clear', 'deploy')],
+    rules: ['murphy-deploy', 'door-swing', 'loft-headroom'],
+    price: 1299,
+    source: {
+      kind: 'link',
+      url: 'https://www.wallbedking.co.uk/en/products/beds/studio-morphy-bed?size=135x190&format=vertical&color=black',
+      sizeConfidence: 'stated',
+    },
+  },
+  {
     // A wall bed whose front carries a desk shelf at 750 mm that stays level as the bed comes down
     // (the classic desk-front wall bed). The sizes are a typical guess, not one maker's figures.
     id: 'bed-murphy-desk',

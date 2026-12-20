@@ -133,6 +133,20 @@ export function duplicateAsOption(project: Project, levelId: Id): Id | null {
   return copy.id;
 }
 
+/**
+ * Add a ready-made level as a further option of `group` (mutates the project). The option
+ * that is showing stays showing. Returns the new level's id. Floors that had no option yet
+ * get named "Layout A", like `duplicateAsOption` does.
+ */
+export function addLevelAsOption(project: Project, group: Id, level: Level, name: string): Id {
+  const opts = optionsOf(project, group);
+  for (const o of opts) if (!o.scheme) o.scheme = { group, name: nextOptionName(opts) };
+  const added: Level = { ...level, id: uid('lvl'), scheme: { group, name } };
+  const last = opts.length ? project.levels.indexOf(opts[opts.length - 1]) : project.levels.length - 1;
+  project.levels.splice(last + 1, 0, added);
+  return added.id;
+}
+
 /** Delete an option (never the last one of a floor). Returns the option now active. */
 export function deleteOption(project: Project, levelId: Id): Id | null {
   const l = project.levels.find((x) => x.id === levelId);

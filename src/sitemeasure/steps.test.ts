@@ -26,7 +26,7 @@ describe('site measure steps', () => {
     expect(views.some((v) => /^Kitchen: .*wall.*inside length\?$/.test(v.question))).toBe(true);
     expect(views.some((v) => /^Wall between Kitchen and Reception/.test(v.question))).toBe(true);
     expect(views.some((v) => v.question === 'First floor: ceiling height?')).toBe(true);
-    expect(views.some((v) => v.question === 'Dimensions unknown, measure on site.')).toBe(true);
+    expect(views.some((v) => /^Estimated from the agent's floor plan\. Measure\./.test(v.question))).toBe(true);
     for (const v of views) expect(v.question).not.toMatch(/node|edge|mesh|undefined/i);
   });
 

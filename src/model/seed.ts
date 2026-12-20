@@ -13,11 +13,18 @@
 
 import type { Id, Level, Project, Vec2 } from './types';
 import { findWallNear } from '../geometry/wallGraph';
-import { DEFAULT_KNEE, DEFAULT_PITCH } from '../geometry/roof';
+import { DEFAULT_PITCH } from '../geometry/roof';
 import { uid } from './ids';
-import { chimneyBreast, chimneyItem, emptyLevel, marker, nameRooms, opening, wall } from './seedBuild';
+import { chimneyBreast, chimneyBreastAtWall, chimneyItem, emptyLevel, marker, nameRooms, opening, wall } from './seedBuild';
 
 export const SEED_SCALE_MM_PER_PX = 12.18;
+
+/**
+ * Bumped whenever the seed changes in a way saved plans should hear about.
+ * 2: the loft is measured off the agent's floor plan (see seedRefresh.ts).
+ * 3: the owner's own measurements of the first, half-landing and second floors.
+ */
+export const SEED_REVISION = 3;
 
 export const LEVEL_IDS = {
   ground: 'lvl-ground',
@@ -64,8 +71,13 @@ function groundFloor(): Level {
   return L;
 }
 
-function firstFloor(): Level {
-  const L = emptyLevel(LEVEL_IDS.first, 'First floor', 2950, 2700);
+// `measured` false gives the floor as the plan had it before the owner measured it (see
+// seedRefresh.ts, which compares saved floors against it). Measured: first floor ceiling 2.6 m
+// and reception chimney breast y 4520 to 5800; half-landing utility cupboard 1.10 m wide
+// (left wall x 3370) with a 2.20 m ceiling; second floor landing wall x 2770, bedroom 2
+// chimney breast y 1000 to 2350 and bedroom 1 chimney breast y 4380 to 6020.
+function firstFloor(measured: boolean): Level {
+  const L = emptyLevel(LEVEL_IDS.first, 'First floor', 2950, measured ? 2600 : 2700);
   // Envelope
   wall(L, [-115, -165], [2860, -165], 'external');
   wall(L, [-115, -165], [-115, 7065], 'party');
@@ -85,9 +97,10 @@ function firstFloor(): Level {
   wall(L, [3500, 3370], [3500, 3790], 'internal');
   wall(L, [3500, 3790], [4635, 3790], 'internal');
   chimneyBreast(L, 1010, 2630);
-  chimneyBreast(L, 4390, 6020);
+  const [rb0, rb1] = measured ? [4520, 5800] : [4390, 6020];
+  chimneyBreast(L, rb0, rb1);
   chimneyItem(L, 1010, 2630);
-  chimneyItem(L, 4390, 6020);
+  chimneyItem(L, rb0, rb1);
 
   opening(L, 'window', [605, -165], [1605, -165], { sill: 900, height: 1500 });
   opening(L, 'door', [2860, 2550], [2860, 3300], { into: [2400, 3000], hinge: 'q' });
@@ -124,25 +137,33 @@ function firstFloor(): Level {
     },
   );
   marker(L, [450, 1820], 'Chimney breast: depth estimated at 32 cm. Measure.');
-  marker(L, [450, 5200], 'Chimney breast: depth estimated at 32 cm. Measure.');
+  marker(
+    L,
+    [450, 5200],
+    measured
+      ? 'Chimney breast: 4.52 to 5.80 m from the rear wall, set by the owner (alcoves about 1.10 m each, the owner is unsure). Depth estimated at 32 cm. Measure.'
+      : 'Chimney breast: depth estimated at 32 cm. Measure.',
+  );
+  if (measured) marker(L, [2000, 300], 'Ceiling height 2.6 m: measured by owner.');
   marker(L, [4300, 4700], 'Radiator: photos show one on this wall. Measure position and width.');
   marker(L, [2300, 2200], 'Radiator: photos show one by the table, next to a door. Measure.');
   marker(L, [1810, 6700], 'Bay and window widths, sill heights: estimated. Measure.');
   return L;
 }
 
-function halfLanding(): Level {
+function halfLanding(measured: boolean): Level {
   const L = emptyLevel(LEVEL_IDS.half, 'Half-landing', 4425, 2400);
   // Rear outrigger: bathroom, cupboard and the door down to the garden.
   wall(L, [2105, -3648], [4635, -3648], 'external');
   wall(L, [2105, -3648], [2105, -165], 'external');
   wall(L, [4635, -3648], [4635, -165], 'party');
   wall(L, [2105, -1255], [4635, -1255], 'internal');
-  wall(L, [3507, -1255], [3507, -165], 'internal');
-  wall(L, [3507, -165], [4635, -165], 'internal');
+  const cx = measured ? 3370 : 3507; // left wall of the utility cupboard
+  wall(L, [cx, -1255], [cx, -165], 'internal');
+  wall(L, [cx, -165], [4635, -165], 'internal');
   opening(L, 'window', [2685, -3648], [3785, -3648], { sill: 1100, height: 1100 });
   opening(L, 'door', [2290, -1255], [3040, -1255], { into: [2700, -2000], hinge: 'p' });
-  opening(L, 'door', [3507, -950], [3507, -350], { into: [4000, -700], hinge: 'p' });
+  opening(L, 'door', [cx, -950], [cx, -350], { into: [4000, -700], hinge: 'p' });
   opening(L, 'door', [2105, -1150], [2105, -360], { into: [2700, -700], hinge: 'p' });
   nameRooms(L, [
     { at: [3400, -2400], name: 'Bathroom' },
@@ -169,32 +190,38 @@ function halfLanding(): Level {
     },
   );
   marker(L, [2400, -760], 'Door to the stairs down to the shared garden.');
+  // The bath runs along the right (party) wall; its taps and shower are at the bottom-right end of
+  // the bathroom, near (4400, -1400), next to the utility cupboard. That is the shower position to keep.
+  if (measured) marker(L, [4070, -700], 'Utility cupboard: 1.10 m wide and 2.20 m to the ceiling (lower than the rest): measured by owner.');
   marker(L, [3400, -1800], 'Radiator / towel rail: position unknown. Measure.');
   return L;
 }
 
-function secondFloor(): Level {
+function secondFloor(measured: boolean): Level {
   const L = emptyLevel(LEVEL_IDS.second, 'Second floor', 5900, 2600);
   wall(L, [-115, -165], [4635, -165], 'external');
   wall(L, [-115, 7065], [4635, 7065], 'external');
   wall(L, [-115, -165], [-115, 7065], 'party');
   wall(L, [4635, -165], [4635, 7065], 'party');
-  wall(L, [2860, -165], [2860, 3400], 'internal');
+  const lw = measured ? 2770 : 2860; // the wall between bedroom 2 and the landing
+  wall(L, [lw, -165], [lw, 3400], 'internal');
   wall(L, [-115, 3400], [3790, 3400], 'internal');
   // Cupboard under the loft stair, opening into bedroom 1
   wall(L, [3790, 3094], [3790, 4580], 'internal');
   wall(L, [3790, 3094], [4635, 3094], 'internal');
   wall(L, [3790, 4580], [4635, 4580], 'internal');
-  chimneyBreast(L, 1010, 2620);
-  chimneyBreast(L, 4480, 5870);
-  chimneyItem(L, 1010, 2620);
-  chimneyItem(L, 4480, 5870);
+  const [b20, b21] = measured ? [1000, 2350] : [1010, 2620];
+  const [b10, b11] = measured ? [4380, 6020] : [4480, 5870];
+  chimneyBreast(L, b20, b21);
+  chimneyBreast(L, b10, b11);
+  chimneyItem(L, b20, b21);
+  chimneyItem(L, b10, b11);
 
   opening(L, 'window', [605, -165], [1605, -165], { sill: 800, height: 1500 });
   opening(L, 'window', [3215, -165], [4205, -165], { sill: 800, height: 1500 });
   opening(L, 'window', [605, 7065], [1605, 7065], { sill: 800, height: 1500 });
   opening(L, 'window', [3055, 7065], [4055, 7065], { sill: 800, height: 1500 });
-  opening(L, 'door', [2860, 2550], [2860, 3300], { into: [2400, 3000], hinge: 'q' });
+  opening(L, 'door', [lw, 2550], [lw, 3300], { into: [2400, 3000], hinge: 'q' });
   opening(L, 'door', [2990, 3400], [3740, 3400], { into: [3300, 3900], hinge: 'p' });
   opening(L, 'door', [3940, 4580], [4540, 4580], { into: [4200, 5000], hinge: 'q' });
 
@@ -224,51 +251,94 @@ function secondFloor(): Level {
       direction: 'up',
     },
   );
-  marker(L, [450, 1810], 'Chimney breast: depth estimated at 32 cm. Measure.');
-  marker(L, [450, 5180], 'Chimney breast: depth estimated at 32 cm. Measure.');
+  marker(
+    L,
+    [450, 1810],
+    measured
+      ? 'Chimney breast: 32 cm deep, 1.00 to 2.35 m from the rear wall, alcoves 1.00 m each side: measured by owner. The landing wall is 2.40 m from its face.'
+      : 'Chimney breast: depth estimated at 32 cm. Measure.',
+  );
+  marker(
+    L,
+    [450, 5180],
+    measured
+      ? 'Chimney breast: 4.38 to 6.02 m (1.64 m long) set by the owner, alcoves about 0.93 m (the owner is unsure). Depth estimated at 32 cm. Measure.'
+      : 'Chimney breast: depth estimated at 32 cm. Measure.',
+  );
   marker(L, [1100, 300], 'Radiator under the window (from photos). Measure width.');
   return L;
 }
 
-function loft(): Level {
-  const L = emptyLevel(LEVEL_IDS.loft, 'Loft', 8800, 2200);
-  // Not measured yet: the walls are copied from the floor below, so the loft fills the same
-  // footprint. The ridge is guessed to run along the street (front to back slopes).
-  wall(L, [-115, -165], [4635, -165], 'external');
-  wall(L, [4635, -165], [4635, 7065], 'party');
-  wall(L, [4635, 7065], [-115, 7065], 'external');
-  wall(L, [-115, 7065], [-115, -165], 'party');
-  nameRooms(L, [{ at: [2260, 3400], name: 'Loft' }]);
+/**
+ * The loft as measured off the agent's floor plan (scaled against the labelled second floor).
+ * Only the usable part of the loft is drawn: the rest of the house depth is eaves and roof void.
+ * Plan x is the same as the floors below (party wall to party wall). The room is about 3.10 m deep
+ * (y 1580 to 4680 inside), and its right-hand front corner sits over the stair and the bedroom 1
+ * cupboard on the second floor.
+ */
+export function buildLoft(): Level {
+  const L = emptyLevel(LEVEL_IDS.loft, 'Loft', 8800, 2050);
+  const BACK = 1415; // wall centrelines: inside faces are 1580 and 4680
+  const FRONT = 4845;
+  wall(L, [-115, BACK], [4635, BACK], 'external');
+  wall(L, [4635, BACK], [4635, FRONT], 'party');
+  wall(L, [4635, FRONT], [-115, FRONT], 'external');
+  wall(L, [-115, FRONT], [-115, BACK], 'party');
+  // Two chimney breasts on the left party wall (same side as the chimneys below), 40 cm deep.
+  chimneyBreastAtWall(L, BACK, 2380, 400);
+  chimneyBreastAtWall(L, FRONT, 4080, 400);
+  chimneyItem(L, 1580, 2380, 400);
+  chimneyItem(L, 4080, 4680, 400);
+  // Stair enclosure in the right-hand front corner, about 1.40 m x 2.40 m inside, with a door
+  // in its left partition near the back end.
+  wall(L, [3070, 2280], [4635, 2280], 'internal');
+  wall(L, [3070, 2280], [3070, FRONT], 'internal');
+  opening(L, 'door', [3070, 2380], [3070, 3130], { into: [2500, 2750], hinge: 'q' });
+  nameRooms(L, [
+    { at: [1900, 3300], name: 'Loft' },
+    { at: [3900, 3500], name: 'Stair' },
+  ]);
   const room = L.rooms.find((r) => r.name === 'Loft');
-  const back = findWallNear(L, { x: 2000, y: -165 }, 5)?.wall;
-  const front = findWallNear(L, { x: 2000, y: 7065 }, 5)?.wall;
+  const back = findWallNear(L, { x: 2000, y: BACK }, 5)?.wall;
+  const front = findWallNear(L, { x: 2000, y: FRONT }, 5)?.wall;
   if (room && back && front) {
-    room.slopes = [back, front].map((w) => ({ id: uid('sl'), wallId: w.id, kneeHeight: DEFAULT_KNEE, pitchDeg: DEFAULT_PITCH, estimated: ['knee', 'pitch'] }));
+    // The roof comes down to a knee wall at the front and back; the flat ceiling is the highest point.
+    room.slopes = [back, front].map((w) => ({ id: uid('sl'), wallId: w.id, kneeHeight: 1000, pitchDeg: DEFAULT_PITCH, estimated: ['knee', 'pitch'] }));
   }
-  // The stair up from the second floor arrives here (same place, other end).
+  // The stair up from the second floor arrives here, over the bedroom 1 cupboard.
   L.stairs.push({
     id: uid('s'),
-    pos: { x: 3330, y: 2300 },
+    pos: { x: 4130, y: 3500 },
     rotationDeg: -90,
     width: 700,
-    length: 1300,
+    length: 2300,
     toLevelId: LEVEL_IDS.second,
     direction: 'down',
   });
-  marker(L, [2260, 3400], 'Dimensions unknown, measure on site.');
-  marker(L, [2260, 3800], 'Loft walls are copied from the floor below. Measure the room.');
-  marker(L, [2260, 500], 'Roof slope, back wall: knee-wall height (about 90 cm) and pitch (about 35 degrees) are estimated. Measure both.');
-  marker(L, [2260, 6400], 'Roof slope, front wall: knee-wall height (about 90 cm) and pitch (about 35 degrees) are estimated. Measure both.');
-  marker(L, [2260, 3000], 'Flat ceiling height (about 2.2 m) between the slopes: estimated. Measure.');
+  marker(L, [1900, 3900], "Estimated from the agent's floor plan. Measure. Room about 4.4 m wide by 3.1 m deep inside (about 13.5 m²); the rest of the house depth is eaves and roof void.");
+  marker(L, [250, 2000], "Estimated from the agent's floor plan. Measure. Chimney breast about 40 cm deep and 80 cm wide, starting at the back wall.");
+  marker(L, [250, 4400], "Estimated from the agent's floor plan. Measure. Chimney breast about 40 cm deep and 60 cm wide, ending at the front wall.");
+  marker(L, [3900, 3000], "Estimated from the agent's floor plan. Measure. Stair enclosure about 1.4 m wide by 2.4 m deep, with a door on its left side near the back. It sits over the bedroom 1 cupboard.");
+  marker(L, [1900, 3000], "Estimated from the agent's floor plan. Measure. Roof window about 1.35 m x 0.85 m, roughly central (not drawn).");
+  marker(L, [1900, 2600], 'Headroom: highest ceiling point about 2.05 m (owner says 2.0 to 2.1 m). Measure it, and measure where the slope starts at the front and back (knee-wall height about 1.0 m is a guess).');
   return L;
+}
+
+/** One floor of the plan; `measured` false is the older version (used to spot unedited saved floors). */
+export function buildSeedLevel(id: string, measured = true): Level {
+  if (id === LEVEL_IDS.first) return firstFloor(measured);
+  if (id === LEVEL_IDS.half) return halfLanding(measured);
+  if (id === LEVEL_IDS.second) return secondFloor(measured);
+  throw new Error(`No measured version of ${id}`);
 }
 
 export function buildSeedProject(): Project {
   return {
     version: 1,
     name: '18B Balmore Street',
-    levels: [groundFloor(), firstFloor(), halfLanding(), secondFloor(), loft()],
+    levels: [groundFloor(), firstFloor(true), halfLanding(true), secondFloor(true), buildLoft()],
     catalogueOverrides: [],
+    seedRevision: SEED_REVISION,
   };
 }
 

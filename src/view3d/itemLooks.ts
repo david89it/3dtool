@@ -20,6 +20,7 @@ export const CATEGORY_LOOK: Partial<Record<CatalogueItem['category'], Swap>> = {
   bath: { metal: 'brushed', white: 'joinery' },
   lighting: { metal: 'brass', dark: 'blackmetal' },
   utility: { metal: 'brushed' },
+  av: { metal: 'brushed', wood: 'walnut' },
 };
 
 /** Swaps for single pieces, on top of their kind's. */

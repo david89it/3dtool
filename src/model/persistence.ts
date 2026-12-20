@@ -46,12 +46,21 @@ export async function loadForBoot(createStart: () => Promise<Project>, retryDela
   }
   const notices: BootResult['notices'] = [];
   switch (r.status) {
-    case 'ok':
+    case 'ok': {
       markSaved(r.project);
+      let project = r.project;
+      if (import.meta.env.VITE_PUBLIC_BUILD !== '1') {
+        // The owners' plan takes updates to the starting plan (never in the public build).
+        const { refreshSeed } = await import('./seedRefresh');
+        const res = refreshSeed(project);
+        project = res.project;
+        for (const n of res.notices) notices.push({ text: n, tone: 'info' });
+      }
       if (r.repairs.length > 0) {
         notices.push({ text: `Some damaged parts of your saved plan were left out: ${r.repairs.join(', ')}.`, tone: 'warn' });
       }
-      return { project: r.project, notices };
+      return { project, notices };
+    }
     case 'none':
       return { project: await createStart(), notices };
     case 'unusable':

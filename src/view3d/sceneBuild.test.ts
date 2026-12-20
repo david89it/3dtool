@@ -118,9 +118,9 @@ describe('paint, ceiling and woodwork in the 3D build', () => {
       const { scene } = loftScene();
       const ceil = scene.meshes.filter((m) => m.key.startsWith('ceiling:'));
       expect(ceil.filter((m) => m.key.includes(':slope'))).toHaveLength(2);
-      expect(ceil.length).toBe(3);
+      expect(ceil.length).toBe(4); // the loft's flat part, two slopes, and the stair box's flat ceiling
       for (const c of ceil) expect(avgNormalY(c.geometry)).toBeLessThan(0);
-      // The tilted planes start at the knee height and end at the 2.2 m flat ceiling.
+      // The tilted planes start at the knee height and end at the 2.05 m flat ceiling.
       const heights = ceil
         .filter((m) => m.key.includes(':slope'))
         .map((m) => {
@@ -128,9 +128,9 @@ describe('paint, ceiling and woodwork in the 3D build', () => {
           return [m.geometry.boundingBox!.min.y, m.geometry.boundingBox!.max.y];
         });
       for (const [lo, hi] of heights) {
-        expect(lo).toBeGreaterThan(8.8 + 0.85);
-        expect(lo).toBeLessThan(8.8 + 0.95);
-        expect(hi).toBeCloseTo(8.8 + 2.2, 2);
+        expect(lo).toBeGreaterThan(8.8 + 0.95);
+        expect(lo).toBeLessThan(8.8 + 1.05);
+        expect(hi).toBeCloseTo(8.8 + 2.05, 2);
       }
     });
 
@@ -145,20 +145,20 @@ describe('paint, ceiling and woodwork in the 3D build', () => {
         const z = pos.getZ(i);
         const y = pos.getY(i) - loft.elevation / 1000;
         if (Math.abs(x) < 0.2 || Math.abs(x - 4.52) < 0.2) {
-          if (z < -0.1) nearBack = Math.max(nearBack, y);
-          if (z > 1.5 && z < 5.3) mid = Math.max(mid, y);
+          if (z > 1.3 && z < 1.7) nearBack = Math.max(nearBack, y);
+          if (z > 2.6 && z < 3.8) mid = Math.max(mid, y);
         }
       }
       expect(nearBack).toBeLessThan(1.0);
-      expect(mid).toBeCloseTo(2.2, 2);
+      expect(mid).toBeCloseTo(2.05, 2);
     });
 
     it('still builds with a window under the slope, a one-slope room and the cut-away view', () => {
       const { p, loft } = loftScene();
       const y = (id: string) => loft.nodes.find((n) => n.id === id)!.pos.y;
-      const front = loft.walls.find((w) => y(w.a) === 7065 && y(w.b) === 7065)!;
-      front.openings.push({ id: 'ow', type: 'window', offset: 1500, width: 1000, height: 1500, sill: 800 }); // reaches above the 900 mm knee
-      loft.rooms[0].slopes!.pop();
+      const front = loft.walls.find((w) => y(w.a) === 4845 && y(w.b) === 4845)!;
+      front.openings.push({ id: 'ow', type: 'window', offset: 1500, width: 1000, height: 1500, sill: 800 }); // reaches above the 1 m knee
+      loft.rooms.find((r) => r.name === 'Loft')!.slopes!.pop();
       expect(() => buildLevel(loft, p)).not.toThrow();
       expect(() => buildLevel(loft, p, { cutHeight: 1200 })).not.toThrow();
     });

@@ -267,6 +267,7 @@ export function repairProject(x: unknown): RepairResult {
       if (!sameJson(clean, p.activeSchemes)) p.activeSchemes = clean;
     }
   }
+  if (p.seedRevision !== undefined && !num(p.seedRevision)) delete p.seedRevision;
   if (p.schemes !== undefined && !Array.isArray(p.schemes)) delete p.schemes;
   if (p.moodboards !== undefined && !Array.isArray(p.moodboards)) delete p.moodboards;
   if (p.costSettings !== undefined && !isObj(p.costSettings)) delete p.costSettings;
