@@ -11,7 +11,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { boxProjectUVs } from './uvProject';
 import { rugLifts } from './rugStack';
 import { flatPolygon, islandsIn, thresholdFloors } from './flatGeometry';
-import type { Level, Opening, Project, Vec2, Wall } from '../model/types';
+import type { HeadShape, Level, Opening, Project, Vec2, Wall } from '../model/types';
 import { computeJoints } from '../geometry/joints';
 import { detectRooms, type DetectedRoom } from '../geometry/rooms';
 import type { WallOutline } from '../geometry/joints';
@@ -22,6 +22,7 @@ import { wallDir, wallEndExtensions, wallProfile, type WallProfile } from './wal
 import { ceilingMaterialFor, floorSurface, glassBlockMaterial, tintedMaterial, tokenMaterial, wallMaterial, woodworkMaterial } from './materials';
 import { partMaterialKey } from './itemLooks';
 import { leafParts } from './doorLeaves';
+import { headCurve, offsetCurve } from '../geometry/openingHead';
 import { doorLayout, doorStyleOf, isGlazed } from '../geometry/doorStyles';
 import { screenCells, SCREEN_BAR } from '../geometry/glazedScreen';
 import { defaultFloorId, wallFaceFinishId, woodworkHex } from './finishes';
@@ -133,8 +134,13 @@ function profileShapes(profile: WallProfile, cut: boolean, top?: TopFn): { shape
       if (through.includes(h) || h.u0 < a + 1 || h.u1 > b - 1) continue;
       const path = new THREE.Path();
       path.moveTo(h.u0 * MM, h.v0 * MM);
-      path.lineTo(h.u0 * MM, h.v1 * MM);
-      path.lineTo(h.u1 * MM, h.v1 * MM);
+      if (h.head) {
+        // Curved head: up the left reveal to the springing, over the curve, down the right.
+        for (const p of headCurve(h.head.shape, h.u1 - h.u0, h.v1 - h.head.rise, h.head.rise, 28)) path.lineTo((h.u0 + p.u) * MM, p.v * MM);
+      } else {
+        path.lineTo(h.u0 * MM, h.v1 * MM);
+        path.lineTo(h.u1 * MM, h.v1 * MM);
+      }
       path.lineTo(h.u1 * MM, h.v0 * MM);
       path.closePath();
       shape.holes.push(path);
@@ -142,6 +148,21 @@ function profileShapes(profile: WallProfile, cut: boolean, top?: TopFn): { shape
     return shape;
   });
   return { shapes, sills };
+}
+
+/** A flat piece (u along the wall, v up) given as a closed outline in the wall frame, thickness n0..n1. */
+function wallOutlinePiece(basis: THREE.Matrix4, pts: { u: number; v: number }[], n0: number, n1: number): THREE.BufferGeometry {
+  const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p.u * MM, p.v * MM)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: (n1 - n0) * MM, bevelEnabled: false, curveSegments: 1 });
+  g.translate(0, 0, n0 * MM);
+  g.applyMatrix4(basis);
+  return g;
+}
+
+/** The curved head of a hole in absolute wall coordinates, left springing to right springing. */
+function holeCurve(h: { u0: number; u1: number; v1: number; head?: { shape: HeadShape; rise: number } }): { u: number; v: number }[] {
+  const head = h.head!;
+  return headCurve(head.shape, h.u1 - h.u0, h.v1 - head.rise, head.rise, 28).map((p) => ({ u: h.u0 + p.u, v: p.v }));
 }
 
 /** The hinged door leaf, placed exactly as the 2D plan draws its swing. */
@@ -248,7 +269,11 @@ function wallMeshes(
       return [(u0: number, u1: number) => lowestBetween(full, u0, u1)];
     });
     profile.holes = profile.holes
-      .map((h) => ({ ...h, v1: Math.min(h.v1, ...lows.map((f) => f(h.u0, h.u1) - 30)) }))
+      .map((h) => {
+        const v1 = Math.min(h.v1, ...lows.map((f) => f(h.u0, h.u1) - 30));
+        // A head squashed by the slope goes square.
+        return v1 < h.v1 ? { ...h, v1, head: undefined } : h;
+      })
       .filter((h) => h.v1 - h.v0 > 150);
   }
   const base = profileShapes(profile, cut);
@@ -311,9 +336,22 @@ function wallMeshes(
       continue;
     }
     if (o.type === 'window' || o.type === 'bayWindow') {
-      push(out, 'token:glass', wallBox(basis, hole.u0, hole.u1, hole.v0, hole.v1, -6, 6));
       const f = 45;
       const depth = Math.min(70, half * 2);
+      if (hole.head) {
+        // Arched window: glass and frame follow the curve.
+        const curve = holeCurve(hole);
+        const sp = hole.v1 - hole.head.rise;
+        push(out, 'token:glass', wallOutlinePiece(basis, [{ u: hole.u0, v: hole.v0 }, { u: hole.u1, v: hole.v0 }, ...curve.slice().reverse()], -6, 6));
+        push(out, openingWood, wallBox(basis, hole.u0, hole.u1, hole.v0, hole.v0 + f, -depth / 2, depth / 2));
+        push(out, openingWood, wallBox(basis, hole.u0, hole.u0 + f, hole.v0, sp + 1, -depth / 2, depth / 2));
+        push(out, openingWood, wallBox(basis, hole.u1 - f, hole.u1, hole.v0, sp + 1, -depth / 2, depth / 2));
+        push(out, openingWood, wallOutlinePiece(basis, [...curve, ...offsetCurve(curve, -f).reverse()], -depth / 2, depth / 2));
+        const mid = (hole.v0 + sp) / 2;
+        push(out, openingWood, wallBox(basis, hole.u0, hole.u1, mid - 20, mid + 20, -depth / 2, depth / 2));
+        continue;
+      }
+      push(out, 'token:glass', wallBox(basis, hole.u0, hole.u1, hole.v0, hole.v1, -6, 6));
       push(out, openingWood, wallBox(basis, hole.u0, hole.u1, hole.v0, hole.v0 + f, -depth / 2, depth / 2));
       push(out, openingWood, wallBox(basis, hole.u0, hole.u1, hole.v1 - f, hole.v1, -depth / 2, depth / 2));
       push(out, openingWood, wallBox(basis, hole.u0, hole.u0 + f, hole.v0, hole.v1, -depth / 2, depth / 2));
@@ -324,7 +362,9 @@ function wallMeshes(
       const leafWood = woodworkHex(sideRooms.L?.room) ?? woodworkHex(sideRooms.R?.room);
       const slabKey = leafWood ? openingWood : 'token:door';
       const style = doorStyleOf(o);
-      const parts = style === 'hinged' ? { ...doorLeaf(o, a, d, half, level.elevation), track: [] as THREE.BufferGeometry[] } : styledLeaves(o, wall, length, height, basis);
+      // Under an arched head the leaf stops at the springing and the curve above it is a fanlight.
+      const leafO = hole.head ? { ...o, height: hole.v1 - hole.head.rise - o.sill } : o;
+      const parts = style === 'hinged' ? { ...doorLeaf(leafO, a, d, half, level.elevation), track: [] as THREE.BufferGeometry[] } : styledLeaves(leafO, wall, length, height, basis);
       for (const g of parts.slab) push(out, slabKey, g);
       for (const g of parts.frame) push(out, 'token:steel', g);
       for (const g of parts.glass) push(out, 'token:doorGlass', g);
@@ -336,9 +376,25 @@ function wallMeshes(
         [half, half + t],
         [-half - t, -half],
       ]) {
+        if (hole.head) {
+          // The architrave follows the curve: two straight legs, then a band round the head.
+          const curve = holeCurve(hole);
+          const sp = hole.v1 - hole.head.rise;
+          push(out, openingWood, wallBox(basis, hole.u0 - w, hole.u0, 0, sp, n0, n1));
+          push(out, openingWood, wallBox(basis, hole.u1, hole.u1 + w, 0, sp, n0, n1));
+          push(out, openingWood, wallOutlinePiece(basis, [...curve, ...offsetCurve(curve, w).reverse()], n0, n1));
+          continue;
+        }
         push(out, openingWood, wallBox(basis, hole.u0 - w, hole.u0, 0, hole.v1 + w, n0, n1));
         push(out, openingWood, wallBox(basis, hole.u1, hole.u1 + w, 0, hole.v1 + w, n0, n1));
         push(out, openingWood, wallBox(basis, hole.u0, hole.u1, hole.v1, hole.v1 + w, n0, n1));
+      }
+      if (hole.head) {
+        // Fanlight: a pane of glass in the curved part above the leaf.
+        const curve = holeCurve(hole);
+        const sp = hole.v1 - hole.head.rise;
+        push(out, 'token:doorGlass', wallOutlinePiece(basis, [{ u: hole.u0, v: sp }, { u: hole.u1, v: sp }, ...curve.slice().reverse()], -4, 4));
+        push(out, openingWood, wallBox(basis, hole.u0, hole.u1, sp - 20, sp + 20, -25, 25));
       }
     }
   }

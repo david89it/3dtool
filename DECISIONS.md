@@ -1315,3 +1315,15 @@ Seven layouts now: first floor *Interior · Japandi minimal*, *Interior · Dinin
 - **Not modelled, in the brief only:** the fluted vanity front, the tiled niche, the panelling of the stair cupboard leaves, the screen's ceiling case, the projector bracket.
 - **Warnings left on purpose:** *dining table to USM 600 mm* (scheme 2: the bench side), *dining table to wall 435 mm* (scheme 3: the bench fills it), *sofa to TV 1.66 m* (loft: the stair door's swing), plus the architect's *structural opening* reminders and tips. No error-level finding on any layout (checked in `variants.test.ts`).
 - **Pictures** are eye level (1.45 to 1.65 m) from `e2e/layout-ideas.spec.ts`; the bedroom 1 storage picture, which was mostly walls, is retaken from the far corner. `index.json` now has `concept`, `palette`, `items` and `takes` per layout.
+
+## Arched openings (2026-12-20)
+
+The owners like wide arched openings between rooms, so any opening can now have a curved head.
+
+- **Model.** `Opening.head?: 'square' | 'arch' | 'segmental'` (missing = square). `height` stays the **crown** (top of the curve); the springing is `sill + height − rise`. Old files are unchanged.
+- **Rise** (`src/geometry/openingHead.ts`, `headRise`). Round arch: half the width (a semicircle), or half an ellipse when that would drop the springing below 2.0 m. Shallow arch: an eighth of the width, same cap. Where the cap leaves almost nothing (a door, or a window head under 2.2 m) the cap is dropped and the curve may use up to 40% of the opening's height, so an arched 800 mm door still gets a real curve. Under 40 mm of rise the head stays square.
+- **3D** (`wallProfile.ts`, `sceneBuild.ts`). The hole in each wall slab follows the curve, so the soffit and reveals come from the extrusion itself. Arched doors: the leaf stops at the springing, a fanlight of glass fills the curve, the architrave follows it (legs plus a curved band). Arched windows: glass, frame and one transom follow the curve. Cased openings have no surround, so none is added. An opening clipped by a wall end, or squashed by a sloped ceiling in the loft, falls back to square.
+- **2D plan.** A dashed line along the middle of the wall across the opening, with a short tick at the crown (the usual way of showing a head above the cut).
+- **Panel.** "Top shape": Square / Arch / Shallow arch, with a line saying where the curve starts.
+- **Used in** *Architect · Arched opening, lighter works*: the 1.7 m opening is now 2.35 m to the crown with a round arch (springing at 2.0 m). **Not used in the open plan:** the partition is removed there, so there is no opening to arch; the beam is not drawn, and the brief's "shallow plaster arch under the beam" stays a note.
+- Pictures: `docs/render/arch-*.png`, from `e2e/arch.spec.ts`.

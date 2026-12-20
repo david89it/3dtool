@@ -60,3 +60,33 @@ describe('door styles and glass walls in 3D', () => {
     }
   });
 });
+
+describe('arched openings in 3D', () => {
+  const tris = (project: ReturnType<typeof setup>['project'], L: Level) => buildLevel(L, project).meshes.reduce((n, m) => n + (m.geometry.index ? m.geometry.index.count / 3 : m.geometry.attributes.position.count / 3), 0);
+
+  it('an arched opening cuts a curved hole (more faces than a square one) and an arched door gets a fanlight and a curved architrave', () => {
+    const { project, L, wallAt } = setup();
+    const w = wallAt([-115, 3370], [2860, 3370]);
+    w.openings = [{ id: 'oa', type: 'opening', offset: 600, width: 1700, height: 2350, sill: 0 }];
+    const square = tris(project, L);
+    w.openings[0].head = 'arch';
+    const arched = tris(project, L);
+    expect(arched).toBeGreaterThan(square + 40);
+
+    w.openings = [{ id: 'od', type: 'door', offset: 600, width: 900, height: 2100, sill: 0, swing: { hinge: 'start', side: 'left', angle: 90 } }];
+    const plain = buildLevel(L, project).meshes.find((m) => m.key === 'token:doorGlass');
+    expect(plain).toBeUndefined();
+    w.openings[0].head = 'arch';
+    expect(buildLevel(L, project).meshes.find((m) => m.key === 'token:doorGlass')).toBeTruthy();
+    w.openings[0].head = 'segmental';
+    expect(buildLevel(L, project).meshes.find((m) => m.key === 'token:doorGlass')).toBeTruthy();
+  });
+
+  it('an arched window builds, in the cut-away view too', () => {
+    const { project, L, wallAt } = setup();
+    const w = wallAt([-115, 3370], [2860, 3370]);
+    w.openings = [{ id: 'ow', type: 'window', offset: 600, width: 900, height: 1400, sill: 800, head: 'arch' }];
+    expect(buildLevel(L, project).meshes.find((m) => m.key === 'token:glass')).toBeTruthy();
+    expect(() => buildLevel(L, project, { cutHeight: 1200 })).not.toThrow();
+  });
+});

@@ -172,6 +172,7 @@ describe('what each idea changes in the walls', () => {
     const ws = wallOnLine(level, 3370, -115, 3500);
     const op = ws.flatMap((w) => w.openings).find((o) => o.type === 'opening');
     expect(op?.width).toBe(1700);
+    expect(op?.head).toBe('arch');
     expect(level.walls.every((w) => !w.infill)).toBe(true);
     expect(level.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['Kitchen', 'Reception']));
     expect(wallAcross(level, 2860, 2500, 3350).flatMap((w) => w.openings)).toHaveLength(1);

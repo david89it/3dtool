@@ -2,7 +2,7 @@
 // current main layout: it finds walls by position (so a floor she has edited still works), skips a
 // step it cannot do and says so, and places real catalogue pieces against walls by their inside faces.
 
-import type { DoorStyle, FloorAngle, FloorPattern, Level, Marker, Opening, OpeningType, PlacedItem, Vec2, Wall, WallInfill, WallKind, Structural } from '../types';
+import type { DoorStyle, FloorAngle, HeadShape, FloorPattern, Level, Marker, Opening, OpeningType, PlacedItem, Vec2, Wall, WallInfill, WallKind, Structural } from '../types';
 import { cloneLevel } from '../schemes';
 import { uid } from '../ids';
 import { addWall, defaultWallProps, findWallNear, splitWall, wallEnds } from '../../geometry/wallGraph';
@@ -61,6 +61,7 @@ export interface DoorOpts {
   style?: DoorStyle;
   glazed?: boolean;
   height?: number;
+  head?: HeadShape;
   /** Hinged doors: a point in the room the door swings into. */
   into?: P;
   /** Hinged doors: hinges at the wall's first end (a) or second end (b). */
@@ -181,6 +182,7 @@ export class Builder {
     };
     if (o.style) op.style = o.style;
     if (o.glazed) op.glazed = true;
+    if (o.head && o.head !== 'square') op.head = o.head;
     if (type === 'door' && (!o.style || o.style === 'hinged')) {
       const d = norm(sub(b, a));
       const into = pt(o.into ?? [centre[0], centre[1]]);

@@ -29,7 +29,7 @@ export const FIRST = {
 const BEAM_OPEN =
   'Load-bearing partition: it comes out for its whole 2.8 m width. That needs a steel beam, a structural engineer\'s design, Building Control sign-off and the landlord\'s licence. The beam\'s right end lands on a slim steel post hidden in the glass-brick corner; its left end in the party wall. Roughly £5,000 to £10,000 for engineer, beam, propping and making good (rough guess).';
 const BEAM_ARCH =
-  'Load-bearing partition: a 1.7 m opening between two piers (450 mm and 710 mm). A shorter, lighter beam than the full-width option, and the piers keep the wall\'s load path. The arched head is formed in plaster under the beam (not drawn here). Still needs an engineer, Building Control and the landlord\'s licence. Roughly £3,500 to £7,000 (rough guess).';
+  'Load-bearing partition: a 1.7 m opening between two piers (450 mm and 710 mm). A shorter, lighter beam than the full-width option, and the piers keep the wall\'s load path. The arched head is formed in plaster under the beam. Still needs an engineer, Building Control and the landlord\'s licence. Roughly £3,500 to £7,000 (rough guess).';
 const FIRE_OPEN =
   'Fire safety: the stair is the way out for the bedrooms (second floor is more than 4.5 m up), so it stays a protected enclosure. The kitchen door is closed and the wall becomes fire-rated glass blocks (EI30), with the reception door as the one fire door (FD30S, self-closing). Building Control must confirm: the rating of the blocks and their fixing, that one fire door is enough, the travel distance from the cooker to that door (the guidance asks for about 9 m or less in an open plan), and whether they want a heat alarm or a water-mist system as well. Fallback if they refuse the glass: a water-mist or sprinkler system in the open plan, and a solid wall again.';
 const FIRE_ARCH =
@@ -55,7 +55,7 @@ export function firstFloorBase(main: Level, variant: FirstVariant = 'open'): Bui
   } else {
     // A cased opening in the wall (not a gap), so the kitchen stays its own room.
     const w = b.wallAt([1300, P]);
-    cut = !!w && !!b.door([(FIRST.openingArch.x0 + FIRST.openingArch.x1) / 2, P], FIRST.openingArch.x1 - FIRST.openingArch.x0, { type: 'opening', height: 2250 });
+    cut = !!w && !!b.door([(FIRST.openingArch.x0 + FIRST.openingArch.x1) / 2, P], FIRST.openingArch.x1 - FIRST.openingArch.x0, { type: 'opening', height: 2350, head: 'arch' });
     if (!cut) b.skip('The wall between kitchen and reception: no wall found there, so it was left alone.');
   }
   kitchenRun(b);

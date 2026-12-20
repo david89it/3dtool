@@ -203,6 +203,9 @@ export interface Wall {
 export type WallInfill = 'glassBlock' | 'glazedScreen';
 export type DoorStyle = 'hinged' | 'sliding' | 'pocket' | 'bifold';
 
+/** EXTENSION (arched openings): top shape. 'arch' is a round-headed arch (half an ellipse, a semicircle on a narrow opening), 'segmental' a shallow curve. */
+export type HeadShape = 'square' | 'arch' | 'segmental';
+
 export type OpeningType = 'door' | 'window' | 'bayWindow' | 'opening';
 
 export interface Opening {
@@ -232,6 +235,9 @@ export interface Opening {
   style?: DoorStyle;
   // EXTENSION (variant layouts): the door leaf is glass (steel or timber framed).
   glazed?: boolean;
+  // EXTENSION (arched openings): the shape of the top. Missing means square. `height` stays the
+  // crown (the top of the curve); the curve starts below it (see src/geometry/openingHead.ts).
+  head?: HeadShape;
 }
 
 export interface Room {

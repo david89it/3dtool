@@ -9,6 +9,7 @@ import type { OpeningGhost } from '../../model/store';
 import { makeOpening } from '../../geometry/openings';
 import { surfaceColor } from '../../view3d/finishes';
 import { doorLayout, doorStyleOf, isGlazed, leafEnd } from '../../geometry/doorStyles';
+import { headOf, openingRise } from '../../geometry/openingHead';
 import { mullionPositions } from '../../geometry/glazedScreen';
 
 const flat = (pts: Vec2[]) => pts.flatMap((p) => [p.x, p.y]);
@@ -122,6 +123,14 @@ function OpeningShape({ o, w, op }: { o: WallOutline; w: Wall; op: Opening }) {
         parts.push(<Line key="head" points={flat([at(s, 0), at(e, 0)])} stroke={COLORS.door} strokeWidth={0.8} dash={[3, 3]} opacity={0.6} strokeScaleEnabled={false} listening={false} />);
       }
     }
+  }
+  if (headOf(op) !== 'square' && openingRise(op) > 0) {
+    // An arched head is drawn the usual way: a dashed line along the middle of the wall (the head above), with a short tick at the crown.
+    const mid = (s + e) / 2;
+    parts.push(
+      <Line key="head-arch" points={flat([at(s, 0), at(e, 0)])} stroke={COLORS.label} strokeWidth={1.2} dash={[7, 4]} strokeScaleEnabled={false} listening={false} />,
+      <Line key="head-crown" points={flat([at(mid, half * 0.6), at(mid, -half * 0.6)])} stroke={COLORS.label} strokeWidth={1.2} strokeScaleEnabled={false} listening={false} />,
+    );
   }
   return <Group listening={false}>{parts}</Group>;
 }

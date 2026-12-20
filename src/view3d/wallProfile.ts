@@ -4,7 +4,8 @@
 // Profile coordinates (millimetres): u runs along the wall from node a
 // (openings' `offset` is measured the same way), v runs up from the floor.
 
-import type { Id, Level, Opening, Wall } from '../model/types';
+import type { HeadShape, Id, Level, Opening, Wall } from '../model/types';
+import { headOf, headRise } from '../geometry/openingHead';
 import { angleOf, dist, norm, sub } from '../geometry/vec';
 
 export interface Rect {
@@ -16,7 +17,7 @@ export interface Rect {
 
 export interface WallProfile {
   outer: Rect;
-  holes: (Rect & { openingId: Id })[];
+  holes: (Rect & { openingId: Id; /** Curved head: the hole's top v1 is the crown, the curve rises `rise` above the springing. */ head?: { shape: HeadShape; rise: number } })[];
 }
 
 /** Gap kept between a hole and the profile edge so the shape stays valid. */
@@ -36,7 +37,12 @@ export function wallProfile(length: number, height: number, openings: Opening[],
     // the hole stays inside the outline (it is hidden under the floor).
     const v0 = Math.max(o.sill, 1);
     const v1 = Math.min(o.sill + o.height, height - EDGE);
-    if (u1 - u0 > 1 && v1 - v0 > 1) holes.push({ u0, u1, v0, v1, openingId: o.id });
+    if (u1 - u0 > 1 && v1 - v0 > 1) {
+      const shape = headOf(o);
+      // Only a head that is fully inside the wall keeps its curve; a clipped opening goes square.
+      const rise = u1 - u0 === o.width && shape !== 'square' ? Math.min(headRise(shape, o.width, v1, o.sill), v1 - v0 - 1) : 0;
+      holes.push(rise > 0 ? { u0, u1, v0, v1, openingId: o.id, head: { shape, rise } } : { u0, u1, v0, v1, openingId: o.id });
+    }
   }
   return { outer, holes };
 }

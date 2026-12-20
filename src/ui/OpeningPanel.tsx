@@ -19,7 +19,8 @@ import { formatLength } from '../model/units';
 import { EditableLength } from './EditableLength';
 import { Segmented } from './inspector/shared';
 import { DOOR_STYLES, DOOR_STYLE_LABEL, doorStyleOf } from '../geometry/doorStyles';
-import type { DoorStyle } from '../model/types';
+import type { DoorStyle, HeadShape } from '../model/types';
+import { HEAD_LABEL, HEAD_SHAPES, headOf, springing } from '../geometry/openingHead';
 
 /** Name the wall's two ends the way she sees them on screen. */
 function endNames(level: Level, wall: Wall): [string, string] {
@@ -122,6 +123,25 @@ export function OpeningPanel({ level, openingId }: { level: Level; openingId: st
           validate={tryEdit('height')}
           onChange={applyEdit('height', 'Change opening height')}
         />
+      </div>
+      <div className="field column">
+        <span className="field-label">Top shape</span>
+        <Segmented<HeadShape>
+          label="Top shape of the opening"
+          value={headOf(opening)}
+          options={HEAD_SHAPES.map((k) => ({ value: k, label: HEAD_LABEL[k] }))}
+          onChange={(k) =>
+            change('Change top shape', (o) => {
+              if (k === 'square') delete o.head;
+              else o.head = k;
+            })
+          }
+        />
+        {headOf(opening) !== 'square' && (
+          <p className="note" data-testid="head-hint">
+            The height above is the top of the curve. The curve starts {fmt(springing(opening))} above the floor.
+          </p>
+        )}
       </div>
       {(opening.type === 'window' || opening.type === 'bayWindow') && (
         <div className="field">
