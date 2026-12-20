@@ -121,10 +121,9 @@ the loft stair nobody can use.
 panelled storage under the stair.
 
 **Wall bed: vertical.** Horizontal (Studio MORPHY, 2.0 m wide, 1.5 m out) on the east wall would cut the room across its narrow width and
-leave no space for the desk. Vertical (about 1.5 m wide, 0.4 m deep folded, about 2.05 m out when down) comes down along the east wall into a strip that
+leave no space for the desk. Vertical (1.45 m wide, 0.4 m deep folded, 2.05 m out when down) comes down along the east wall into a strip that
 points at the middle of the room: the window end (desk) and the door end stay free, and the foot stops 0.2 m short of the wardrobes and 0.3 m clear of
-the door swing. It is drawn with the catalogue's generic wall bed (1.5 m wide) until the vertical Studio MORPHY is in the catalogue; the
-code uses `bed-murphy-studio-v` automatically if it exists.
+the door swing. It is drawn as the owners' vertical Studio MORPHY (`bed-murphy-studio-v`, 1.45 m wide, 2.05 m out).
 
 **Walls.** None move. The guest room's right-hand wall is a thin partition: the cabinet needs timber noggins and a sound check.
 

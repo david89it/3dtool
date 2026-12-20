@@ -20,7 +20,7 @@ export const SECOND = {
 } as const;
 
 const WALL_BED =
-  'Wall bed: the cabinet is floor-supported and fixed to the wall; the right-hand wall is a thin partition, so it needs solid timber behind it (noggins) and a check on sound. The bed is drawn with a stand-in size (1.5 m wide, 0.4 m deep folded, about 2.05 m out when down) until the vertical Studio MORPHY is in the catalogue.';
+  'Wall bed: the cabinet is floor-supported and fixed to the wall; the right-hand wall is a thin partition, so it needs solid timber behind it (noggins) and a check on sound. The bed is the vertical Studio MORPHY (1.45 m wide, 0.4 m deep folded, 2.05 m out when down); a stand-in of about the same size is used only if it is missing from the catalogue.';
 
 /** The vertical wall bed piece: the owners' vertical Studio MORPHY when it is in the catalogue, else a stand-in of about the same size. */
 function verticalBedId(): string {
@@ -40,7 +40,8 @@ export function secondFloorBase(main: Level): Builder {
   // room, so the window end and the door end both stay free), a wardrobe in each chimney alcove, a desk under the window.
   // The alcoves are flat wall either side of the 320 mm breast, so the wardrobes stand 450 deep (130 mm proud of the breast,
   // enough for a rail turned front-to-back) and fill the alcove width.
-  const bed = b.against('E', x1, (SECOND.wallBed.y0 + SECOND.wallBed.y1) / 2, verticalBedId(), { w: 1500, d: SECOND.wallBed.foldedDepth });
+  const bedId = verticalBedId();
+  const bed = b.against('E', x1, (SECOND.wallBed.y0 + SECOND.wallBed.y1) / 2, bedId, { w: bedId === 'bed-murphy-studio-v' ? 1450 : 1500, d: SECOND.wallBed.foldedDepth });
   const wd = 450;
   b.against('W', 0, gb0 / 2, 'cupboard-alcove', { w: gb0, d: wd, h: 2300, finish: '#e9e1d2' });
   b.against('W', 0, (gb1 + SECOND.guest.y1) / 2, 'cupboard-alcove', { w: SECOND.guest.y1 - gb1, d: wd, h: 2300, finish: '#e9e1d2' });

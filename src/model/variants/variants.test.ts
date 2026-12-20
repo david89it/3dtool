@@ -189,7 +189,7 @@ describe('what each idea changes in the walls', () => {
 
   it('half-landing: the cupboard keeps its door off the landing and becomes a guest WC', () => {
     const { main, level } = get('half', 'guest-wc-laundry');
-    const door = (L: Level) => wallAcross(L, 3507, -1600, -165).flatMap((w) => w.openings);
+    const door = (L: Level) => wallAcross(L, 3370, -1600, -165).flatMap((w) => w.openings);
     expect(door(main)).toHaveLength(1);
     expect(door(level)).toHaveLength(1);
     expect(level.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['Guest WC', 'Shower room']));
@@ -197,8 +197,8 @@ describe('what each idea changes in the walls', () => {
 
   it('half-landing: the WC has 600 mm in front, 800 mm wide; the partition moved 300 mm north', () => {
     const { level } = get('half', 'guest-wc-laundry');
-    expect(wallOnLine(level, -1255, 3507, 4635)).toHaveLength(0);
-    expect(wallOnLine(level, -1555, 3507, 4635).length).toBeGreaterThan(0);
+    expect(wallOnLine(level, -1255, 3370, 4635)).toHaveLength(0);
+    expect(wallOnLine(level, -1555, 3370, 4635).length).toBeGreaterThan(0);
     const wc = level.items.find((i) => i.catalogueId === 'wc')!;
     const front = wc.pos.y + 325; // the pan is 650 deep against the wall at y -1505
     expect(-215 - front).toBeGreaterThanOrEqual(600);
