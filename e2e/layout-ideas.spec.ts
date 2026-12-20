@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { menuItem } from './shell';
+import { CONCEPTS } from './layout-ideas-concepts';
 
 // "Add Claude's layout ideas": every floor gets ready-made alternative layouts, built from its
 // main layout, without touching what is there. Running it twice adds nothing; undo takes them all
@@ -96,8 +97,8 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
   expect(errors).toEqual([]);
 });
 
-test('layout ideas: a picture of every idea, in the plan and in 3D', async ({ page }) => {
-  test.setTimeout(900_000); // 3D is drawn in software here
+test('layout ideas: a picture of every idea: plan, eye level inside the room, overview of that floor', async ({ page }) => {
+  test.setTimeout(1_800_000); // 3D is drawn in software here
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await freshStart(page);
@@ -107,11 +108,14 @@ test('layout ideas: a picture of every idea, in the plan and in 3D', async ({ pa
   mkdirSync('docs/variants', { recursive: true });
 
   const counters: Record<string, number> = {};
-  const index: { floor: string; name: string; summary: string; notes: string[]; plan: string; threeD: string }[] = [];
+  const index: Record<string, unknown>[] = [];
   for (const idea of ideas) {
     counters[idea.floor] = (counters[idea.floor] ?? 0) + 1;
     const base = `${idea.floor}-${counters[idea.floor]}-${slug(idea.name)}`;
-    index.push({ floor: idea.floor, name: idea.name, summary: idea.summary, notes: idea.notes, plan: `${base}-plan.png`, threeD: `${base}-3d.png` });
+    const key = Object.keys(CONCEPTS).filter((k) => k.startsWith(idea.floor + '/'))[counters[idea.floor] - 1];
+    const c = CONCEPTS[key];
+    expect(c, `concept for ${idea.floor} ${idea.name}`).toBeTruthy();
+    index.push({ floor: idea.floor, name: idea.name, summary: idea.summary, ...c, notes: idea.notes, plan: `${base}-plan.png`, eyeLevel: `${base}-eye.png`, overview: `${base}-floor.png` });
   }
 
   // Plan pictures.
@@ -122,16 +126,36 @@ test('layout ideas: a picture of every idea, in the plan and in 3D', async ({ pa
     await page.locator('canvas').first().screenshot({ path: `docs/variants/${index[i].plan}` });
   }
 
-  // 3D overview pictures.
+  // 3D: from inside the key room at eye level, then an overview that shows only that floor.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Tab');
   await expect(page.getByTestId('view3d')).toBeVisible({ timeout: 30_000 });
   await page.waitForFunction(() => (window as any).__flatplan3d?.ready, null, { timeout: 60_000 });
   await page.getByRole('radio', { name: 'Overview' }).click();
   for (let i = 0; i < ideas.length; i++) {
-    await page.evaluate((id) => (window as any).__flatplan.store.getState().setLevel(id), ideas[i].levelId);
+    const c = index[i] as unknown as { eye: [number, number, number, number] };
+    // The other floors show their main layout, so the picture is about this idea only.
+    await page.evaluate(
+      ([group, id]) => {
+        const st = (window as any).__flatplan.store.getState();
+        for (const g of ['lvl-first', 'lvl-half', 'lvl-second', 'lvl-loft']) if (g !== group) st.setLevel(g);
+        st.setLevel(id);
+      },
+      [Object.keys(FLOORS).find((k) => FLOORS[k] === ideas[i].floor)!, ideas[i].levelId],
+    );
+    await page.waitForTimeout(2500);
+    const elev: number = await page.evaluate((id) => (window as any).__flatplan.store.getState().project.levels.find((l: any) => l.id === id).elevation / 1000, ideas[i].levelId);
+    const [sx, sy, lx, ly] = c.eye;
+    const eye = elev + 1.55;
+    await page.evaluate(([a, b]) => (window as any).__flatplan3d.place(a, b), [[sx / 1000, eye, sy / 1000], [lx / 1000, elev + 1.1, ly / 1000]] as any);
     await page.waitForTimeout(3500);
-    await page.locator('.view3d-stage').screenshot({ path: `docs/variants/${index[i].threeD}` });
+    await page.locator('.view3d-stage').screenshot({ path: `docs/variants/${index[i].eyeLevel}` });
+    const half = ideas[i].floor === 'half';
+    const cx = half ? 3.4 : 2.3;
+    const cz = half ? -1.9 : 3.4;
+    await page.evaluate(([a, b]) => (window as any).__flatplan3d.place(a, b), [[cx + 1.2, elev + (half ? 4.8 : 9.5), cz + (half ? 4.8 : 8)], [cx, elev, cz]] as any);
+    await page.waitForTimeout(3500);
+    await page.locator('.view3d-stage').screenshot({ path: `docs/variants/${index[i].overview}` });
   }
   writeFileSync('docs/variants/index.json', JSON.stringify(index, null, 2) + '\n');
   expect(errors).toEqual([]);

@@ -2,7 +2,7 @@
 // current main layout: it finds walls by position (so a floor she has edited still works), skips a
 // step it cannot do and says so, and places real catalogue pieces against walls by their inside faces.
 
-import type { DoorStyle, Level, Marker, Opening, OpeningType, PlacedItem, Vec2, Wall, WallInfill, WallKind, Structural } from '../types';
+import type { DoorStyle, FloorAngle, FloorPattern, Level, Marker, Opening, OpeningType, PlacedItem, Vec2, Wall, WallInfill, WallKind, Structural } from '../types';
 import { cloneLevel } from '../schemes';
 import { uid } from '../ids';
 import { addWall, defaultWallProps, findWallNear, splitWall, wallEnds } from '../../geometry/wallGraph';
@@ -19,7 +19,24 @@ const cat = (id: string) => CATALOGUE.find((c) => c.id === id);
 /** Rotation that puts an item's back against the wall on this side of the room. */
 const ROT: Record<Side, number> = { N: 0, E: 90, S: 180, W: 270 };
 
+/** A palette paint by its plain name ("Warm white" gives its id). */
+export const paint = (name: string): string => `paint-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+/** How one room looks: floor, walls, ceiling, woodwork (skirting, doors, frames). Paint ids, finish ids or hex colours. */
+export interface RoomLook {
+  floor?: string;
+  wall?: string;
+  ceiling?: string;
+  wood?: string;
+  pattern?: FloorPattern;
+  angle?: FloorAngle;
+}
+
 export interface ItemOpts {
+  /** Fabric or upholstery colour (hex). */
+  tint?: string;
+  /** Painted finish colour (hex), for cabinets and tables. */
+  finish?: string;
   state?: string;
   w?: number;
   d?: number;
@@ -212,6 +229,8 @@ export class Builder {
       it.state = o.state;
       it.dims = { ...c.states![o.state].dims };
     }
+    if (o.tint) it.tint = o.tint;
+    if (o.finish) it.finish = o.finish;
     if (o.w) it.dims.w = o.w;
     if (o.d) it.dims.d = o.d;
     if (o.h) it.dims.h = o.h;
@@ -257,6 +276,31 @@ export class Builder {
     const room = d && this.L.rooms.find((r) => r.boundary.join('|') === d.nodeIds.join('|'));
     if (!room) return this.skip(`Could not name the room at ${Math.round(at[0])}, ${Math.round(at[1])}.`);
     room.name = name;
+    return true;
+  }
+
+  /** Dress the room that contains a point: its floor, walls, ceiling and woodwork. Says so when no room is there. */
+  look(at: P, look: RoomLook): boolean {
+    syncRooms(this.L);
+    const d = detectRooms(this.L).find((r) => !r.solid && pointInPolygon(pt(at), r.inner));
+    const room = d && this.L.rooms.find((r) => r.boundary.join('|') === d.nodeIds.join('|'));
+    if (!room) return this.skip(`Could not dress the room at ${Math.round(at[0])}, ${Math.round(at[1])}.`);
+    if (look.floor) room.floorFinish = look.floor;
+    if (look.wall) room.wallFinish = look.wall;
+    if (look.ceiling) room.ceilingFinish = look.ceiling;
+    if (look.wood) room.woodworkColor = look.wood;
+    if (look.pattern) room.floorPattern = look.pattern;
+    if (look.angle !== undefined) room.floorAngle = look.angle;
+    return true;
+  }
+
+  /** Paint one face of the wall under `wallPt`: the face that looks towards `toward`. */
+  accent(wallPt: P, toward: P, colour: string): boolean {
+    const w = this.wallAt(wallPt);
+    if (!w) return this.skip(`Accent wall at ${Math.round(wallPt[0])}, ${Math.round(wallPt[1])}: no wall found there.`);
+    const [a, b] = wallEnds(this.L, w);
+    const side = dot(sub(pt(toward), pt(wallPt)), perpL(norm(sub(b, a)))) > 0 ? 'L' : 'R';
+    w.faces = { ...w.faces, [side]: colour };
     return true;
   }
 

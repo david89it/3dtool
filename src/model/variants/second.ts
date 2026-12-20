@@ -2,10 +2,14 @@
 // Three ideas for the guest room built round a fold-down wall bed, and one for Bedroom 1.
 
 import type { Level } from '../types';
-import { Builder } from './kit';
+import { Builder, paint } from './kit';
 import type { IdeaDef } from './types';
 
 const BED_SIZE = 'The wall bed with a desk is a typical size, not one maker\'s figures. Real ones differ: check the maker\'s sizes, and that the wall can carry it (it is fixed to the wall and loads it when the bed is down).';
+
+const OCHRE = '#c8963e';
+const TERRACOTTA = '#b5593f';
+const WALNUT = '#6e4b33';
 
 /** Shelves in both chimney alcoves of the guest room. */
 function guestAlcoves(b: Builder, north = true): void {
@@ -15,36 +19,35 @@ function guestAlcoves(b: Builder, north = true): void {
 
 function studyByDay(main: Level) {
   const b = new Builder(main);
-  const bed = b.against('E', 2810, 1525, 'bed-murphy-desk');
-  b.item('chair-desk', 2300, 350, 0);
+  // The wall bed with its desk on the right-hand wall; the bed comes down across the middle of the room.
+  const bed = b.against('E', 2810, 1500, 'bed-murphy-desk');
+  b.item('chair-desk', 1400, 330, 0);
   guestAlcoves(b);
-  b.against('N', 0, 1100, 'drawers-chest', { w: 900 });
-  b.against('S', 3350, 900, 'armchair', { d: 900 });
-  b.item('lamp-floor', 1700, 3100, 0);
-  b.item('rug', 1300, 1700, 90, { w: 2000, d: 1400 });
-  b.item('plant-small', 2600, 3000, 0);
+  b.against('S', 3350, 800, 'armchair', { tint: OCHRE });
+  b.item('rug', 1450, 1500, 0, { w: 2000, d: 1400, tint: '#d8c3a5' });
+  b.look([1400, 1700], { floor: 'floor-pale-oak', wall: paint('Sage'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
   b.name([1400, 1700], 'Guest room & study');
   if (bed) {
-    b.marker([2400, 1500], 'IDEA: a study by day, a double bed at night. The wall bed has a desk shelf on its front that stays level as the bed comes down. Shelves fill the chimney alcoves and an armchair makes a reading corner.');
+    b.marker([2400, 1500], 'IDEA: a study by day, a double bed at night. The wall bed has a desk shelf on its front that stays level as the bed comes down. Shelves fill the chimney alcoves and an armchair makes a reading corner. Sage walls, a mustard chair.');
     b.marker([2100, 700], BED_SIZE);
-    b.marker([1100, 1700], 'Pull the desk chair across to work: it is parked by the window so the bed has room to fold down. Wall beds on a studio partition wall need a solid fixing: the east wall here is a thin partition, so check it.');
+    b.marker([1100, 1700], 'The desk chair is parked by the window so the bed has room to fold down, and nothing else stands in front of the bed. Wall beds on a studio partition wall need a solid fixing: the east wall here is a thin partition, so check it.');
   }
   return b.finish();
 }
 
 function morphySideways(main: Level) {
   const b = new Builder(main);
-  const bed = b.against('E', 2810, 1500, 'bed-murphy-studio-h');
-  b.against('N', 0, 850, 'desk', { w: 900 });
-  b.item('chair-desk', 850, 850, 0);
-  b.against('S', 3350, 850, 'wardrobe-hinged', { w: 1000 });
-  b.against('S', 3350, 1700, 'armchair', { w: 700, d: 850 });
+  const bed = b.against('E', 2810, 1550, 'bed-murphy-studio-h');
+  b.against('N', 0, 800, 'desk', { w: 900, finish: WALNUT });
+  b.item('chair-desk', 800, 850, 0);
+  b.against('S', 3350, 1000, 'wardrobe-hinged', { w: 1000 });
   b.against('W', 0, 3000, 'shelving-alcove', { w: 650 });
-  b.item('rug', 1500, 1700, 90, { w: 2000, d: 1400 });
+  b.item('rug', 1450, 1800, 0, { w: 1800, d: 1200, tint: OCHRE });
+  b.look([1400, 1700], { floor: 'floor-oak', wall: paint('Putty'), ceiling: paint('Chalk white'), wood: paint('Warm white') });
   b.name([1400, 1700], 'Guest room');
   if (bed) {
-    b.marker([2500, 1500], 'IDEA: the real Studio MORPHY wall bed on the east wall (folds sideways, 135 x 190 cm), a proper desk under the window, a wardrobe and a reading chair. It is the same bed as your furniture list, about £1,300.');
-    b.marker([2100, 700], 'The bed needs about 1.5 m clear in front of the wall when it is down. Keep the desk chair and the rug-edge clear of that zone.');
+    b.marker([2500, 1500], 'IDEA: the real Studio MORPHY wall bed on the east wall (folds sideways, 135 x 190 cm), a proper desk under the window and a wardrobe. It is the same bed as your furniture list, about £1,300. Warm grey walls, a walnut desk.');
+    b.marker([2100, 700], 'The bed needs about 1.1 m clear in front of the wall when it is down (1.5 m deep with the mattress). Keep the desk chair and the rug edge clear of that zone.');
   }
   return b.finish();
 }
@@ -56,9 +59,10 @@ function glassBrickLight(main: Level) {
   const door = b.door([2860, 2925], 750, { style: 'pocket', height: 2100 });
   const bed = b.against('S', 3350, 1225, 'bed-murphy-desk');
   b.item('chair-desk', 1450, 500, 0);
-  b.against('N', 0, 2300, 'bench-seat', { w: 900, d: 450 });
-  b.against('W', 0, 500, 'armchair', { w: 850 });
+  b.against('N', 0, 2300, 'bench-seat', { w: 900, d: 450, tint: TERRACOTTA });
+  b.against('W', 0, 500, 'armchair', { w: 850, tint: OCHRE });
   b.against('W', 0, 2985, 'shelving-alcove', { w: 650 });
+  b.look([1400, 1700], { floor: 'floor-pale-oak', wall: paint('Duck egg'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
   b.name([1400, 1700], 'Guest room & study');
   if (bed && door && bricks.length) {
     b.marker([2860, 700], 'IDEA: glass bricks in the landing wall borrow daylight from the guest room for the dark landing, and a pocket door frees the corner so the wall bed can sit on the long wall.');
@@ -73,10 +77,13 @@ function bedroomSuite(main: Level) {
   const screen = b.restyleSpan([3790, 3400], [3790, 4580], { infill: 'glazedScreen' }, 'Wall between Bedroom 1 and the cupboard');
   const door = screen.length ? b.door([3790, 4000], 800, { style: 'sliding', glazed: true, height: 2200 }) : undefined;
   b.clearOpeningsAt([4240, 4580]);
-  b.against('N', 3450, 1750, 'bed-double');
-  b.against('N', 3450, 700, 'bedside-table');
-  b.against('N', 3450, 2700, 'bedside-table');
-  b.against('W', 0, 3965, 'cupboard-alcove', { w: 900 });
+  b.look([2000, 5300], { floor: 'floor-carpet-oatmeal', wall: paint('Oat'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
+  b.look([4180, 3800], { floor: 'floor-carpet-oatmeal', wall: paint('Dusty rose'), ceiling: paint('Dusty rose'), wood: paint('Dusty rose') });
+  b.accent([1750, 3400], [1750, 4200], paint('Inky blue'));
+  b.against('N', 3450, 1800, 'bed-double', { tint: '#cbbfa8' });
+  b.against('N', 3450, 850, 'bedside-table');
+  b.against('N', 3450, 2750, 'bedside-table');
+  b.against('W', 0, 4180, 'cupboard-alcove', { w: 600 });
   b.against('W', 0, 6385, 'cupboard-alcove', { w: 900 });
   b.against('S', 6900, 2330, 'drawers-chest', { w: 900 });
   b.against('S', 6900, 4050, 'armchair');

@@ -174,19 +174,22 @@ describe('what each idea changes in the walls', () => {
     }
   });
 
-  it('half-landing: the WC alcove is annexed (opened) or closed off with a glass-brick wall and a sliding door', () => {
+  it('half-landing: the WC alcove is annexed (opened), or walled in 300 mm further north so the toilet has its 60 cm', () => {
     expect(get('half', 'bath-alcove').level.rooms.length).toBe(get('half', 'bath-alcove').main.rooms.length - 1);
     const closet = get('half', 'closet-wc').level;
-    const w = wallOnLine(closet, -1255, 3507, 4635);
-    expect(w[0].infill).toBe('glassBlock');
-    expect(w[0].openings[0].style).toBe('sliding');
-    expect(closet.items.some((i) => i.catalogueId === 'wc' && i.pos.y > -1205)).toBe(true);
+    expect(wallOnLine(closet, -1255, 3507, 4635)).toHaveLength(0);
+    const w = wallOnLine(closet, -1555, 3507, 4635);
+    expect(w.flatMap((x) => x.openings).some((o) => o.style === 'bifold')).toBe(true);
+    const wc = closet.items.find((i) => i.catalogueId === 'wc')!;
+    expect(wc.pos.y - 325 - (-1505)).toBeGreaterThanOrEqual(600); // the pan is 650 deep against the back wall; 600 mm clear in front of it
+    expect(closet.walls.some((x) => x.infill === 'glassBlock')).toBe(true);
+    expect(closet.rooms.map((r) => r.name)).toEqual(expect.arrayContaining(['WC', 'Shower room']));
   });
 
   it('half-landing: laundry is enclosed in every idea', () => {
     for (const slug of ['closet-wc', 'bath-alcove', 'wet-room']) {
       const { level } = get('half', slug);
-      expect(level.items.some((i) => i.catalogueId === 'washer-dryer')).toBe(true);
+      expect(level.items.some((i) => i.catalogueId === 'washer-dryer' || i.catalogueId === 'utility-tall')).toBe(true);
     }
   });
 
