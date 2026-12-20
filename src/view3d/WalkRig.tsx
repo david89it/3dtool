@@ -50,8 +50,25 @@ interface Props {
   spawn?: { stand: Vec2; face: Vec2; n: number } | null;
 }
 
+/** Vertical field of view (degrees) that shows about 90 degrees across at this aspect ratio, kept between 60 and 80. */
+export function walkFov(aspect: number): number {
+  const v = (2 * Math.atan(Math.tan(Math.PI / 4) / aspect) * 180) / Math.PI;
+  return Math.min(80, Math.max(60, v));
+}
+
 export function WalkRig({ levels, project, startLevel, touch, onLevelChange, spawn }: Props) {
   const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  // A natural, roomy lens for walking: about 90 degrees across, whatever the window shape (vertical 60 to 80 degrees).
+  useEffect(() => {
+    const lens = camera as THREE.PerspectiveCamera;
+    lens.fov = walkFov(size.width / Math.max(1, size.height));
+    lens.updateProjectionMatrix();
+    return () => {
+      lens.fov = DEFAULT_FOV;
+      lens.updateProjectionMatrix();
+    };
+  }, [camera, size.width, size.height]);
   const keys = useRef(new Set<string>());
   const look = useRef({ yaw: 0, pitch: 0 });
 
@@ -81,7 +98,7 @@ export function WalkRig({ levels, project, startLevel, touch, onLevelChange, spa
     walkState.feet = startLevel.elevation;
     walkState.levelId = startLevel.id;
     const lens = camera as THREE.PerspectiveCamera;
-    lens.fov = DEFAULT_FOV;
+    lens.fov = walkFov(size.width / Math.max(1, size.height));
     lens.updateProjectionMatrix();
     camera.rotation.order = 'YXZ';
     // Forward at yaw t is (-sin t, -cos t) on the plan.

@@ -42,7 +42,7 @@ describe('rayDistance', () => {
 });
 
 describe('walk start', () => {
-  it('stands inside the room, near the door, facing across the room and not at a wall', () => {
+  it('stands in the middle of the room, facing across it and not at a wall', () => {
     const L = room5x4();
     const r = room(L);
     const s = walkStart(L, r);
@@ -50,9 +50,9 @@ describe('walk start', () => {
     const dir = { x: s.face.x - s.stand.x, y: s.face.y - s.stand.y };
     const len = Math.hypot(dir.x, dir.y);
     const ahead = rayDistance(s.stand, { x: dir.x / len, y: dir.y / len }, r.inner);
-    expect(ahead).toBeGreaterThan(3000);
-    // The door is at the bottom left: the stand point is within a metre of it.
-    expect(Math.hypot(s.stand.x - 800, s.stand.y - 3300)).toBeLessThan(1400);
+    expect(ahead).toBeGreaterThan(1800);
+    // The middle of the room, not a doorway or a corner.
+    expect(Math.hypot(s.stand.x - r.label.x, s.stand.y - r.label.y)).toBeLessThan(10);
   });
 
   it('avoids standing on furniture', () => {

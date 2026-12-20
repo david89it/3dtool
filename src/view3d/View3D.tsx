@@ -124,6 +124,19 @@ export function View3D({ phone = false }: { phone?: boolean }) {
     setView('walk');
   };
 
+  // Walk always starts in the middle of a room: the room picked in 3D, else the floor's biggest. Leaving Walk forgets the
+  // last place to stand, so coming back starts in the middle again.
+  useEffect(() => {
+    if (view !== 'walk') {
+      if (spawn) setSpawn(null);
+      return;
+    }
+    if (spawn) return;
+    const room = views.room ?? views.detected.filter((d) => !d.solid).sort((p, q) => q.area - p.area)[0];
+    if (room) setSpawn({ ...walkStart(level, room, views.blockers), n: Date.now() });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, spawn, level.id]);
+
   // "Frame this room" and "Walk in here" from the plan arrive through the bridge.
   useEffect(() => {
     const take = (r: RoomView3D) => {

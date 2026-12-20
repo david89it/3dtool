@@ -163,20 +163,28 @@ const spreadOf = (poly: Vec2[]) => {
  * has one (clear of furniture), otherwise the middle; looking along the longest view,
  * toward a window when one is there. Never at a nearby wall.
  */
-export function walkStart(level: Level, room: DetectedRoom, blockers: Vec2[][] = []): { stand: Vec2; face: Vec2 } {
-  const { doors, windows } = roomFeatures(level, room);
+/** The clear spot nearest the middle of the room: the label point, or the first clear point in rings of 150 mm around it. */
+export function centreSpot(room: DetectedRoom, blockers: Vec2[][] = []): Vec2 {
   const poly = room.inner;
-  const spots: { p: Vec2; door: boolean }[] = [
-    ...doors.map((d) => ({ p: { x: d.at.x + d.inward.x * 800, y: d.at.y + d.inward.y * 800 }, door: true })),
-    ...[room.label, ...cornerSpots(poly, 500)].map((p) => ({ p, door: false })),
-  ].filter((s) => roomy(s.p, poly, 300) && clearOf(s.p, blockers));
-  if (spots.length === 0) spots.push({ p: room.label, door: false });
-  const fits = spots.map((s) => ({ stand: s.p, door: s.door, ...bestLook(s.p, poly, windows, 80) }));
-  const top = (list: typeof fits) => list.reduce((a, b) => (b.score > a.score ? b : a));
-  // Arriving by the door feels right: doors win unless they only see a wall.
-  const doorFits = fits.filter((f) => f.door);
-  const best = doorFits.length && top(doorFits).score >= top(fits).score * 0.6 ? top(doorFits) : top(fits);
-  return { stand: best.stand, face: { x: best.stand.x + best.dir.x * 1000, y: best.stand.y + best.dir.y * 1000 } };
+  const c = room.label;
+  const ok = (p: Vec2) => roomy(p, poly, 300) && clearOf(p, blockers);
+  if (ok(c)) return c;
+  for (let r = 150; r <= 4000; r += 150) {
+    for (let a = 0; a < 360; a += 15) {
+      const p = { x: c.x + Math.cos((a * Math.PI) / 180) * r, y: c.y + Math.sin((a * Math.PI) / 180) * r };
+      if (ok(p)) return p;
+    }
+  }
+  return c;
+}
+
+/** Where Walk puts you in a room: standing in the middle (clear of furniture), facing its deepest view. */
+export function walkStart(level: Level, room: DetectedRoom, blockers: Vec2[][] = []): { stand: Vec2; face: Vec2 } {
+  void level;
+  const stand = centreSpot(room, blockers);
+  // Face the deepest view across the room (windows not favoured: from the middle they are usually close).
+  const { dir } = bestLook(stand, room.inner, [], 80);
+  return { stand, face: { x: stand.x + dir.x * 1000, y: stand.y + dir.y * 1000 } };
 }
 
 interface Candidate {
