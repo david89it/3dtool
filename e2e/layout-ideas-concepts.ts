@@ -53,8 +53,8 @@ export const CONCEPTS: Record<string, Concept> = {
     cost: '££: roughly £8,000 to £14,000 all in, because the shower, drain and wet wall are reused.',
     needs: 'Plumber (where is the soil stack?), Building Control (new WC, ventilation), a lintel check for the wider door.',
     views: [
-      { caption: 'From the landing door: walk-in shower in its corner, vanity under the window, laundry cupboard', eye: [2500, -1500, 1600], look: [3900, -3200, 1050], fov: 88 },
-      { caption: 'Looking into the guest WC through its door', eye: [2900, -700, 1600], look: [4100, -1150, 850], fov: 80 },
+      { caption: 'From the landing door: walk-in shower in its corner, vanity under the window, laundry cupboard', eye: [3150, -1450, 1600], look: [3300, -3300, 1000], fov: 95 },
+      { caption: 'Inside the guest WC, looking at the pan on the back wall', eye: [4350, -300, 1600], look: [3950, -1400, 650], fov: 85 },
     ],
   },
   'Architect · Wall bed, wardrobes, stair storage': {
@@ -66,7 +66,7 @@ export const CONCEPTS: Record<string, Concept> = {
     views: [
       { caption: 'Guest room, wall bed folded: the study by day', eye: [800, 3200, 1550], look: [2300, 1100, 1150], fov: 85 },
       { caption: 'Guest room, wall bed down: it stops short of the door and the wardrobes', eye: [800, 3200, 1550], look: [2300, 1100, 1000], fov: 85, deploy: true },
-      { caption: 'Bedroom 1: fitted wardrobes and the panelled under-stair storage', eye: [800, 6600, 1550], look: [3900, 4400, 1000], fov: 80 },
+      { caption: 'Bedroom 1: fitted wardrobes and the panelled under-stair storage', eye: [2500, 6300, 1550], look: [4190, 4560, 1050], fov: 62 },
     ],
   },
 };
