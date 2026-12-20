@@ -28,12 +28,13 @@ export function stepLayout(project: Pick<Project, 'levels' | 'activeSchemes'>, g
   return opts[(cur + dir + opts.length) % opts.length];
 }
 
-/** Rename a layout. Returns false for an empty name or a floor with a single layout. */
+/** Rename a layout. A floor with a single layout gets its name now ("Layout A" until then). Returns false for an empty name. */
 export function renameLayout(project: Project, levelId: Id, name: string): boolean {
   const l = project.levels.find((x) => x.id === levelId);
   const v = name.trim().slice(0, 60);
-  if (!l?.scheme || !v) return false;
-  l.scheme.name = v;
+  if (!l || !v) return false;
+  if (l.scheme) l.scheme.name = v;
+  else l.scheme = { group: l.id, name: v };
   return true;
 }
 

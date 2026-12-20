@@ -8,7 +8,7 @@ import { deleteOpening, openUpWall } from '../geometry/openingEdits';
 import { findOpening, isStructural, OPENING_LABEL } from '../geometry/openings';
 import { addNote, deleteNote, makeNote } from '../model/notes';
 import { expandToGroup, groupMatching, selectionIds, selectionOf } from '../model/groups';
-import { deleteSelected, duplicateSelected, groupSelected, lockSelected, turnSelected, ungroupSelected } from './selectionActions';
+import { copySelected, deleteSelected, duplicateSelected, pasteClipboard, groupSelected, lockSelected, turnSelected, ungroupSelected } from './selectionActions';
 import { canvasApi } from './canvasApi';
 import { detectRooms } from '../geometry/rooms';
 import { frameRoom } from '../ui/roomViews';
@@ -121,6 +121,12 @@ export function runContextAction(action: ContextAction, hit: ContextHit): void {
     }
     case 'item.turn':
       turnSelected(90);
+      return;
+    case 'item.copy':
+      copySelected();
+      return;
+    case 'empty.paste':
+      pasteClipboard();
       return;
     case 'item.duplicate':
       duplicateSelected();

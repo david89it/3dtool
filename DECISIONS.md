@@ -1362,3 +1362,17 @@ The owner asked for the existing kitchen layout to stay in every first-floor ide
 - Glass blocks now start where the east run ends: `FIRST.glassWall.y0` 1450 to 2550, so nothing sits behind the hob or the fridge. The kitchen door is still closed in the open plan and its opening is glass; the arch fallback keeps the door.
 - `FIRST.nook` shrinks to y 2550 to 3320. Tables moved south of the fridge: the Japandi round table (1750, 3150), the dining-in-kitchen table (centre 1700, 3050) and both benches (a shorter bench at the glass wall).
 - Warnings left on purpose: hob to fridge is 1.05 m (the fridge must stay by the door) and 300 mm of worktop at the corner side of the hob. No error-level findings. A test checks the hob and the fridge sit against x 2810 and the sink is on the north wall in all four ideas.
+
+## Copy and paste furniture between layouts and floors
+
+- One app-level clipboard in the store (`clipboard`, `src/model/clipboard.ts`). It is not saved and not part of undo, so it survives switching layouts but not a reload.
+- Items only (no walls, doors or rooms). Pieces keep params, finish, tint, lift, rotation, locked and price; ids are fresh on every paste. A group is kept (new group id) only when all its members were copied.
+- Paste goes into the current layout or floor at the same plan position when the copied pieces' middle is inside one of that floor's rooms (or inside its wall bounding box when no room is closed yet); otherwise the middle of the view. A wall-hung piece keeps its wall only if it did not move and the wall exists there. One undo step "Paste N pieces"; the pasted pieces are selected.
+- The toast names the source when it was another layout: "from Idea · Interior · Japandi minimal", or "First floor · Layout B" across floors.
+- Selection bar: "Copy" is now the clipboard copy and the old duplicate button is "Duplicate". Touch has a "Paste N pieces" button on the plan while something is copied; the context menu has Paste on empty floor and on a room.
+- Shortcuts follow `useShortcuts` (App.tsx): ignored while typing, and Ctrl/⌘ C leaves a selection of page text alone.
+
+## Renaming layouts
+
+- "Rename" is always in the layout pill menu, also for a floor with one layout (renaming gives it a layout name; the floor then shows it in its tab). Double-click or double-tap the name in the pill also renames.
+- The box saves on Enter (the iPad "Done" key sends Enter, `enterKeyHint="done"`), on blur, and when the menu closes under a tap; Esc cancels. Names are trimmed, up to 60 characters; an empty name keeps the old one.

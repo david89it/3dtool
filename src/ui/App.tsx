@@ -8,7 +8,7 @@ import { PlanCanvas } from '../editor2d/PlanCanvas';
 import { canvasApi } from '../editor2d/canvasApi';
 import { deleteWall } from '../geometry/wallGraph';
 import type { Level } from '../model/types';
-import { deleteSelected, duplicateSelected, turnSelected } from '../editor2d/selectionActions';
+import { copySelected, deleteSelected, duplicateSelected, pasteClipboard, turnSelected } from '../editor2d/selectionActions';
 import { usePalette } from './paletteState';
 import { toggleThreeD } from './modeToggle';
 import { deleteOpening } from '../geometry/openingEdits';
@@ -148,6 +148,18 @@ function useShortcuts() {
       if (mod && e.key.toLowerCase() === 'd' && (s.selection?.kind === 'item' || s.selection?.kind === 'items')) {
         e.preventDefault();
         duplicateSelected();
+        return;
+      }
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c' && (s.selection?.kind === 'item' || s.selection?.kind === 'items')) {
+        // Leave a text selection on the page alone (copying words, not furniture).
+        if (window.getSelection()?.toString()) return;
+        e.preventDefault();
+        copySelected();
+        return;
+      }
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v' && s.clipboard && s.mode !== '3d') {
+        e.preventDefault();
+        pasteClipboard();
         return;
       }
       if (mod && e.key.toLowerCase() === 'y') {

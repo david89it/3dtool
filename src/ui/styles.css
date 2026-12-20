@@ -2503,3 +2503,12 @@ p.field-hint {
   font-size: 12px;
   padding: 0 4px;
 }
+.paste-chip {
+  position: absolute;
+  right: 14px;
+  bottom: 66px;
+  min-height: 44px;
+  background: var(--c-surface);
+  border-color: var(--c-line);
+  box-shadow: var(--sh-2);
+}

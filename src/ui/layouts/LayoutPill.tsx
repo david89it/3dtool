@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDismiss } from '../useDialogEsc';
 import { useStore } from '../../model/store';
 import { groupOf, optionsOf } from '../../model/schemes';
@@ -34,6 +34,12 @@ export function LayoutPill() {
     fn();
     close();
   };
+  const commitRename = (v: string) => {
+    // Trimmed and not empty; an empty name keeps the old one.
+    const next = v.trim();
+    if (next && next !== name) renameCurrentLayout(next);
+    close();
+  };
   const compare = () => {
     const other = opts.find((o) => o.id !== level.id) ?? level;
     useCompare.getState().show(level.id, other.id);
@@ -48,6 +54,11 @@ export function LayoutPill() {
         data-testid="option-switcher"
         title="Layouts of this floor: try a different arrangement without losing this one (key: L)"
         onClick={() => (open ? close() : setOpen(true))}
+        // Double-click (or double-tap) the name to rename it.
+        onDoubleClick={() => {
+          setOpen(true);
+          setRenaming(true);
+        }}
       >
         {!/^layout/i.test(name) && <span className="layout-label">Layout </span>}{name} ▾
       </button>
@@ -79,27 +90,12 @@ export function LayoutPill() {
               Compare side by side
             </button>
           )}
-          {several && !renaming && (
-            <button role="menuitem" onClick={() => setRenaming(true)}>
+          {!renaming && (
+            <button role="menuitem" data-testid="rename-layout" onClick={() => setRenaming(true)}>
               Rename {name}
             </button>
           )}
-          {several && renaming && (
-            <input
-              className="text-field"
-              aria-label="Layout name"
-              autoFocus
-              defaultValue={name}
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                if (e.key === 'Escape') setRenaming(false);
-                if (e.key === 'Enter') {
-                  renameCurrentLayout((e.target as HTMLInputElement).value);
-                  close();
-                }
-              }}
-            />
-          )}
+          {renaming && <RenameField name={name} onDone={(v) => commitRename(v)} onCancel={() => setRenaming(false)} />}
           {several && !isMainLayout(project, level) && (
             <button role="menuitem" onClick={done(makeCurrentMain)}>
               Make this the main layout
@@ -124,5 +120,53 @@ export function LayoutPill() {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The rename box. Saves on Enter (also the iPad keyboard's "Done") and when it loses focus; Esc cancels.
+ * A name saved once is not saved again by the blur that follows.
+ */
+function RenameField({ name, onDone, onCancel }: { name: string; onDone: (v: string) => void; onCancel: () => void }) {
+  const finished = useRef(false);
+  const box = useRef<HTMLInputElement>(null);
+  // The menu closing under a tap elsewhere removes the box without a blur: keep what she typed.
+  useEffect(
+    () => () => {
+      const v = box.current?.value;
+      if (!finished.current && v !== undefined && v.trim() && v.trim() !== name) onDone(v);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const finish = (v: string) => {
+    if (finished.current) return;
+    finished.current = true;
+    onDone(v);
+  };
+  return (
+    <input
+      ref={box}
+      className="text-field"
+      aria-label="Layout name"
+      data-testid="rename-layout-input"
+      enterKeyHint="done"
+      autoComplete="off"
+      maxLength={60}
+      autoFocus
+      defaultValue={name}
+      onFocus={(e) => e.currentTarget.select()}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') {
+          finished.current = true;
+          onCancel();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          finish(e.currentTarget.value);
+        }
+      }}
+      onBlur={(e) => finish(e.currentTarget.value)}
+    />
   );
 }

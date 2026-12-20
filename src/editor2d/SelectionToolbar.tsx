@@ -46,7 +46,8 @@ export function toolbarButtons(): { buttons: Btn[]; name: string } | null {
       buttons: [
         { key: 'left', label: 'Turn left 90°', icon: '↺', disabled: locked, run: () => turnSelected(-90) },
         { key: 'right', label: 'Turn right 90°', icon: '↻', disabled: locked, run: () => turnSelected(90) },
-        { key: 'dup', label: 'Make a copy', text: 'Copy', run: act('item.duplicate', hit) },
+        { key: 'copy', label: 'Copy so it can be pasted on another layout or floor (Ctrl/⌘ C)', text: 'Copy', run: act('item.copy', hit) },
+        { key: 'dup', label: 'Make a copy next to it', text: 'Duplicate', run: act('item.duplicate', hit) },
         { key: 'lock', label: locked ? 'Unlock so it can be moved' : 'Lock so it cannot be moved', text: locked ? 'Unlock' : 'Lock', run: lockSelected },
         { key: 'del', label: 'Delete', text: 'Delete', danger: true, run: act('item.delete', hit) },
       ],

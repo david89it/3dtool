@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { FurnitureClipboard } from './clipboard';
 import { applyPatches, enablePatches, produceWithPatches, type Draft, type Patch } from 'immer';
 import type { Id, Level, OpeningType, Project, Vec2, WallKind } from './types';
 import type { UnitSystem } from './units';
@@ -107,6 +108,8 @@ export interface AppState {
   future: HistoryEntry[];
   gesture: Gesture | null;
   toasts: Toast[];
+  /** Furniture copied with Copy, waiting for Paste. App-level: not saved, not part of undo. */
+  clipboard: FurnitureClipboard | null;
   /** Counts deliberate loads (open a file, restore a version, start again), so autosave knows she chose to replace the plan. */
   loadSeq: number;
 
@@ -144,6 +147,7 @@ export interface AppState {
   snapshotBefore: (reason: string) => void;
   toast: (text: string, tone?: Toast['tone'], action?: Toast['action']) => void;
   dismissToast: (id: number) => void;
+  setClipboard: (c: FurnitureClipboard | null) => void;
 }
 
 const emptyProject: Project = { version: 1, name: 'Untitled', levels: [], catalogueOverrides: [] };
@@ -234,6 +238,7 @@ export const useStore = create<AppState>()((set, get) => ({
   future: [],
   gesture: null,
   toasts: [],
+  clipboard: null,
   loadSeq: 0,
 
   loadProject: (p, opts) => {
@@ -405,6 +410,7 @@ export const useStore = create<AppState>()((set, get) => ({
     setTimeout(() => get().dismissToast(id), action ? 8000 : 5000);
   },
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+  setClipboard: (clipboard) => set({ clipboard }),
 }));
 
 export function useLevel(): Level | undefined {

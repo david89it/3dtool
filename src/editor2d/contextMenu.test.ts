@@ -28,24 +28,27 @@ describe('context menu entries', () => {
   });
 
   it('offers item choices, switching Lock to Unlock and disabling Turn when locked', () => {
-    expect(labels({ kind: 'item', id: 'i', locked: false, world: w })).toEqual(['Turn 90°', 'Duplicate', 'Lock', 'Delete']);
+    expect(labels({ kind: 'item', id: 'i', locked: false, world: w })).toEqual(['Turn 90°', 'Copy', 'Duplicate', 'Lock', 'Delete']);
     const locked = contextEntries({ kind: 'item', id: 'i', locked: true, world: w });
-    expect(locked.map((e) => e.label)).toEqual(['Turn 90°', 'Duplicate', 'Unlock', 'Delete']);
+    expect(locked.map((e) => e.label)).toEqual(['Turn 90°', 'Copy', 'Duplicate', 'Unlock', 'Delete']);
     expect(locked[0].disabled).toBe(true);
-    expect(locked[3].danger).toBe(true);
+    expect(locked[4].danger).toBe(true);
   });
 
   it('offers group choices when several pieces are selected', () => {
     const base = { kind: 'item' as const, id: 'i', locked: false, world: w };
-    expect(labels({ ...base, count: 3 })).toEqual(['Turn 90°', 'Duplicate', 'Lock', 'Group', 'Delete']);
-    expect(labels({ ...base, count: 3, groupId: 'g' })).toEqual(['Turn 90°', 'Duplicate', 'Lock', 'Rename group…', 'Ungroup', 'Delete']);
+    expect(labels({ ...base, count: 3 })).toEqual(['Turn 90°', 'Copy', 'Duplicate', 'Lock', 'Group', 'Delete']);
+    expect(labels({ ...base, count: 3, groupId: 'g' })).toEqual(['Turn 90°', 'Copy', 'Duplicate', 'Lock', 'Rename group…', 'Ungroup', 'Delete']);
     expect(labels({ ...base, count: 1, addable: true })[0]).toBe('Add to selection');
   });
 
   it('offers note, room and empty-floor choices', () => {
     expect(labels({ kind: 'note', id: 'n', world: w })).toEqual(['Edit', 'Delete']);
-    expect(labels({ kind: 'room', id: 'r', nodeIds: [], world: w })).toEqual(['Rename…', 'Frame this room']);
-    expect(labels({ kind: 'empty', world: w })).toEqual(['Add a note here', 'Fit the plan']);
+    expect(labels({ kind: 'room', id: 'r', nodeIds: [], world: w })).toEqual(['Rename…', 'Frame this room', 'Paste']);
+    expect(labels({ kind: 'empty', world: w })).toEqual(['Paste', 'Add a note here', 'Fit the plan']);
+    // Paste only works once something is copied.
+    expect(contextEntries({ kind: 'empty', world: w })[0].disabled).toBe(true);
+    expect(contextEntries({ kind: 'empty', world: w }, { canPaste: true })[0].disabled).toBe(false);
   });
 });
 

@@ -44,6 +44,7 @@ const ROWS: { title: string; keys: [string, string][] }[] = [
       ['R / Shift R', 'Turn the selected item (or all selected) 90° right / left'],
       ['Alt R / Alt Shift R', 'Turn the selected item 15° right / left'],
       ['Ctrl/⌘ D', 'Duplicate the selected item or items'],
+      ['Ctrl/⌘ C, then Ctrl/⌘ V', 'Copy the selected items, then paste them into this layout or floor (works across layouts)'],
       ['Shift + click', 'Add an item to the selection, or take it out'],
       ['Shift + drag on empty floor', 'Draw a box to select what is inside it'],
       ['Alt + click', 'Pick one item of a group'],

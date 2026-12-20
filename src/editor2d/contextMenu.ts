@@ -41,6 +41,7 @@ export type ContextAction =
   | 'opening.swapHinge'
   | 'opening.delete'
   | 'item.turn'
+  | 'item.copy'
   | 'item.duplicate'
   | 'item.lock'
   | 'item.delete'
@@ -52,6 +53,7 @@ export type ContextAction =
   | 'note.delete'
   | 'room.rename'
   | 'room.frame'
+  | 'empty.paste'
   | 'empty.addNote'
   | 'empty.fit';
 
@@ -63,7 +65,7 @@ export interface ContextEntry {
 }
 
 /** The choices for what is under the pointer, in plain words. */
-export function contextEntries(hit: ContextHit): ContextEntry[] {
+export function contextEntries(hit: ContextHit, opts: { canPaste?: boolean } = {}): ContextEntry[] {
   switch (hit.kind) {
     case 'wall':
       return [
@@ -81,6 +83,7 @@ export function contextEntries(hit: ContextHit): ContextEntry[] {
       return [
         ...(hit.addable ? [{ action: 'item.addToSelection' as const, label: 'Add to selection' }] : []),
         { action: 'item.turn', label: 'Turn 90°', disabled: hit.locked },
+        { action: 'item.copy', label: 'Copy' },
         { action: 'item.duplicate', label: 'Duplicate' },
         { action: 'item.lock', label: hit.locked ? 'Unlock' : 'Lock' },
         ...(hit.groupId
@@ -102,9 +105,11 @@ export function contextEntries(hit: ContextHit): ContextEntry[] {
       return [
         { action: 'room.rename', label: 'Rename…', disabled: hit.id === null },
         { action: 'room.frame', label: 'Frame this room' },
+        { action: 'empty.paste', label: 'Paste', disabled: !opts.canPaste },
       ];
     case 'empty':
       return [
+        { action: 'empty.paste', label: 'Paste', disabled: !opts.canPaste },
         { action: 'empty.addNote', label: 'Add a note here' },
         { action: 'empty.fit', label: 'Fit the plan' },
       ];

@@ -1,6 +1,7 @@
 // The 2D plan. This component owns the state (view, overlay, editors, menu) and
 // wires it to the pieces in ./canvas: pointer handling, viewport, canvasApi,
 // the Konva stage and the small editors that float over it.
+import { PasteChip } from './PasteChip';
 import { useSurvey } from '../ui/viewMode';
 import { LayoutPill } from '../ui/layouts/LayoutPill';
 import { CompareView } from '../ui/layouts/CompareView';
@@ -212,6 +213,7 @@ export function PlanCanvas() {
           Fit
         </button>
       </div>
+      <PasteChip hidden={!!menu || !!calib || !!labelEdit} />
       <LayoutPill />
       <CompareView />
       <ToolHint drawing={!!overlay.draw} emptyFloor={level.walls.length === 0 && !level.underlay} />

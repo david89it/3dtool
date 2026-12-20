@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Vec2 } from '../model/types';
 import { contextEntries, type ContextHit } from './contextMenu';
 import { runContextAction } from './contextActions';
+import { useStore } from '../model/store';
 
 const MENU_W = 220;
 const ROW_H = 44;
@@ -13,7 +14,8 @@ const ROW_H = 44;
 export function ContextMenu({ hit, at, bounds, touch, onClose }: { hit: ContextHit; at: Vec2; bounds: { w: number; h: number }; touch: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const openedAt = useRef(performance.now());
-  const entries = contextEntries(hit);
+  const canPaste = useStore((s) => !!s.clipboard);
+  const entries = contextEntries(hit, { canPaste });
   const height = entries.length * ROW_H + 12;
   const left = Math.max(4, Math.min(at.x, bounds.w - MENU_W - 4));
   const top = Math.max(4, Math.min(at.y, bounds.h - height - 4));

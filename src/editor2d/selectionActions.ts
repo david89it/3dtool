@@ -2,7 +2,9 @@
 // furniture. One piece or many (a Shift selection, or a group) go through the
 // same functions, so each is one undo step and every surface behaves the same.
 
-import type { Id, Level } from '../model/types';
+import type { Id, Level, Vec2 } from '../model/types';
+import { clipboardCentre, copyItems, pasteItems, pasteOffset, pieces, sourceLabel } from '../model/clipboard';
+import { canvasApi } from './canvasApi';
 import { currentLevel, useStore } from '../model/store';
 import { findCatalogueItem, footprint } from '../catalogue/catalogue';
 import {
@@ -145,4 +147,48 @@ export function spaceSelected(axis: 'x' | 'y'): void {
   if (!L || ids.length < 3) return;
   const deltas = spaceDeltas(boxesOf(L, ids), axis);
   useStore.getState().editLevel(axis === 'x' ? 'Space evenly across' : 'Space evenly down', (draft) => applyDeltas(draft as Level, ids, deltas));
+}
+
+// ---- copy and paste (between layouts and floors) -----------------------------
+
+/** Copy the selected pieces to the app clipboard (kept until she copies again). */
+export function copySelected(): void {
+  const ids = selectedItemIds();
+  const L = currentLevel();
+  if (!L || ids.length === 0) return;
+  const s = useStore.getState();
+  const clip = copyItems(L, ids);
+  if (!clip) return;
+  s.setClipboard(clip);
+  s.toast(`Copied ${pieces(clip.items.length)}`);
+}
+
+/** The middle of the plan area on screen, in plan mm (null when the plan is not showing). */
+function viewCentre(): Vec2 | null {
+  const el = document.querySelector('[data-testid="plan-canvas"]');
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return canvasApi.clientToWorld({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+}
+
+/**
+ * Paste the copied pieces into the layout on screen: same plan position when that is inside this floor,
+ * otherwise the middle of the view. One undo step; the pasted pieces end up selected.
+ */
+export function pasteClipboard(): void {
+  const s = useStore.getState();
+  const clip = s.clipboard;
+  const L = currentLevel();
+  if (!L || !clip) return;
+  if (s.mode === '3d') return;
+  const fallback = viewCentre() ?? clipboardCentre(clip);
+  const offset = pasteOffset(L, clip, fallback);
+  let added: Id[] = [];
+  s.editLevel(`Paste ${pieces(clip.items.length)}`, (draft) => {
+    added = pasteItems(draft as Level, clip, offset);
+  });
+  s.select(selectionOf(added));
+  const elsewhere = clip.fromLevelId !== L.id;
+  const from = elsewhere ? sourceLabel(clip, L) : '';
+  s.toast(`Pasted ${pieces(added.length)}${from ? ` from ${from}` : ''}`);
 }

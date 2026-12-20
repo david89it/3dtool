@@ -185,7 +185,7 @@ test('right-click a wall to split it, frame a room, and jump back through the un
   // Empty floor: Add a note here, Fit the plan.
   const canvasBox = (await page.getByTestId('plan-canvas').boundingBox())!;
   await page.mouse.click(canvasBox.x + 12, canvasBox.y + 12, { button: 'right' });
-  await expect(menu.getByRole('menuitem')).toHaveText(['Add a note here', 'Fit the plan']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Paste', 'Add a note here', 'Fit the plan']);
   await menu.getByRole('menuitem', { name: 'Add a note here' }).click();
   expect(await level(page, (L) => (L.notes ?? []).length)).toBe(1);
   await expect(page.getByTestId('note-panel')).toBeVisible();
@@ -195,7 +195,7 @@ test('right-click a wall to split it, frame a room, and jump back through the un
   const fitScale = (await page.evaluate(() => (window as any).__flatplan.canvas.getView())).scale;
   const rs = await screen(page, room);
   await page.mouse.click(rs.x, rs.y, { button: 'right' });
-  await expect(menu.getByRole('menuitem')).toHaveText(['Rename…', 'Frame this room']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Rename…', 'Frame this room', 'Paste']);
   await menu.getByRole('menuitem', { name: 'Frame this room' }).click();
   const framed = await page.evaluate(() => (window as any).__flatplan.canvas.getView());
   expect(framed.scale).toBeGreaterThan(fitScale * 1.3);
@@ -301,7 +301,7 @@ test.describe('touch', () => {
     await page.waitForTimeout(700);
     const menu = page.getByTestId('context-menu');
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('menuitem')).toHaveText(['Turn 90°', 'Duplicate', 'Lock', 'Delete']);
+    await expect(menu.getByRole('menuitem')).toHaveText(['Turn 90°', 'Copy', 'Duplicate', 'Lock', 'Delete']);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     // The press did not move or drop anything.
     expect(await items()).toBe(1);
