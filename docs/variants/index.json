@@ -8,12 +8,6 @@
     "wow": "Standing at the stair door and seeing island, table, sofa and bay in one sweep.",
     "palette": "Warm white walls, herringbone oak, forest-green island, off-black beam and woodwork, rust sofa, ochre banquette.",
     "realism": "Load-bearing wall: steel beam, engineer, Building Control (roughly £4,000 to £9,000). Open kitchen by the escape stair needs a fire strategy. Kitchen £10,000 to £25,000.",
-    "eye": [
-      2350,
-      450,
-      1700,
-      6900
-    ],
     "notes": [
       "Load-bearing wall: taking it out needs a steel beam, a structural engineer's design and Building Control sign-off. Allow roughly £4,000 to £9,000 for beam, propping and making good (rough guess), plus the landlord's licence.",
       "An open kitchen next to the stairs is the way out from the bedrooms: Building Control will probably ask for a fire door on the hall door, a heat alarm and maybe sprinklers.",
@@ -21,7 +15,16 @@
       "The kitchen is 2.8 m wide, so the island is short (1.2 m): 1.05 m to the worktop opposite, 1.2 m past its east end. A plumber and electrician must check the hob supply to the island before the floor goes down."
     ],
     "plan": "first-1-open-plan-with-steel-beam-plan.png",
-    "eyeLevel": "first-1-open-plan-with-steel-beam-eye.png",
+    "views": [
+      {
+        "file": "first-1-open-plan-with-steel-beam-view1.png",
+        "caption": "From the kitchen end, looking along the room to the bay"
+      },
+      {
+        "file": "first-1-open-plan-with-steel-beam-view2.png",
+        "caption": "From the sofa, back to the island and the garden window"
+      }
+    ],
     "overview": "first-1-open-plan-with-steel-beam-floor.png"
   },
   {
@@ -33,18 +36,21 @@
     "wow": "The kitchen framed in black steel like a picture, seen from the sofa.",
     "palette": "Black steel, clear glass, sage kitchen with a concrete-look floor, oak and warm white lounge, inky-blue sofa.",
     "realism": "A 2.5 m opening in a load-bearing wall: beam roughly £3,000 to £7,000, made-to-measure steel doors and screen £4,000 to £9,000.",
-    "eye": [
-      3700,
-      6300,
-      1350,
-      3370
-    ],
     "notes": [
       "The wall is load-bearing: a 2.5 m opening needs a steel beam and an engineer. Allow roughly £3,000 to £7,000 for the beam and £4,000 to £9,000 for glazed sliding doors (rough guess). Building Control sign-off needed.",
       "Glass keeps the stairs lit and the way out visible, but the kitchen still opens onto the stairs: ask Building Control about a fire door on the hall door."
     ],
     "plan": "first-2-glazed-sliding-doors-crittall-style-plan.png",
-    "eyeLevel": "first-2-glazed-sliding-doors-crittall-style-eye.png",
+    "views": [
+      {
+        "file": "first-2-glazed-sliding-doors-crittall-style-view1.png",
+        "caption": "Through the black steel screen, from the lounge into the kitchen"
+      },
+      {
+        "file": "first-2-glazed-sliding-doors-crittall-style-view2.png",
+        "caption": "From the kitchen, through the glazed doors to the bay"
+      }
+    ],
     "overview": "first-2-glazed-sliding-doors-crittall-style-floor.png"
   },
   {
@@ -56,19 +62,22 @@
     "wow": "The brick panel glowing at the end of the room.",
     "palette": "Pale stone walls, chevron oak, terracotta accent wall, banquette and sofa, ochre armchair.",
     "realism": "Smaller opening, lighter lintel or beam: roughly £2,500 to £6,000. Bricks about £600 to £1,500 fitted. Fire and sound ratings to check.",
-    "eye": [
-      1500,
-      700,
-      1500,
-      5800
-    ],
     "notes": [
       "Glass bricks: blocks about 80 mm thick in a mortar or channel frame. They pass light but you cannot see through them, which is good for privacy and for hiding a messy kitchen.",
       "Load-bearing wall: the wider doorway needs a steel beam or lintel and an engineer. Allow roughly £2,500 to £6,000 (rough guess). Building Control sign-off needed.",
       "The sofa group sits clear of the hall door swing; the dining table has 90 cm to push chairs back and the banquette stays out of the way of the bay glass."
     ],
     "plan": "first-3-glass-bricks-and-a-wide-doorway-plan.png",
-    "eyeLevel": "first-3-glass-bricks-and-a-wide-doorway-eye.png",
+    "views": [
+      {
+        "file": "first-3-glass-bricks-and-a-wide-doorway-view1.png",
+        "caption": "Through the wide doorway, looking into the kitchen with the glass brick wall at the side"
+      },
+      {
+        "file": "first-3-glass-bricks-and-a-wide-doorway-view2.png",
+        "caption": "From the kitchen, through the doorway to the lounge"
+      }
+    ],
     "overview": "first-3-glass-bricks-and-a-wide-doorway-floor.png"
   },
   {
@@ -80,19 +89,22 @@
     "wow": "The deep teal snug glimpsed through the wide opening.",
     "palette": "Duck-egg walls, herringbone oak, walnut table, deep teal snug with matching ceiling and woodwork.",
     "realism": "The biggest plumbing change: new waste and water about 6 m from the stack (may need a pump), a gas run for the hob. Opening roughly £3,000 to £7,000; kitchen move £4,000 to £10,000 extra.",
-    "eye": [
-      1900,
-      7250,
-      1500,
-      3400
-    ],
     "notes": [
       "Load-bearing wall: taking it out needs a steel beam, a structural engineer's design and Building Control sign-off. Allow roughly £4,000 to £9,000 for beam, propping and making good (rough guess), plus the landlord's licence.",
       "Moving the kitchen to the front means new water and waste pipes about 6 m from the soil stack. Ask a plumber whether it falls properly or needs a pump. The landlord must agree, and a gas hob needs a new supply.",
       "An open kitchen next to the stairs is the way out from the bedrooms: Building Control will probably ask for a fire door on the hall door, a heat alarm and maybe sprinklers."
     ],
     "plan": "first-4-kitchen-in-the-bay-snug-at-the-back-plan.png",
-    "eyeLevel": "first-4-kitchen-in-the-bay-snug-at-the-back-eye.png",
+    "views": [
+      {
+        "file": "first-4-kitchen-in-the-bay-snug-at-the-back-view1.png",
+        "caption": "From the bay, looking across the dining table to the teal snug"
+      },
+      {
+        "file": "first-4-kitchen-in-the-bay-snug-at-the-back-view2.png",
+        "caption": "From the snug, looking through the opening to the kitchen and bay"
+      }
+    ],
     "overview": "first-4-kitchen-in-the-bay-snug-at-the-back-floor.png"
   },
   {
@@ -104,12 +116,6 @@
     "wow": "Window light glowing through the brick screen over the shower.",
     "palette": "Eucalyptus walls, grey tile, glass bricks, off-black tapware, a forest-green WC jewel box.",
     "realism": "Stud walls and a new fall for the waste to the stack: roughly £8,000 to £15,000 all in. Extractor needed.",
-    "eye": [
-      3000,
-      -1450,
-      4100,
-      -3100
-    ],
     "notes": [
       "The wall moves about 300 mm into the bathroom (a stud wall: check on site). The WC is 96 cm wide and 1.29 m deep, with a 70 cm folding door so no swing eats the room. A WC next to a window-less wall needs an extractor.",
       "Glass bricks (about 80 mm blocks) screen the shower from the room and keep the window's daylight in it, with no glass to clean. Needs a waterproof tray and a fall to the drain.",
@@ -118,7 +124,16 @@
       "A room with a shower needs an extractor fan, and a WC with no window needs one too: a 100 mm duct to the outside or the shaft. Allow for it."
     ],
     "plan": "half-1-separate-wc-shower-room-laundry-tower-plan.png",
-    "eyeLevel": "half-1-separate-wc-shower-room-laundry-tower-eye.png",
+    "views": [
+      {
+        "file": "half-1-separate-wc-shower-room-laundry-tower-view1.png",
+        "caption": "From the doorway: glass-brick shower, vanity and laundry tower"
+      },
+      {
+        "file": "half-1-separate-wc-shower-room-laundry-tower-view2.png",
+        "caption": "Looking into the separate WC"
+      }
+    ],
     "overview": "half-1-separate-wc-shower-room-laundry-tower-floor.png"
   },
   {
@@ -130,12 +145,6 @@
     "wow": "A deep bath under the window against plaster-pink walls.",
     "palette": "Plaster-pink walls, pattern tile floor, warm white woodwork, cream cupboard.",
     "realism": "Light work if the partition is stud: roughly £6,000 to £12,000. WC stays at the stack end.",
-    "eye": [
-      2400,
-      -1450,
-      3700,
-      -3300
-    ],
     "notes": [
       "The WC is open to the bathroom, with 1.2 m clear in front. If you want privacy, add a sliding or pocket door later, or a glass-brick screen. The wall you remove is probably a thin partition, but confirm on site.",
       "Plumbing: the waste for a WC needs a fall to the soil stack. The stack position is not known yet, so check it before you commit. A plumber can tell you in an hour.",
@@ -143,7 +152,16 @@
       "A room with a shower needs an extractor fan, and a WC with no window needs one too: a 100 mm duct to the outside or the shaft. Allow for it."
     ],
     "plan": "half-2-bath-kept-wc-in-the-alcove-plan.png",
-    "eyeLevel": "half-2-bath-kept-wc-in-the-alcove-eye.png",
+    "views": [
+      {
+        "file": "half-2-bath-kept-wc-in-the-alcove-view1.png",
+        "caption": "From the doorway: bath under the window and the tall cupboard"
+      },
+      {
+        "file": "half-2-bath-kept-wc-in-the-alcove-view2.png",
+        "caption": "The WC in the alcove, past the vanity"
+      }
+    ],
     "overview": "half-2-bath-kept-wc-in-the-alcove-floor.png"
   },
   {
@@ -155,19 +173,22 @@
     "wow": "A slate-blue room with the window lighting the shower.",
     "palette": "Slate-blue walls, grey tile, white ceiling, off-black fittings, navy vanity.",
     "realism": "Tanking, a drain and a fall to it: roughly £4,000 to £9,000. Ventilation needed.",
-    "eye": [
-      2400,
-      -1450,
-      4100,
-      -3100
-    ],
     "notes": [
       "Folding doors close the washer-dryer away. Washing machines need a drain, a power point and a vented or condensing dryer: check what the cupboard already has.",
       "Wet room: the whole floor needs tanking (waterproofing), a fall to the drain and an extractor fan. Building Control will ask about ventilation. Allow roughly £4,000 to £9,000 (rough guess).",
       "Check what the cupboard holds before you build over it: meters, a tank, pipes or the consumer unit may be in there and need to stay reachable."
     ],
     "plan": "half-3-wet-room-with-laundry-cupboard-plan.png",
-    "eyeLevel": "half-3-wet-room-with-laundry-cupboard-eye.png",
+    "views": [
+      {
+        "file": "half-3-wet-room-with-laundry-cupboard-view1.png",
+        "caption": "From the doorway: the walk-in shower, vanity and WC"
+      },
+      {
+        "file": "half-3-wet-room-with-laundry-cupboard-view2.png",
+        "caption": "The WC and the laundry cupboard doors"
+      }
+    ],
     "overview": "half-3-wet-room-with-laundry-cupboard-floor.png"
   },
   {
@@ -179,18 +200,21 @@
     "wow": "The desk-front bed with the room clear.",
     "palette": "Sage walls, pale oak, white woodwork, mustard armchair.",
     "realism": "Wall bed with desk roughly £1,500 to £3,500 fitted; the thin partition needs a solid fixing.",
-    "eye": [
-      500,
-      3100,
-      2810,
-      1300
-    ],
     "notes": [
       "The wall bed with a desk is a typical size, not one maker's figures. Real ones differ: check the maker's sizes, and that the wall can carry it (it is fixed to the wall and loads it when the bed is down).",
       "The desk chair is parked by the window so the bed has room to fold down, and nothing else stands in front of the bed. Wall beds on a studio partition wall need a solid fixing: the east wall here is a thin partition, so check it."
     ],
     "plan": "second-1-guest-room-study-by-day-plan.png",
-    "eyeLevel": "second-1-guest-room-study-by-day-eye.png",
+    "views": [
+      {
+        "file": "second-1-guest-room-study-by-day-view1.png",
+        "caption": "Wall bed folded: the room as a study"
+      },
+      {
+        "file": "second-1-guest-room-study-by-day-view2.png",
+        "caption": "The wall bed down: the room as a guest bedroom"
+      }
+    ],
     "overview": "second-1-guest-room-study-by-day-floor.png"
   },
   {
@@ -202,17 +226,20 @@
     "wow": "A walnut desk in the window light.",
     "palette": "Warm grey walls, oak floor, walnut desk, ochre rug.",
     "realism": "The bed is about £1,300 plus fitting; needs about 1.1 m clear when down.",
-    "eye": [
-      500,
-      3200,
-      2400,
-      1200
-    ],
     "notes": [
       "The bed needs about 1.1 m clear in front of the wall when it is down (1.5 m deep with the mattress). Keep the desk chair and the rug edge clear of that zone."
     ],
     "plan": "second-2-guest-room-morphy-bed-and-desk-plan.png",
-    "eyeLevel": "second-2-guest-room-morphy-bed-and-desk-eye.png",
+    "views": [
+      {
+        "file": "second-2-guest-room-morphy-bed-and-desk-view1.png",
+        "caption": "Morphy bed folded on the wall"
+      },
+      {
+        "file": "second-2-guest-room-morphy-bed-and-desk-view2.png",
+        "caption": "Morphy bed down"
+      }
+    ],
     "overview": "second-2-guest-room-morphy-bed-and-desk-floor.png"
   },
   {
@@ -224,18 +251,21 @@
     "wow": "A glowing brick wall between room and landing.",
     "palette": "Duck-egg walls, pale oak, terracotta bench, ochre chair.",
     "realism": "Pocket door needs a stud wall and clear cavity; bricks need a fire and sound rating check.",
-    "eye": [
-      1500,
-      600,
-      1500,
-      3350
-    ],
     "notes": [
       "A pocket door needs a stud wall with a hollow to slide into. The wall here is a thin partition so it may work, but check there are no pipes or cables inside. The glass bricks must keep the wall's fire and sound rating: ask Building Control.",
       "The wall bed with a desk is a typical size, not one maker's figures. Real ones differ: check the maker's sizes, and that the wall can carry it (it is fixed to the wall and loads it when the bed is down)."
     ],
     "plan": "second-3-guest-room-glass-bricks-and-pocket-door-plan.png",
-    "eyeLevel": "second-3-guest-room-glass-bricks-and-pocket-door-eye.png",
+    "views": [
+      {
+        "file": "second-3-guest-room-glass-bricks-and-pocket-door-view1.png",
+        "caption": "Glass bricks bringing light to the landing wall"
+      },
+      {
+        "file": "second-3-guest-room-glass-bricks-and-pocket-door-view2.png",
+        "caption": "Wall bed down, seen from the window end"
+      }
+    ],
     "overview": "second-3-guest-room-glass-bricks-and-pocket-door-floor.png"
   },
   {
@@ -247,18 +277,21 @@
     "wow": "A dusty-rose dressing closet seen through glass.",
     "palette": "Oat walls, inky-blue bed wall, oatmeal carpet, dusty-rose closet.",
     "realism": "Check the ceiling height under the loft stair and what the cupboard holds.",
-    "eye": [
-      3900,
-      6500,
-      2800,
-      3600
-    ],
     "notes": [
       "Check the ceiling height in the closet: it sits under the loft stair, so it may slope. It also may hold pipes or the meter.",
       "The glazed screen replaces a thin partition. Check it is not holding up the stair above before you cut it."
     ],
     "plan": "second-4-bedroom-1-dressing-closet-and-alcoves-plan.png",
-    "eyeLevel": "second-4-bedroom-1-dressing-closet-and-alcoves-eye.png",
+    "views": [
+      {
+        "file": "second-4-bedroom-1-dressing-closet-and-alcoves-view1.png",
+        "caption": "Bedroom 1: bed wall and the new alcove wardrobes"
+      },
+      {
+        "file": "second-4-bedroom-1-dressing-closet-and-alcoves-view2.png",
+        "caption": "The glass-fronted dressing closet"
+      }
+    ],
     "overview": "second-4-bedroom-1-dressing-closet-and-alcoves-floor.png"
   },
   {
@@ -270,18 +303,21 @@
     "wow": "The bed under the sloping ceiling.",
     "palette": "Warm white, pale oak, deep teal bathroom.",
     "realism": "Speculative: roughly £60,000 to £100,000, subject to ownership of the roof space, planning, Building Regulations.",
-    "eye": [
-      900,
-      6000,
-      4500,
-      4400
-    ],
     "notes": [
       "SPECULATIVE: the loft has not been measured and may not be yours to convert. Check your lease for who owns the roof space, and ask the freeholder. A conversion needs planning checks, Building Regulations (stairs, fire escape, insulation) and a structural survey.",
       "A WC here needs a waste pipe down to the stack: ask a plumber. A macerator pump is a fallback."
     ],
     "plan": "loft-1-loft-main-bedroom-with-shower-room-plan.png",
-    "eyeLevel": "loft-1-loft-main-bedroom-with-shower-room-eye.png",
+    "views": [
+      {
+        "file": "loft-1-loft-main-bedroom-with-shower-room-view1.png",
+        "caption": "The bed under the sloping ceiling"
+      },
+      {
+        "file": "loft-1-loft-main-bedroom-with-shower-room-view2.png",
+        "caption": "Back towards the teal shower room"
+      }
+    ],
     "overview": "loft-1-loft-main-bedroom-with-shower-room-floor.png"
   },
   {
@@ -293,17 +329,20 @@
     "wow": "Two desks under the sloping roof.",
     "palette": "Pale stone, pale oak, slate-blue sofa bed.",
     "realism": "Speculative; rooflights would transform it and need planning checks.",
-    "eye": [
-      4000,
-      3000,
-      500,
-      4000
-    ],
     "notes": [
       "SPECULATIVE: the loft has not been measured and may not be yours to convert. Check your lease for who owns the roof space, and ask the freeholder. A conversion needs planning checks, Building Regulations (stairs, fire escape, insulation) and a structural survey."
     ],
     "plan": "loft-2-loft-studio-for-two-plan.png",
-    "eyeLevel": "loft-2-loft-studio-for-two-eye.png",
+    "views": [
+      {
+        "file": "loft-2-loft-studio-for-two-view1.png",
+        "caption": "Two desks under the slope"
+      },
+      {
+        "file": "loft-2-loft-studio-for-two-view2.png",
+        "caption": "The guest sofa bed under the eaves"
+      }
+    ],
     "overview": "loft-2-loft-studio-for-two-floor.png"
   }
 ]

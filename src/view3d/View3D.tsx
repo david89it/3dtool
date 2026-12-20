@@ -82,6 +82,23 @@ export function View3D({ phone = false }: { phone?: boolean }) {
 
   useEffect(() => () => void (window.__flatplan3d = undefined), []);
 
+  // Dev only, for the layout-idea pictures: hold the camera at a fixed eye (plan mm, height above the
+  // floor mm) looking at a point, with walls and ceilings whole, like a still.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    window.__flatplanStill = (eye, look, fovH = 65) => {
+      const dx = look.x - eye.x;
+      const dy = look.y - eye.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const lv = useStore.getState().project.levels.find((l) => l.id === useStore.getState().levelId);
+      const st = { id: 'corner', label: 'Test view', eye: { x: eye.x, y: eye.y }, dir: { x: dx / d, y: dy / d }, eyeY: eye.h, lookY: look.h, lookDist: d, fovH } as const;
+      setGoal({ still: st as never, floorMm: lv?.elevation ?? 0, n: Date.now() });
+      setActiveStill(null);
+      setView('still');
+    };
+    return () => void (window.__flatplanStill = undefined);
+  }, []);
+
   // Phone: a room chip chooses the room, then stands at its first view ("From the doorway").
   useEffect(() => {
     if (!jump || roomId !== jump || !views.room || views.stills.length === 0) return;

@@ -5,6 +5,8 @@ import { useQuality } from './quality';
 
 declare global {
   interface Window {
+    /** Dev only: hold the 3D camera at a still: eye and look-at in plan mm plus height above the floor (mm). */
+    __flatplanStill?: (eye: { x: number; y: number; h: number }, look: { x: number; y: number; h: number }, fovH?: number) => void;
     __flatplan3d?: {
       ready: boolean;
       fps: number;
