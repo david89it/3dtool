@@ -14,6 +14,7 @@ import { LIGHTING_ITEMS } from './data/lighting';
 import { DECOR_ITEMS } from './data/decor';
 import { STRUCTURE_ITEMS } from './data/structure';
 import { AV_ITEMS } from './data/av';
+import { ALCOVE_ITEMS } from './data/alcove';
 
 export const CATALOGUE: CatalogueItem[] = [
   ...SLEEP_ITEMS,
@@ -26,6 +27,7 @@ export const CATALOGUE: CatalogueItem[] = [
   ...LIGHTING_ITEMS,
   ...DECOR_ITEMS,
   ...AV_ITEMS,
+  ...ALCOVE_ITEMS,
   ...STRUCTURE_ITEMS,
 ];
 

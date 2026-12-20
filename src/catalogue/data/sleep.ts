@@ -4,21 +4,37 @@ import { cabinet, slab, sofa } from '../parts';
 import { front, side, ANY, bedItem } from './helpers';
 
 
-// Wall bed with a desk shelf. Local frame: the back (against the wall) is at -d/2.
+// Wall bed with a fold-down desk on its front, like the oak "home office / guest room" cabinets: panelled doors above and below, the desk
+// flap open at 750 mm with a recessed back behind it, a cornice on top. Local frame: the back (against the wall) is at -d/2 = -400;
+// the cabinet is 450 deep (z -400 to 50) and the desk shelf adds 350 in front of it (z 50 to 400). The cabinet is "wood" so it takes an oak
+// or wall-coloured finish; the mattress is "linen" and keeps its colour.
+const panelledDoor = (cx: number, bottom: number, w: number, h: number) => {
+  const bar = 55; // stile and rail width, standing 14 mm proud of the carcass front (z 50)
+  const z = 57;
+  return [
+    slab(cx, bottom, z, w, bar, 14, 'wood'),
+    slab(cx, bottom + h - bar, z, w, bar, 14, 'wood'),
+    slab(cx - w / 2 + bar / 2, bottom + bar, z, bar, h - 2 * bar, 14, 'wood'),
+    slab(cx + w / 2 - bar / 2, bottom + bar, z, bar, h - 2 * bar, 14, 'wood'),
+  ];
+};
 const MURPHY_DESK_FOLDED = [
-  slab(0, 0, -175, 1650, 2200, 450, 'white'), // the cabinet
-  slab(0, 2100, -175, 1700, 100, 470, 'wood'), // top shelf
-  slab(0, 710, 225, 1500, 40, 350, 'wood'), // desk shelf at 750 mm
-  ...[-1, 1].map((sx) => slab(sx * 720, 0, 370, 40, 710, 40, 'metal')), // desk legs
-  slab(0, 750, 55, 1500, 450, 20, 'wood'), // a little back panel behind the desk
+  slab(0, 0, -175, 1650, 750, 450, 'wood'), // the cabinet below the desk
+  slab(0, 750, -190, 1650, 350, 420, 'wood'), // the recessed back behind the open desk (30 mm back from the doors)
+  slab(0, 1100, -175, 1650, 1000, 450, 'wood'), // the cabinet above it: the bed's front
+  slab(0, 2100, -175, 1720, 100, 470, 'wood'), // cornice
+  ...[-1, 1].flatMap((sx) => panelledDoor(sx * 410, 1130, 790, 960)), // the bed's two upper panels
+  ...[-1, 1].flatMap((sx) => panelledDoor(sx * 410, 60, 790, 640)), // the two lower doors under the desk
+  slab(0, 710, 225, 1560, 40, 350, 'wood'), // the desk shelf at 750 mm (top face)
+  ...[-1, 1].map((sx) => slab(sx * 790, 665, 225, 16, 36, 330, 'metal')), // the stays under the shelf
+  slab(0, 940, 10, 520, 6, 8, 'metal'), // a cable rail / light strip along the back of the niche
 ];
 const MURPHY_DESK_DEPLOYED = [
-  slab(0, 0, -900, 1650, 2200, 450, 'white'), // the cabinet stays on the wall
-  slab(0, 350, 225, 1650, 150, 1800, 'white'), // the bed base
-  slab(0, 500, 225, 1560, 200, 1720, 'linen'), // the mattress
-  slab(0, 700, -420, 1100, 110, 380, 'white'), // pillows
-  slab(0, 400, -690, 1500, 800, 30, 'wood'), // the desk, folded flat into the cabinet front
-  ...[-1, 1].map((sx) => slab(sx * 780, 0, 1050, 40, 350, 40, 'metal')), // legs at the foot
+  slab(0, 0, -850, 1650, 2200, 450, 'wood'), // the cabinet stays on the wall
+  slab(0, 350, 225, 1650, 150, 1700, 'wood'), // the bed base
+  slab(0, 500, 225, 1560, 200, 1620, 'linen'), // the mattress
+  slab(0, 700, -420, 1100, 110, 380, 'linen'), // pillows
+  ...[-1, 1].map((sx) => slab(sx * 780, 0, 1030, 40, 350, 40, 'metal')), // legs at the foot
 ];
 
 export const SLEEP_ITEMS: CatalogueItem[] = [
@@ -129,10 +145,11 @@ export const SLEEP_ITEMS: CatalogueItem[] = [
     defaultDims: { w: 1650, d: 800, h: 2200 },
     resizable: { w: [1500, 1800] },
     mount: 'floor',
+    tint: '#b98d5b', // warm oak; a finish (wall colour, teak) replaces it
     geometry: MURPHY_DESK_FOLDED,
     states: {
       folded: { dims: { w: 1650, d: 800, h: 2200 }, geometry: MURPHY_DESK_FOLDED },
-      deployed: { dims: { w: 1650, d: 2250, h: 2200 }, geometry: MURPHY_DESK_DEPLOYED },
+      deployed: { dims: { w: 1650, d: 2150, h: 2200 }, geometry: MURPHY_DESK_DEPLOYED },
     },
     clearance: [front(1600, 1800, 'The bed folds down here: keep it clear', 'deploy'), side('left', 0, 400, 'Space to get in once it is down')],
     rules: ['murphy-deploy', 'door-swing', 'loft-headroom'],
@@ -140,7 +157,7 @@ export const SLEEP_ITEMS: CatalogueItem[] = [
     source: {
       kind: 'description',
       sizeConfidence: 'guess',
-      text: 'Typical double wall bed with a desk shelf on the front: about 165 cm wide and 220 cm tall; the cabinet is about 45 cm deep and the desk shelf adds about 35 cm at 75 cm high. The bed reaches about 225 cm from the wall when it is down. Real products differ: check the maker\'s sizes.',
+      text: 'Typical double wall bed with a desk shelf on the front: about 165 cm wide and 220 cm tall; the cabinet is about 45 cm deep and the desk shelf adds about 35 cm at 75 cm high. The bed reaches about 215 cm from the wall when it is down. Real products differ: check the maker\'s sizes.',
     },
   },
   {

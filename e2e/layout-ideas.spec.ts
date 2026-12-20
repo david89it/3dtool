@@ -9,8 +9,8 @@ import { CONCEPTS, type InteriorView } from './layout-ideas-concepts';
 // docs/variants/, with an index.json that lists them.
 
 const FLOORS: Record<string, string> = { 'lvl-first': 'first', 'lvl-half': 'half', 'lvl-second': 'second', 'lvl-loft': 'loft' };
-// The curated set: three furnished schemes and the lighter fallback on the first floor, one each on the half-landing, second floor and loft.
-const IDEA_COUNT = 7;
+// The curated set: three furnished schemes and the lighter fallback on the first floor, one on the half-landing, two on the second floor and one on the loft.
+const IDEA_COUNT = 8;
 
 async function freshStart(page: Page) {
   await page.goto('/?notour');
@@ -73,7 +73,7 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
   const before = await page.evaluate(() => JSON.stringify((window as any).__flatplan.store.getState().project.levels.find((l: any) => l.id === 'lvl-first')));
 
   await menuItem(page, "Add Claude's layout ideas");
-  await expect(toastText(page)).toContainText(/Added 7 layout ideas\. Flip through them with the layout pill\./);
+  await expect(toastText(page)).toContainText(/Added 8 layout ideas\. Flip through them with the layout pill\./);
   const n = (await levelCount(page)) - 5;
   expect(n).toBe(IDEA_COUNT);
   expect((await readIdeas(page)).length).toBe(n);
@@ -87,7 +87,7 @@ test('layout ideas: added from the menu, once, with one undo, and nothing of her
   await page.getByTestId('option-switcher').click();
   await expect(page.getByRole('menuitemradio', { name: /Idea · Interior · Japandi minimal/ })).toBeVisible();
   await page.getByTestId('add-ideas').click();
-  await expect(toastText(page)).toContainText('Replaced 7 older ideas with 7 layout ideas');
+  await expect(toastText(page)).toContainText('Replaced 8 older ideas with 8 layout ideas');
   expect(await levelCount(page)).toBe(5 + n);
 
   // One undo takes them all away; redo brings them back.

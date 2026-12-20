@@ -14,8 +14,10 @@ import type { IdeaDef } from './types';
 
 /** One module of USM Haller, as the catalogue has it: 750 wide, 750 high and 370 deep, on 30 mm feet. */
 const USM_TOP = 780;
+/** The top of the fitted alcove units' cupboards. */
+const UNIT_TOP = 900;
 const BREAST_FACE = 320;
-const SCREEN_LIFT = 1120;
+const SCREEN_LIFT = 1260;
 const PROJECTOR_LIFT = 2250;
 /** The Warren's centre along the east wall: its north end clears the reception door's swing (y 3790 + 750). */
 const SOFA_Y = 5550;
@@ -44,33 +46,54 @@ export interface MusicWall {
  * - Marantz M1 and the turntable on the second module of a 2 x 1 USM beside the left speaker (open plan), or sharing the two speaker modules (arched plan).
  * - Hisense M2 Pro hung from the ceiling 2.66 m from the screen: that is where a 100 inch picture is, and it is in front of the sofa, not behind it.
  */
-export function musicWall(b: Builder, o: { usm: string; sofaTint?: string; twoByOne: boolean }): MusicWall {
+export function musicWall(b: Builder, o: { usm: string; sofaTint?: string; twoByOne: boolean; /** Fitted alcove joinery (the three interior schemes) instead of USM plinths in the alcoves; the value is the paint colour of the units. */ fitted?: string }): MusicWall {
   const [bb0, bb1] = breastRange(b.L, 5200, [4520, 5800]);
   const cy = Math.round((bb0 + bb1) / 2);
-  // North alcove: the left speaker on its own module, the hi-fi on the module next to it (open plan).
   const leftY = bb0 - 30 - 375;
   const rightY = bb1 + 30 + 375;
-  // Arched plan: the speaker shares its module with the amp or the turntable, so it moves to the end of the module.
-  const kefL = o.twoByOne ? leftY : leftY - 150;
-  const kefR = o.twoByOne ? rightY : rightY + 200;
-  if (o.twoByOne) {
-    b.usm('W', 0, leftY - 375, 2, 1, { finish: o.usm });
-    b.against('W', 5, leftY - 750 - 110, 'turntable', { lift: USM_TOP });
-    b.against('W', 5, leftY - 750 + 235, 'amp-marantz-m1', { lift: USM_TOP });
+  let kefL: number;
+  let kefR: number;
+  if (o.fitted) {
+    // Fitted alcove joinery: one unit in each alcove, base cupboards with the top at 900 and open shelves of books above. The speakers
+    // stand on the tops at the outer ends of the alcoves (a 3.25 m base, a wide stereo triangle), their tweeters at about 1.1 m, with
+    // 50 mm of air behind them. The Marantz and the turntable sit on the north top beside the left speaker, the sub on the south top.
+    const n0 = 3440;
+    const n1 = bb0 - 10;
+    b.against('W', 0, (n0 + n1) / 2, 'alcove-unit-books', { w: n1 - n0, d: 450, finish: o.fitted });
+    const s0 = bb1 + 10;
+    const s1 = 6870;
+    b.against('W', 0, (s0 + s1) / 2, 'alcove-unit-books', { w: s1 - s0, d: 450, finish: o.fitted });
+    kefL = n0 + 90 + 30;
+    kefR = s1 - 90 - 30;
+    b.against('W', 50, kefL, 'speaker-kef-q1', { lift: UNIT_TOP });
+    b.against('W', 50, kefR, 'speaker-kef-q1', { lift: UNIT_TOP });
+    b.against('W', 20, kefL + 90 + 60 + 108, 'amp-marantz-m1', { lift: UNIT_TOP });
+    b.against('W', 20, kefL + 90 + 60 + 217 + 60 + 225, 'turntable', { lift: UNIT_TOP });
+    b.against('W', 40, kefR - 90 - 100 - 150, 'sub-cambridge-sx120', { lift: UNIT_TOP });
   } else {
-    b.usm('W', 0, leftY, 1, 1, { finish: o.usm });
+    // North alcove: the left speaker on its own module, the hi-fi on the module next to it (open plan).
+    // Arched plan: the speaker shares its module with the amp or the turntable, so it moves to the end of the module.
+    kefL = o.twoByOne ? leftY : leftY - 150;
+    kefR = o.twoByOne ? rightY : rightY + 200;
+    if (o.twoByOne) {
+      b.usm('W', 0, leftY - 375, 2, 1, { finish: o.usm });
+      b.against('W', 5, leftY - 750 - 110, 'turntable', { lift: USM_TOP });
+      b.against('W', 5, leftY - 750 + 235, 'amp-marantz-m1', { lift: USM_TOP });
+    } else {
+      b.usm('W', 0, leftY, 1, 1, { finish: o.usm });
+    }
+    b.against('W', 50, kefL, 'speaker-kef-q1', { lift: USM_TOP });
+    // South alcove: the right speaker, and the sub in the corner by the front wall (bass likes a corner).
+    b.usm('W', 0, rightY, 1, 1, { finish: o.usm });
+    b.against('W', 50, kefR, 'speaker-kef-q1', { lift: USM_TOP });
+    b.against('W', 0, rightY + 375 + 10 + 150 + 5, 'sub-cambridge-sx120');
   }
-  b.against('W', 50, kefL, 'speaker-kef-q1', { lift: USM_TOP });
-  // South alcove: the right speaker, and the sub in the corner by the front wall (bass likes a corner).
-  b.usm('W', 0, rightY, 1, 1, { finish: o.usm });
-  b.against('W', 50, kefR, 'speaker-kef-q1', { lift: USM_TOP });
-  b.against('W', 0, rightY + 375 + 10 + 150 + 5, 'sub-cambridge-sx120');
   // The screen, in front of the chimney breast, and the projector 2.66 m from it.
   const screenX = BREAST_FACE + 50;
   b.against('W', BREAST_FACE, cy, 'screen-projection-100', { lift: SCREEN_LIFT });
   const lensX = screenX + THROW_100_IN;
   b.against('E', lensX + 140, cy, 'projector-hisense-m2-pro', { lift: PROJECTOR_LIFT });
-  if (!o.twoByOne) {
+  if (!o.twoByOne && !o.fitted) {
     // Arched plan: no room for a 2 x 1, so the Marantz sits beside the left speaker and the turntable beside the right one.
     b.against('W', 5, leftY + 200, 'amp-marantz-m1', { lift: USM_TOP });
     b.against('W', 5, rightY - 120, 'turntable', { lift: USM_TOP });
@@ -79,6 +102,30 @@ export function musicWall(b: Builder, o: { usm: string; sofaTint?: string; twoBy
   const sofaY = SOFA_Y;
   b.against('E', 4520, sofaY, 'sofa-bed-warren', { tint: o.sofaTint ?? LINEN });
   return { sofa: { x: 4040, y: sofaY }, axisY: cy, throw: { lensX, screenX, metres: THROW_100_IN }, kef: { left: { x: 185, y: kefL }, right: { x: 185, y: kefR } } };
+}
+
+
+/**
+ * The kitchen-end chimney breast (y 1010 to 2630 on the west wall): its north alcove is taken by the kitchen run, so the COFFEE BAR is the
+ * south alcove (700 wide, open to the room now that the partition is out) and the DRINKS BAR is a unit built on the breast's own face.
+ * Both are close to the kitchen's water and power. The Gaggia E24 and the Eureka Mignon stand on the 900 mm worktop.
+ */
+function kitchenBars(b: Builder, finish: string): void {
+  const [k0, k1] = breastRange(b.L, 1800, [1010, 2630]);
+  const c0 = k1 + 10;
+  const c1 = 3350;
+  b.against('W', 0, (c0 + c1) / 2, 'alcove-unit-coffee', { w: c1 - c0, d: 450, finish });
+  b.against('W', 25, c0 + 160, 'grinder-eureka-mignon', { lift: UNIT_TOP });
+  b.against('W', 25, c0 + 160 + 60 + 120, 'espresso-gaggia-e24', { lift: UNIT_TOP });
+  b.against('W', BREAST_FACE, k0 + 40 + 375, 'alcove-unit-drinks', { w: 750, d: 450, finish });
+  b.marker([450, (c0 + c1) / 2], 'COFFEE BAR: the south kitchen alcove, 0.7 m wide, as fitted joinery in the wall colour: cupboards below with the top at 900 mm for the Gaggia E24 and the Eureka Mignon, cups and jars on the lowest shelves, the owners\' books above. It is 2 m from the sink, so water is close. It needs a socket: ask the electrician for a fused spur on the kitchen ring, at 1.0 m, behind the machine.');
+  b.marker([750, k0 + 490], 'DRINKS BAR: the kitchen\'s north alcove is taken by the kitchen run, so the drinks bar is built on the face of the chimney breast: 0.75 m wide, 450 deep, cupboards below for bottles and a bucket, bottles and glasses on the shelves.');
+}
+
+
+/** The owners' USM, moved out of the alcoves to a low unit: a 1 x 1 module against the front wall beside the bay (a console for records and plants). */
+function usmConsole(b: Builder, finish: string): void {
+  b.usm('S', 6900, 3150, 1, 1, { finish });
 }
 
 /** Paint the living end's walls one colour on their room faces, leaving the kitchen end as it is. The colour breaks at the beam line. */
@@ -133,10 +180,12 @@ function japandi(main: Level): Builder {
   // The architect's indicative table and sofa are replaced by the scheme's own.
   L.items = L.items.filter((i) => i.catalogueId !== 'table-dining' && i.catalogueId !== 'sofa-bed-warren');
   b.look([1400, 1500], { floor: 'floor-pale-oak-even', wall: paint('Warm white'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
-  const m = musicWall(b, { usm: '#d6d1c6', sofaTint: LINEN, twoByOne: true });
+  const m = musicWall(b, { usm: '#d6d1c6', sofaTint: LINEN, twoByOne: true, fitted: '#f0eadf' });
+  kitchenBars(b, '#f0eadf');
+  usmConsole(b, '#d6d1c6');
   // Dining: one round pale-oak table by the glass corner, four chairs, one pendant. Nothing else on the long axis.
-  const tx = 1565;
-  const ty = 2250;
+  const tx = 1850;
+  const ty = 2400;
   b.item('table-round', tx, ty, 0, { w: 950, d: 950, finish: PALE_OAK });
   const r = 950 / 2 + 170;
   for (const [x, y, rot] of [[tx, ty - r, 0], [tx + r, ty, 90], [tx, ty + r, 180], [tx - r, ty, 270]] as [number, number, number][]) b.item('chair-dining', x, y, rot, { finish: PALE_OAK });
@@ -144,7 +193,7 @@ function japandi(main: Level): Builder {
   // Living: one big linen rug, one lamp. The screen and the speakers do the rest.
   sofaEnd(b, m, '#e4dac6');
   b.marker([2900, m.sofa.y], 'IDEA (Japandi minimal): pale oak, warm white and linen, very few pieces. The 100 inch screen drops in front of the chimney breast and the projector hangs 2.66 m from it. The long room is the luxury, so nothing stands on its long axis and nothing stands in front of the sofa bed.');
-  b.marker([300, 3700], 'Music wall: two KEF Q1 on USM modules in the alcoves (tweeters at ear height), the Marantz M1 and turntable on the module next to the left speaker, the Cambridge sub in the front corner. A 3 x 1 low unit was considered; the alcoves already give the speakers a home, so the wall stays 2 x 1 + 1 x 1.');
+  b.marker([300, 3700], 'Music wall: fitted alcove joinery in both living-end alcoves, cupboards below with the top at 900 mm and the owners\' books on the shelves above. The KEF Q1 stand on the tops at the outer ends of the alcoves (tweeters at about 1.1 m, 3.25 m apart, 50 mm of air behind each: a rear-ported speaker in a shelf cavity gets boomy, so keep that air or plug the port), the Marantz M1 and the turntable on the north top, the Cambridge sub on the south top. The USM is a 1 x 1 console against the front wall.');
   return b;
 }
 
@@ -157,28 +206,30 @@ function diningInLiving(main: Level): Builder {
   const L = b.L;
   L.items = L.items.filter((i) => i.catalogueId !== 'table-dining' && i.catalogueId !== 'sofa-bed-warren');
   b.look([1400, 1500], { floor: 'floor-pine-even', wall: paint('Warm white'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
-  paintLivingWalls(b, '#b5593f');
-  for (const it of L.items) if (it.catalogueId === 'chimney-breast' && it.pos.y > 4000) it.finish = '#b5593f';
-  const m = musicWall(b, { usm: '#34373b', sofaTint: LINEN, twoByOne: true });
+  paintLivingWalls(b, '#b98170');
+  for (const it of L.items) if (it.catalogueId === 'chimney-breast' && it.pos.y > 4000) it.finish = '#b98170';
+  const m = musicWall(b, { usm: '#34373b', sofaTint: LINEN, twoByOne: true, fitted: '#efe5d6' });
+  kitchenBars(b, '#f0eadf');
+  usmConsole(b, '#34373b');
   // The table, long side along the room, a teak bench each side, a yellow chair at each end. The whole group is 1.5 m wide and stops 1.4 m
   // short of the sofa, which is the room the Warren needs to unfold.
   const cy = 5000;
   const tableX = 1370;
-  b.item('rug', tableX, cy, 0, { w: 2100, d: 2900, tint: '#a9573f' });
+  b.item('rug', tableX, cy, 0, { w: 2100, d: 2900, tint: '#b4917f' });
   b.item('table-dining', tableX, cy, 90, { w: 1800, d: 800, finish: OAK });
   b.item('bench-seat', tableX - 550, cy, 90, { w: 1600, d: 400, finish: TEAK });
   b.item('bench-seat', tableX + 550, cy, 90, { w: 1600, d: 400, finish: TEAK });
-  chairsAtEnds(b, tableX, cy, 1800, '#e0b01f');
+  chairsAtEnds(b, tableX, cy, 1800, '#d6a933');
   // Two globe pendants over the ends of the table: the projector's beam runs along the table's axis, so nothing hangs in the middle.
   b.item('pendant', tableX, cy - 750, 0, { tint: '#efe7d8' });
   b.item('pendant', tableX, cy + 750, 0, { tint: '#efe7d8' });
   sofaEnd(b, m, '#d9b79a', true);
-  bayChair(b, '#a3482f');
+  bayChair(b, '#8c5648');
   // The old dining corner at the glass wall becomes a reading seat: a bench and a lamp.
   b.against('E', 2810, 2650, 'bench-seat', { w: 1500, d: 420, finish: TEAK });
   b.item('lamp-floor', 2550, 3700, 0);
-  b.marker([1400, 5200], 'IDEA (dining in the living room): a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end like the owners\' sketch. Terracotta walls (the colour breaks at the beam line), pine boards, a kilim. The glass corner becomes a reading seat.');
-  b.marker([300, 3700], 'Music wall: the same as the other schemes. The table sits between the speakers and the sofa, so the sound crosses a table top (a little comb filtering); the benches are low (45 cm). The group is 1.5 m wide and ends 1.4 m from the sofa so the Warren can still unfold, which leaves 0.3 m between the west bench and the chimney breast: the benches are got onto from the ends.');
+  b.marker([1400, 5200], 'IDEA (dining in the living room): a long oak table with a teak bench on each side and a yellow chair at each end, in the middle of the living end like the owners\' sketch. Dusty clay walls (the colour breaks at the beam line), pine boards, a kilim. The glass corner becomes a reading seat.');
+  b.marker([300, 3700], 'Music wall: the same fitted joinery as the other schemes. The table sits between the speakers and the sofa, so the sound crosses a table top (a little comb filtering); the benches are low (45 cm). The group is 1.5 m wide and ends 1.4 m from the sofa so the Warren can still unfold, which leaves 0.3 m between the west bench and the chimney breast: the benches are got onto from the ends.');
   return b;
 }
 
@@ -191,22 +242,24 @@ function diningInKitchen(main: Level): Builder {
   const L = b.L;
   L.items = L.items.filter((i) => i.catalogueId !== 'table-dining' && i.catalogueId !== 'sofa-bed-warren');
   b.look([1400, 1500], { floor: 'floor-pale-oak-even', wall: paint('Soft cream'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
-  const m = musicWall(b, { usm: '#7a7d5b', sofaTint: LINEN, twoByOne: true });
+  const m = musicWall(b, { usm: '#7a7d5b', sofaTint: LINEN, twoByOne: true, fitted: '#efe6d2' });
+  kitchenBars(b, '#efe6d2');
+  usmConsole(b, '#7a7d5b');
   // The table runs north to south across the old partition line (y 3370); the bench sits against the glass wall.
   const cx = 1950;
   const cy = 2900;
   const len = 1700;
-  b.item('rug', cx, cy, 0, { w: 1700, d: 2600, tint: '#b9704f' });
+  b.item('rug', cx, cy, 0, { w: 1700, d: 2600, tint: '#b99a82' });
   b.item('table-dining', cx, cy, 90, { w: len, d: 850, finish: OAK });
   b.against('E', 2810, cy - 250, 'bench-seat', { w: 1500, d: 420, finish: TEAK });
   for (let i = 0; i < 3; i++) b.item('chair-dining', cx - 425 - 170, cy - len / 2 + (len / 3) * (i + 0.5), 270, { finish: TEAK });
   chairsAtEnds(b, cx, cy, len, TEAK);
   b.item('pendant', cx, cy, 0, { tint: '#e8dcc2' });
   // Living end: the sofa on a kilim, a cream armchair in the bay, one lamp.
-  sofaEnd(b, m, '#c28a5f');
+  sofaEnd(b, m, '#c4a58a');
   bayChair(b, '#e6dac3');
   b.marker([2100, 3000], 'IDEA (dining in the kitchen): the long table straddles the old partition line and a teak bench runs along the glass-brick wall, so the glass corner is where you eat. Warm cream walls, teak, oak, an olive USM wall at the other end.');
-  b.marker([300, 3700], 'Music wall: the same as the other schemes. The table is in the other half of the room, so the line from the speakers to the sofa is clear. The USM unit on the west wall is about 0.8 m from the table chairs: tight but passable.');
+  b.marker([300, 3700], 'Music wall: the same fitted joinery as the other schemes. The table is in the other half of the room, so the line from the speakers to the sofa is clear. The USM unit on the west wall is about 0.8 m from the table chairs: tight but passable.');
   return b;
 }
 
@@ -240,7 +293,7 @@ export const FIRST_FLOOR_IDEAS: IdeaDef[] = [
     floor: 'first',
     slug: 'dining-in-living',
     name: 'Interior · Dining in the living room',
-    summary: 'A table with a bench on each side, centred in the living end like the owners\' sketch. Terracotta walls, teak, yellow chairs.',
+    summary: 'A table with a bench on each side, centred in the living end like the owners\' sketch. Dusty clay walls, teak, yellow chairs.',
     build: (main) => diningInLiving(main).finish(),
   },
   {
