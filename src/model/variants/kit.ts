@@ -232,10 +232,9 @@ export class Builder {
       return undefined;
     }
     const it = newPlacedItem(c, { x, y }, rot);
-    if (o.state && stateNames(c).includes(o.state)) {
-      it.state = o.state;
-      it.dims = { ...c.states![o.state].dims };
-    }
+    // A state only changes how the piece is drawn: `dims` and `pos` stay those of its first (folded) state, as in the app,
+    // so the open size is not applied twice.
+    if (o.state && stateNames(c).includes(o.state)) it.state = o.state;
     if (o.tint) it.tint = o.tint;
     if (o.finish) it.finish = o.finish;
     if (o.w) it.dims.w = o.w;
@@ -253,7 +252,8 @@ export class Builder {
   against(side: Side, face: number, along: number, id: string, o: ItemOpts = {}): PlacedItem | undefined {
     const c = cat(id);
     if (!c) return this.item(id, 0, 0);
-    const base = o.state && c.states?.[o.state] ? c.states[o.state].dims : stateNames(c).length ? c.states![stateNames(c)[0]].dims : c.defaultDims;
+    // The back goes on the wall in the folded state; an open state grows forward from there (see footprintCentre).
+    const base = stateNames(c).length ? c.states![stateNames(c)[0]].dims : c.defaultDims;
     const d = o.d ?? base.d;
     const reach = side === 'N' ? d / 2 : side === 'S' ? -d / 2 : side === 'W' ? d / 2 : -d / 2;
     const x = side === 'N' || side === 'S' ? along : face + reach;

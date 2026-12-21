@@ -107,19 +107,22 @@ export function musicWall(b: Builder, o: { usm: string; sofaTint?: string; twoBy
 
 /**
  * The kitchen-end chimney breast (y 1010 to 2630 on the west wall): its north alcove is taken by the kitchen run, so the COFFEE BAR is the
- * south alcove (700 wide, open to the room now that the partition is out) and the DRINKS BAR is a unit built on the breast's own face.
+ * south alcove (700 wide, open to the room now that the partition is out) and the breast's own face has oak shelves with a fold-down table under them.
  * Both are close to the kitchen's water and power. The Gaggia E24 and the Eureka Mignon stand on the 900 mm worktop.
  */
-function kitchenBars(b: Builder, finish: string): void {
+function kitchenBars(b: Builder, finish: string, tableDown = true): void {
   const [k0, k1] = breastRange(b.L, 1800, [1010, 2630]);
   const c0 = k1 + 10;
   const c1 = 3350;
   b.against('W', 0, (c0 + c1) / 2, 'alcove-unit-coffee', { w: c1 - c0, d: 450, finish });
   b.against('W', 25, c0 + 160, 'grinder-eureka-mignon', { lift: UNIT_TOP });
   b.against('W', 25, c0 + 160 + 60 + 120, 'espresso-gaggia-e24', { lift: UNIT_TOP });
-  b.against('W', BREAST_FACE, k0 + 40 + 375, 'alcove-unit-drinks', { w: 750, d: 450, finish });
+  // The breast face: oak shelves fixed to it and a fold-down table under them, drawn down. No cupboard, so the breast stays slim.
+  // Folded (scheme 3, whose long table is just south) it is 1.0 m wide at the north end of the breast, clear of the table's chairs.
+  if (tableDown) b.against('W', BREAST_FACE, (k0 + k1) / 2, 'wall-fold-table-shelves', { state: 'deployed' });
+  else b.against('W', BREAST_FACE, k0 + 40 + 500, 'wall-fold-table-shelves', { w: 1000 });
   b.marker([450, (c0 + c1) / 2], 'COFFEE BAR: the south kitchen alcove, 0.7 m wide, as fitted joinery in the wall colour: cupboards below with the top at 900 mm for the Gaggia E24 and the Eureka Mignon, cups and jars on the lowest shelves, the owners\' books above. It is 2 m from the sink, so water is close. It needs a socket: ask the electrician for a fused spur on the kitchen ring, at 1.0 m, behind the machine.');
-  b.marker([750, k0 + 490], 'DRINKS BAR: the kitchen\'s north alcove is taken by the kitchen run, so the drinks bar is built on the face of the chimney breast: 0.75 m wide, 450 deep, cupboards below for bottles and a bucket, bottles and glasses on the shelves.');
+  b.marker([750, (k0 + k1) / 2], 'FOLD-DOWN TABLE on the chimney breast (owners\' picture, without the cupboard): three oak shelves fixed to the breast at 1.2, 1.5 and 1.8 m (glasses, bottles, jars), and under them a 1.2 x 0.7 m oak table on folding brackets at 75 cm. Folded, it hangs flat against the breast and the kitchen floor is clear; down, it seats two for breakfast with about 0.85 m left to the hob run. Fix into the brickwork of the breast with long fixings; ask the builder to check for flues.');
 }
 
 
@@ -243,7 +246,7 @@ function diningInKitchen(main: Level): Builder {
   L.items = L.items.filter((i) => i.catalogueId !== 'table-dining' && i.catalogueId !== 'sofa-bed-warren');
   b.look([1400, 1500], { floor: 'floor-pale-oak-even', wall: paint('Soft cream'), ceiling: paint('Chalk white'), wood: paint('Chalk white') });
   const m = musicWall(b, { usm: '#7a7d5b', sofaTint: LINEN, twoByOne: true, fitted: '#efe6d2' });
-  kitchenBars(b, '#efe6d2');
+  kitchenBars(b, '#efe6d2', false); // the long table is here, so the breast table is drawn folded flat
   usmConsole(b, '#7a7d5b');
   // The table runs north to south across the old partition line (y 3370); the bench sits against the glass wall.
   const cx = 1700;

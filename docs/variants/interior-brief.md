@@ -54,17 +54,20 @@ sits about 1.6 m from a low seat; the M2 Pro gets the wall with the speakers. A 
 Fitted units in the wall colour, like the reference picture (`alcove-shelving-ref.webp`): shaker cupboards below with the top at 900 mm,
 open shelves above to the 2.6 m ceiling, painted with the wall. The breasts are only 320 mm deep, so the cupboards are **450 deep**
 (130 mm proud of the breast) and the shelves are 300 deep. New catalogue pieces: `alcove-unit-books`, `alcove-unit-coffee`,
-`alcove-unit-drinks` (they differ in what stands on the shelves), `espresso-gaggia-e24` (about 240 x 330 x 380) and `grinder-eureka-mignon`
+`alcove-unit-drinks` (they differ in what stands on the shelves; the drinks unit is now unused by the ideas), `espresso-gaggia-e24` (about 240 x 330 x 380) and `grinder-eureka-mignon`
 (about 120 x 180 x 350). The two machines carry the same "approximate size, check it against yours" notes as the AV kit.
 
 - **Living end (the music wall).** One unit in each alcove with the owners' books above. The KEFs stand on the cupboard tops, the Marantz
   and the turntable on the north top, the sub on the south top. **This replaces the USM plinths in those alcoves.** The USM moves to a
   1 x 1 console against the front wall beside the bay: it reads better there (a low piece next to the lamp and the chair) than squeezed
   under the screen, where the dining group in scheme 2 has no room for it.
-- **Kitchen end (the coffee bar and the drinks bar).** The kitchen breast has two alcoves, but the kitchen run fills the north one
-  (the fridge column and the worktop). So the **coffee bar** is the south alcove (0.7 m wide, open to the room now the partition is out)
-  with the Gaggia and the Mignon on the 900 mm top, cups and jars on the lowest shelves; the **drinks bar** is a unit built on the
-  face of the breast itself (0.75 m wide), bottles and glasses on the shelves. Both are within 2 m of the sink and the kitchen's power.
+- **Kitchen end (the coffee bar and the fold-down table).** The **coffee bar** is the south alcove of the kitchen breast (0.7 m wide,
+  open to the room now the partition is out) with the Gaggia and the Mignon on the 900 mm top, cups and jars on the lowest shelves.
+  On the **face of the breast** (owners' request, from their larder picture but without the cupboard): three oak shelves fixed to
+  the breast at 1.2, 1.5 and 1.8 m for glasses, bottles and jars, and under them a 1.2 x 0.7 m oak table on folding brackets at
+  75 cm (`wall-fold-table-shelves`). Folded it hangs flat against the breast; down it seats two, with about 0.85 m left to the hob
+  run. Drawn down in schemes 1 and 2; folded and 1.0 m wide in scheme 3, whose long dining table is just south of it.
+  Fixings go into the breast's brickwork; the builder should check where the flues run.
   The dining table and benches keep their clearances (the tests check the layout rules: no error in any scheme).
 - **Power.** The coffee bar needs a socket, ideally a fused spur, behind the machine at about 1.0 m (a Gaggia E24 draws about 1.4 kW, and
   the grinder is small). Ask the electrician for one spur for both.
@@ -87,7 +90,7 @@ chairs, fitted alcove units in warm white, a light stone USM console, a cream dr
 - Lounge: the Warren and a 2.5 x 2.0 m oat rug, one floor lamp at the sofa's south end.
 - Music wall: the two fitted units with books, the speakers, the Marantz, the turntable and the sub on their tops, the screen on the breast,
   the projector hung. The USM is a 1 x 1 console against the front wall.
-- Kitchen end: the coffee bar in the south alcove and the drinks bar on the breast face.
+- Kitchen end: the coffee bar in the south alcove; oak shelves and a fold-down table on the breast face.
 
 **Weak points.**
 - A 0.95 m table seats four tightly: the kitchen end is 2.8 m wide, with the chimney breast on one side and the glass on the other,

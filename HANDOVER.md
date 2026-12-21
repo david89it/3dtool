@@ -272,6 +272,7 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 
 ## 8. Log (newest first, one line each)
 
+- 2026-12-21 · kitchen breast · `wall-fold-table-shelves` (three oak shelves and a 1.2 x 0.7 m fold-down oak table, no cupboard) replaces the drinks unit on the kitchen chimney breast in the three interior schemes (down in 1 and 2; folded and 1.0 m wide in 3). Builder fix: `item`/`against` with a `state` keep the folded `dims`/`pos`, so an open state is not applied twice.
 - 2026-12-21 · catalogue · `larder-fold-table` (from the owners' reference picture): 1.2 x 0.45 x 2.4 m painted larder (joinery, default tint pale sage) with an oak-lined bay, two oak shelves, top cupboards, low cubbies and a flap that folds down into a 1.0 m oak table on one leg at 86 cm; tall larder door beside. States folded / deployed (1.45 m out). Sizes typical, not stated.
 - 2026-12-21 · catalogue · `island-inglesham` (Cotswold Co Inglesham whitewash oak breakfast bar island, 140 x 70 x 90 cm, sizes from the owner; the maker's page is behind a bot check). Body set back for a 14 cm overhang on one long side.
 - 2026-12-21 · arches in the overview · In the cut-away overview a wall with an arched or shallow-arched opening is built full height (`buildLevel` in `sceneBuild.ts`), so the arch shows. Test in `doorStyles3d.test.ts`.

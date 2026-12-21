@@ -26,7 +26,7 @@ export interface Concept {
 }
 
 const MUSIC =
-  'Warren sofa bed on the east wall, facing the 100 inch pull-down screen on the chimney breast. Hisense M2 Pro hung from the ceiling 2.66 m from the screen. The two living-end alcoves are fitted joinery (cupboards below, the owners\' books above): the two KEF Q1 stand on the cupboard tops at the outer ends, about 3.25 m apart, tweeters at 1.1 m and 50 mm of air behind them; the Marantz M1 and the turntable on the north top beside the left speaker; the Cambridge SX-120 on the south top. The owners\' USM is a 1 x 1 console against the front wall. At the kitchen end: a coffee bar (Gaggia E24 and Eureka Mignon on a 900 mm top, cups above) in the south alcove and a drinks bar built on the face of the kitchen chimney breast.';
+  'Warren sofa bed on the east wall, facing the 100 inch pull-down screen on the chimney breast. Hisense M2 Pro hung from the ceiling 2.66 m from the screen. The two living-end alcoves are fitted joinery (cupboards below, the owners\' books above): the two KEF Q1 stand on the cupboard tops at the outer ends, about 3.25 m apart, tweeters at 1.1 m and 50 mm of air behind them; the Marantz M1 and the turntable on the north top beside the left speaker; the Cambridge SX-120 on the south top. The owners\' USM is a 1 x 1 console against the front wall. At the kitchen end: a coffee bar (Gaggia E24 and Eureka Mignon on a 900 mm top, cups above) in the south alcove and, on the face of the kitchen chimney breast, three oak shelves with a fold-down oak table under them (no cupboard).';
 
 export const CONCEPTS: Record<string, Concept> = {
   'Interior · Japandi minimal': {
@@ -42,7 +42,7 @@ export const CONCEPTS: Record<string, Concept> = {
       { caption: 'The long room from the bay: the Warren facing the music wall, the glass corner and the kitchen at the far end', eye: [2000, 7250, 1600], look: [1900, 300, 1200], fov: 75 },
       { caption: 'The kitchen kept as today: the L with the sink under the window, the hob and the tall fridge-freezer on the right-hand wall, and the round oak table by the glass corner beyond', eye: [700, 1000, 1650], look: [2810, 1900, 1000], fov: 90 },
       { caption: 'The glass corner: a round oak table by the glass bricks, south of the fridge, where the old partition stood', eye: [700, 3300, 1550], look: [2500, 3100, 900], fov: 80 },
-      { caption: 'The coffee bar (Gaggia E24 and Eureka Mignon on the worktop) in the south kitchen alcove and the drinks bar on the breast, both in the wall colour, with the books above', eye: [2650, 1350, 1550], look: [150, 2650, 1200], fov: 95 },
+      { caption: 'The coffee bar (Gaggia E24 and Eureka Mignon on the worktop) in the south kitchen alcove, and the oak shelves and fold-down table on the chimney breast', eye: [2650, 1350, 1550], look: [150, 2650, 1200], fov: 95 },
       { caption: 'The music wall with its books: the north alcove (KEF, Marantz, turntable on the cupboard top), the screen over the breast, the south alcove with the second KEF and the sub', eye: [3300, 6500, 1500], look: [150, 5100, 1300], fov: 85 },
       { caption: 'The clean corner: the stair-hall wall as one unbroken plane from the glass corner, with the hidden flush fire door at its east end, painted to match', eye: [2300, 6000, 1500], look: [4050, 3790, 1250], fov: 75 },
     ],

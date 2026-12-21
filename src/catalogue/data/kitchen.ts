@@ -25,6 +25,18 @@ const LARDER_OPEN = [
   slab(-225, 0, 690, 60, 830, 60, 'oak'), // its leg
 ];
 
+// Oak shelves fixed to a wall (or a chimney breast) with a table that folds flat against the wall below them: no cupboard.
+// Folded: three 25 cm deep shelves at 1.2, 1.5 and 1.8 m, the 70 cm leaf hanging flat from its hinge at 75 cm.
+// Down: the leaf is a 1.2 x 0.7 m table at 75 cm on two folding brackets.
+const WALL_SHELVES = (back: number) => [1200, 1500, 1800].map((y) => slab(0, y, back + 125, 1200, 25, 250, 'oak'));
+const WALL_TABLE_FOLDED = [...WALL_SHELVES(-125), slab(0, 50, -110, 1200, 700, 30, 'oak')];
+const WALL_TABLE_DOWN = [
+  ...WALL_SHELVES(-350),
+  slab(0, 720, 0, 1200, 30, 700, 'oak'),
+  slab(-480, 520, -230, 25, 200, 220, 'metal'),
+  slab(480, 520, -230, 25, 200, 220, 'metal'),
+];
+
 export const KITCHEN_ITEMS: CatalogueItem[] = [
   kitchenItem('kitchen-base-600', 'Kitchen base unit 60 cm', ['base cabinet', 'base unit', 'kitchen cupboard', 'worktop'], 600),
   kitchenItem('kitchen-base-1000', 'Kitchen base unit 100 cm', ['base cabinet', 'double base unit', 'worktop', 'drawer unit'], 1000),
@@ -129,6 +141,23 @@ export const KITCHEN_ITEMS: CatalogueItem[] = [
       deployed: { dims: { w: 1200, d: 1450, h: 2400 }, geometry: LARDER_OPEN },
     },
     clearance: [front(1000, 1600, 'The table folds down here, with room for stools: keep it clear', 'deploy')],
+    rules: ['door-swing', 'walkway'],
+  },
+  {
+    // The owners' variant of the larder picture: no cupboard, just oak shelves on the wall and the fold-down table under them.
+    id: 'wall-fold-table-shelves',
+    name: 'Wall shelves with fold-down table',
+    aliases: ['fold down table', 'fold-down table', 'drop leaf table', 'wall table', 'flap table', 'wall mounted table', 'floating shelves', 'breakfast table'],
+    category: 'kitchen',
+    defaultDims: { w: 1200, d: 250, h: 1850 },
+    resizable: { w: [800, 1600] },
+    mount: 'floor',
+    geometry: WALL_TABLE_FOLDED,
+    states: {
+      folded: { dims: { w: 1200, d: 250, h: 1850 }, geometry: WALL_TABLE_FOLDED },
+      deployed: { dims: { w: 1200, d: 700, h: 1850 }, geometry: WALL_TABLE_DOWN },
+    },
+    clearance: [front(700, 900, 'The table folds down here, with room for stools: keep it clear', 'deploy')],
     rules: ['door-swing', 'walkway'],
   },
   {

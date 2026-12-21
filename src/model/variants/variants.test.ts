@@ -342,8 +342,8 @@ describe('the interior pass', () => {
     expect(L.items.filter((i) => i.catalogueId === 'speaker-kef-q1')).toHaveLength(2);
   });
 
-  it.each(first.filter(([slug]) => slug !== 'arch-opening'))('%s: a coffee bar (Gaggia E24 and Eureka Mignon on a 900 mm top) and a drinks bar at the kitchen end, fitted units with books at the living end', (_slug, L) => {
-    for (const id of ['alcove-unit-coffee', 'alcove-unit-drinks', 'espresso-gaggia-e24', 'grinder-eureka-mignon']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
+  it.each(first.filter(([slug]) => slug !== 'arch-opening'))('%s: a coffee bar (Gaggia E24 and Eureka Mignon on a 900 mm top) and a fold-down table with shelves on the kitchen breast, fitted units with books at the living end', (_slug, L) => {
+    for (const id of ['alcove-unit-coffee', 'wall-fold-table-shelves', 'espresso-gaggia-e24', 'grinder-eureka-mignon']) expect(L.items.some((i) => i.catalogueId === id), id).toBe(true);
     expect(L.items.filter((i) => i.catalogueId === 'alcove-unit-books')).toHaveLength(2);
     const gaggia = one(L, 'espresso-gaggia-e24');
     expect(gaggia.params?.lift).toBe(900);
