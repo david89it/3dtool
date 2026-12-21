@@ -123,6 +123,37 @@ export interface Level {
   // at most one group; a group has at least two members (a smaller one is
   // dissolved by src/model/groups.ts `pruneGroups`, which every edit runs).
   groups?: ItemGroup[];
+  // EXTENSION (drawing comments for Claude): freehand marks and numbered
+  // comments she draws on top of this layout, then sends to Claude as a
+  // picture plus text. Kept per layout, so a copy of a layout carries them.
+  markup?: Markup;
+}
+
+// EXTENSION: see Level.markup.
+export interface Markup {
+  strokes: Stroke[];
+  notes: MarkupNote[];
+}
+
+// EXTENSION: see Level.markup. `points` are x,y pairs in plan mm, so a mark
+// stays put when she pans or zooms. `width` is the pen width in mm.
+export interface Stroke {
+  id: Id;
+  points: number[];
+  color: string;
+  width: number;
+}
+
+// EXTENSION: see Level.markup. A numbered pin with a comment. `n` counts
+// 1, 2, 3 within the layout; `done` greys it out.
+export interface MarkupNote {
+  id: Id;
+  n: number;
+  at: Vec2;
+  text: string;
+  color: string;
+  createdAt: number;
+  done?: boolean;
 }
 
 // EXTENSION: see Level.groups.

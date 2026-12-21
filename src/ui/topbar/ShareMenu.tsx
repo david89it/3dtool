@@ -4,6 +4,7 @@ import { canvasApi } from '../../editor2d/canvasApi';
 import { usePrint } from '../../print/state';
 import { useLookbook } from '../../lookbook/state';
 import { saveCopyToFile } from '../saveCopy';
+import { useMarkup } from '../../editor2d/markup/state';
 import { IconShare } from '../icons';
 import { MenuItem, PopMenu } from './PopMenu';
 
@@ -40,6 +41,24 @@ export function ShareMenu() {
             }}
           >
             Look-book (PDF)…
+          </MenuItem>
+          <MenuItem
+            title="Make a picture of this floor with your drawings and comments, and a message, to give to Claude"
+            onPick={() => {
+              close();
+              useMarkup.getState().setSendOpen(true);
+            }}
+          >
+            Send markup to Claude…
+          </MenuItem>
+          <MenuItem
+            onPick={() => {
+              const m = useMarkup.getState();
+              m.setShow(!m.show);
+              close();
+            }}
+          >
+            {useMarkup.getState().show ? 'Hide' : 'Show'} markup on the plan
           </MenuItem>
           <MenuItem
             onPick={() => {

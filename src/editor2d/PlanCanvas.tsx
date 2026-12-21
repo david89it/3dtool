@@ -37,6 +37,9 @@ import { LabelEditor, commitLabelEdit } from './canvas/LabelEditor';
 import { CalibrationDialog, commitCalibration } from './canvas/CalibrationDialog';
 import type Konva from 'konva';
 import { findOpenEnds } from '../geometry/openEnds';
+import { useMarkup } from './markup/state';
+import { MarkupOverlay } from './markup/MarkupOverlay';
+import { MarkupToolbar } from './markup/MarkupToolbar';
 
 export function PlanCanvas() {
   countRender('PlanCanvas');
@@ -54,6 +57,9 @@ export function PlanCanvas() {
   const units = useStore((s) => s.units);
   const showMarkers = useStore((s) => s.showMarkers);
   const survey = useSurvey();
+  const markupOn = useMarkup((s) => s.active) && mode !== '3d';
+  const showMarkup = useMarkup((s) => s.show) || markupOn;
+  const markupDraft = useMarkup((s) => s.draft);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
@@ -71,6 +77,17 @@ export function PlanCanvas() {
     setLabelEdit(null);
     setMenu(null);
   }, [tool, levelId, mode]);
+
+  // Entering markup mode leaves nothing selected, so nothing can be moved by accident.
+  useEffect(() => {
+    if (markupOn) useStore.getState().select(null);
+  }, [markupOn]);
+  useEffect(() => {
+    if (mode === '3d') useMarkup.getState().setActive(false);
+  }, [mode]);
+  useEffect(() => {
+    useMarkup.getState().setNoteEdit(null);
+  }, [levelId]);
 
   // Wall geometry depends only on the corners and walls, so moving furniture or editing a note keeps it.
   const derived = useMemo(() => {
@@ -184,6 +201,8 @@ export function PlanCanvas() {
           editingWallId={labelEdit?.wallId}
           openingLabelList={openingLabelList}
           shownGuides={shownGuides}
+          showMarkup={showMarkup}
+          markupDraft={markupDraft}
         />
       )}
 
@@ -198,7 +217,10 @@ export function PlanCanvas() {
 
       {calib && <CalibrationDialog calib={calib} setCalib={setCalib} onCommit={() => commitCalibration(calib, level, units, setCalib)} />}
 
-      <SelectionToolbar view={view} size={size} hidden={!!overlay.dragging || !!labelEdit || !!menu || !!calib || !!overlay.marquee} />
+      {markupOn && <MarkupOverlay level={level} view={view} setView={setView} />}
+      {markupOn && <MarkupToolbar />}
+
+      <SelectionToolbar view={view} size={size} hidden={markupOn || !!overlay.dragging || !!labelEdit || !!menu || !!calib || !!overlay.marquee} />
 
       {menu && <ContextMenu hit={menu.hit} at={menu.at} bounds={size} touch={menu.touch} onClose={closeMenu} />}
 
@@ -216,7 +238,7 @@ export function PlanCanvas() {
       <PasteChip hidden={!!menu || !!calib || !!labelEdit} />
       <LayoutPill />
       <CompareView />
-      <ToolHint drawing={!!overlay.draw} emptyFloor={level.walls.length === 0 && !level.underlay} />
+      {!markupOn && <ToolHint drawing={!!overlay.draw} emptyFloor={level.walls.length === 0 && !level.underlay} />}
     </div>
   );
 }

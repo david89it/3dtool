@@ -1,4 +1,5 @@
 import type { Level, Vec2 } from '../model/types';
+import { markupPoints } from '../model/markup';
 import { imageToWorld } from '../geometry/calibration';
 
 /** Screen = world (mm) * scale + offset. scale is pixels per millimetre. */
@@ -24,6 +25,7 @@ export function levelBounds(level: Level): { min: Vec2; max: Vec2 } | null {
   const pts: Vec2[] = level.nodes.map((n) => n.pos);
   for (const m of level.markers ?? []) pts.push(m.pos);
   for (const n of level.notes ?? []) pts.push(...(n.to ? [n.pos, n.to] : [n.pos]));
+  for (const p of markupPoints(level)) pts.push(p);
   const u = level.underlay;
   if (u && level.nodes.length === 0) {
     const img = underlaySize.get(u.imageDataUrl);

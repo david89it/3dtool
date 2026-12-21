@@ -22,6 +22,7 @@ import { HighlightShapes } from '../layers/HighlightLayer';
 import { OpenEndMarkers } from '../layers/OpenEndLayer';
 import type { OpenEnd } from '../../geometry/openEnds';
 import { GuideShapes } from '../layers/GuideLayer';
+import { MarkupShapes } from '../layers/MarkupLayer';
 import { AiGhosts, MoodTint } from '../../ai/AiGhosts';
 
 interface Props {
@@ -47,6 +48,9 @@ interface Props {
   openingLabelList: OpeningLabel[];
   shownGuides?: GuideSet;
   openEnds: OpenEnd[];
+  /** Show drawn marks and comments (the "Show markup" switch, or markup mode). */
+  showMarkup: boolean;
+  markupDraft: { points: { x: number; y: number }[]; color: string; width: number } | null;
 }
 
 export function PlanStage(p: Props) {
@@ -119,6 +123,13 @@ export function PlanStage(p: Props) {
           {p.shownGuides && <GuideShapes guides={p.shownGuides} view={view} units={p.units} labels={!!overlay.dragging} />}
         </ErrorBoundary>
       </Layer>
+      {p.showMarkup && (
+        <Layer listening={false}>
+          <ErrorBoundary scope="canvas">
+            <MarkupShapes level={level} view={view} draft={p.markupDraft} />
+          </ErrorBoundary>
+        </Layer>
+      )}
     </Stage>
   );
 }

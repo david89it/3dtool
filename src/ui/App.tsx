@@ -32,6 +32,8 @@ import { useVersionsUi } from './versionsUi';
 import { useBudgetUi } from './budgetUi';
 import { EmptyStart, UnlockDialog } from './UnlockDialog';
 import { ReportDialog } from './ReportDialog';
+import { SendDialog } from '../editor2d/markup/SendDialog';
+import { useMarkup } from '../editor2d/markup/state';
 import { CopyReminder } from './CopyReminder';
 import { TabOverlay } from './TabOverlay';
 import { isEditorTab, useTabRole } from '../model/tabLock';
@@ -157,7 +159,7 @@ function useShortcuts() {
         copySelected();
         return;
       }
-      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v' && s.clipboard && s.mode !== '3d') {
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v' && s.clipboard && s.mode !== '3d' && !useMarkup.getState().active) {
         e.preventDefault();
         pasteClipboard();
         return;
@@ -195,6 +197,23 @@ function useShortcuts() {
         return;
       }
       if (s.mode === '3d') return;
+      // Markup mode: M turns it on and off, Esc closes a box and then leaves the mode, and nothing
+      // else on the plan (delete, rotate, draw walls) reacts.
+      const mk = useMarkup.getState();
+      if ((e.key === 'm' || e.key === 'M') && !e.altKey) {
+        e.preventDefault();
+        mk.setActive(!mk.active);
+        return;
+      }
+      if (mk.active) {
+        if (e.key === 'Escape') {
+          if (mk.noteEdit || mk.pinMenu) {
+            mk.setNoteEdit(null);
+            mk.setPinMenu(null);
+          } else mk.setActive(false);
+        } else if (e.key === 'f' || e.key === 'F') canvasApi.fit();
+        return;
+      }
       if (e.key === '[' || e.key === ']') {
         e.preventDefault();
         useLayout.getState().toggle(e.key === '[' ? 'left' : 'right');
@@ -318,6 +337,7 @@ export function App() {
       <CopyReminder />
       <UnlockDialog />
       <ReportDialog />
+      <SendDialog />
       <DeferredPanels />
       <DeferredPalette />
       <AiLayer />

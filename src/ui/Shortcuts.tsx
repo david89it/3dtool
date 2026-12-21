@@ -30,6 +30,15 @@ const ROWS: { title: string; keys: [string, string][] }[] = [
     ],
   },
   {
+    title: 'Markup (draw and comment for Claude)',
+    keys: [
+      ['M', 'Turn Markup on or off'],
+      ['Drag', 'Draw (Apple Pencil always draws; a finger moves the plan when a pencil is in use)'],
+      ['Tap in Comment', 'Drop a numbered pin and type the comment, then Enter'],
+      ['Esc', 'Close a comment box, then leave Markup'],
+    ],
+  },
+  {
     title: 'Trace',
     keys: [
       ['W', 'Draw walls'],

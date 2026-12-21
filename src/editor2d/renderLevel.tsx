@@ -8,6 +8,7 @@ import { flushSync } from 'react-dom';
 import { Group, Layer, Line, Rect, Stage, Text } from 'react-konva';
 import type Konva from 'konva';
 import type { Level, Project, Vec2 } from '../model/types';
+import { hasMarkup } from '../model/markup';
 import { useStore } from '../model/store';
 import { computeJoints } from '../geometry/joints';
 import { detectRooms } from '../geometry/rooms';
@@ -19,6 +20,7 @@ import { WallShapes } from './layers/WallLayer';
 import { StairShapes } from './layers/StairLayer';
 import { OverlayLayer } from './layers/OverlayLayer';
 import { ItemShapes } from './layers/ItemLayer';
+import { MarkupShapes } from './layers/MarkupLayer';
 import { openingLabels, type OpeningLabel } from './openingLabels';
 import { COLORS, FONT } from './theme';
 
@@ -39,6 +41,8 @@ export interface RenderOptions {
   furniture?: boolean;
   /** Leave out the wall lengths and scale bar for a calmer picture. */
   clean?: boolean;
+  /** Draw her marks and numbered comments on top (Send to Claude does). */
+  markup?: boolean;
 }
 
 /** A floor with nothing but its walls, notes and stairs in view (no photo, no "measure me" pins). */
@@ -94,7 +98,9 @@ function PrintScene({
   focus,
   furniture,
   clean,
+  markup,
 }: {
+  markup?: boolean;
   ghostWalls?: Vec2[][];
   focus?: Vec2[];
   furniture?: boolean;
@@ -159,6 +165,11 @@ function PrintScene({
         />
         {!clean && <ScaleBar view={view} height={height} />}
       </Layer>
+      {markup && (
+        <Layer listening={false}>
+          <MarkupShapes level={level} view={view} />
+        </Layer>
+      )}
     </Stage>
   );
 }
@@ -169,7 +180,7 @@ export async function renderLevelImage(levelId: string, opts: RenderOptions): Pr
   await new Promise((r) => setTimeout(r, 0));
   const project = useStore.getState().project;
   const found = project.levels.find((l) => l.id === levelId);
-  if (!found || !hasPrintableWalls(found)) return null;
+  if (!found || !(hasPrintableWalls(found) || (opts.markup && hasMarkup(found)))) return null;
   const level = printable(found);
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
@@ -180,7 +191,7 @@ export async function renderLevelImage(levelId: string, opts: RenderOptions): Pr
   try {
     flushSync(() => {
       root.render(
-        <PrintScene level={level} project={project} width={opts.width} height={opts.height} onStage={(s) => void (stage = s)} ghostWalls={opts.ghostWalls} focus={opts.focus} furniture={opts.furniture} clean={opts.clean} />,
+        <PrintScene level={level} project={project} width={opts.width} height={opts.height} onStage={(s) => void (stage = s)} ghostWalls={opts.ghostWalls} focus={opts.focus} furniture={opts.furniture} clean={opts.clean} markup={opts.markup} />,
       );
     });
     const st = stage as Konva.Stage | null;

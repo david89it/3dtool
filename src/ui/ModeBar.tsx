@@ -4,6 +4,7 @@ import { IconCube, IconFurnish, IconPlan } from './icons';
 import { ViewSwitch } from './topbar/ViewSwitch';
 import { ChecksButton } from './topbar/ChecksButton';
 import { BudgetButton } from './topbar/BudgetButton';
+import { MarkupButton } from './topbar/MarkupButton';
 import type { ReactNode } from 'react';
 
 const MODES: { id: Mode; label: string; icon: ReactNode; hint: string }[] = [
@@ -38,6 +39,7 @@ export function ModeBar() {
       </nav>
       <div className="modebar-right">
         {mode !== '3d' && <ViewSwitch />}
+        {mode !== '3d' && <MarkupButton />}
         <ChecksButton />
         <BudgetButton />
       </div>

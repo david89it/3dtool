@@ -1,0 +1,117 @@
+.markup-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.markup-surface.tool-comment {
+  cursor: copy;
+}
+.markup-surface.tool-eraser {
+  cursor: pointer;
+}
+.markup-toolbar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px;
+  background: var(--c-surface, #fff);
+  border: 1px solid var(--c-line, #e7e5df);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+}
+.mt-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mt-group .btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+.mt-ask {
+  font-size: 13px;
+}
+.mt-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.mt-dot.on {
+  box-shadow: 0 0 0 2px var(--c-accent, #3457d5);
+}
+.markup-box {
+  position: absolute;
+  z-index: 8;
+  transform: translateX(-20px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 260px;
+  max-width: calc(100vw - 32px);
+  padding: 10px;
+  background: var(--c-surface, #fff);
+  border: 1px solid var(--c-line-strong, #d6d3cb);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  cursor: default;
+}
+.markup-box input {
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 16px; /* 16px stops iPad zooming in on the box */
+  border: 1px solid var(--c-line-strong, #d6d3cb);
+  border-radius: 8px;
+}
+.pin-actions {
+  display: flex;
+  gap: 6px;
+}
+.pin-actions .btn {
+  flex: 1;
+  min-height: 44px;
+}
+.pin-text {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pin-done {
+  color: var(--c-text-3, #8c8f96);
+}
+.send-picture {
+  width: 100%;
+  height: min(46vh, 520px);
+  object-fit: contain;
+  border: 1px solid var(--c-line, #e7e5df);
+  border-radius: 8px;
+  background: #fff;
+}
+.send-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.send-text {
+  width: 100%;
+  min-height: 150px;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}

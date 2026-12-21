@@ -313,6 +313,7 @@ button {
   background: var(--bg);
 }
 .zoom-controls {
+  z-index: 6;
   position: absolute;
   right: 14px;
   bottom: 14px;

@@ -285,6 +285,18 @@ height and height above the front door, each wall's inside length and
 thickness, each door and window's width and height (and sill for windows),
 and every "measure me" pin.
 
+## Drawing comments for Claude
+
+Press **Markup** (pen icon, above the plan; or press **M**) to draw and write comments on the plan, then send them to Claude, the assistant you chat with in the Claude app.
+
+- **Draw:** drag to draw a freehand line. Pick red, blue, black or green, thin or thick. Apple Pencil always draws; once a pencil is in use, a finger moves the plan. With no pencil, one finger draws and two fingers move and zoom.
+- **Comment:** tap the plan, type, press Enter (or Done). You get a numbered pin. Tap a pin to edit it, mark it done (it goes grey) or delete it.
+- **Eraser:** tap a line to remove it. "Clear markup on this layout" asks first.
+- Esc, or **Close markup**, leaves the mode. While it is on, walls and furniture cannot be selected or moved. Your marks stay visible outside Markup (Share menu: Hide or Show markup on the plan).
+- **Send to Claude** (in the markup bar, and in the Share menu) makes a picture of the whole floor with your marks, plus a message: project, floor, layout, then each open comment with its room and what it is near ("near Corner sofa"). On iPad and iPhone, "Share to the Claude app" opens the share sheet. On a Mac, use Copy picture and Copy text (or Copy both), or Download picture, and paste both into your chat with Claude. Nothing is sent by the app itself.
+
+Marks belong to one layout, are saved with the plan, can be undone, and are copied when you try an alternative.
+
 ## Code layout
 
 A fuller map of folders, modules and the house rules (file size, where new

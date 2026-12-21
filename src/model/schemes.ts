@@ -82,6 +82,8 @@ export function cloneLevel(src: Level): Level {
   const copy: Level = JSON.parse(JSON.stringify(src));
   copy.id = uid('lvl');
   for (const n of copy.nodes) n.id = re(n.id, 'n');
+  // Drawn marks and comments come along, with their own ids.
+  for (const m of [...(copy.markup?.strokes ?? []), ...(copy.markup?.notes ?? [])]) m.id = uid('mk');
   for (const w of copy.walls) {
     w.id = re(w.id, 'w');
     w.a = map.get(w.a) ?? w.a;

@@ -224,6 +224,32 @@ function repairLevel(raw: Level, index: number, tally: Tally, levelIds: Set<stri
     }
   }
 
+  // Drawn marks and comments: anything damaged is dropped, never a crash.
+  if (L.markup !== undefined) {
+    const m = L.markup;
+    if (!isObj(m)) {
+      delete L.markup;
+      tally.add('drawn marks');
+    } else {
+      m.strokes = list(m.strokes, tally, 'drawn marks', (s): s is Rec => {
+        return isObj(s) && str(s.id) && Array.isArray(s.points) && s.points.length >= 4 && s.points.length % 2 === 0 && s.points.every((n) => num(n) && inRange(n)) && str(s.color);
+      });
+      for (const s of m.strokes as Rec[]) if (!num(s.width) || s.width <= 0 || s.width > 1000) s.width = 40;
+      const seen = new Set<string>();
+      m.notes = list(m.notes, tally, 'comments', (n): n is Rec => {
+        if (!isObj(n) || !str(n.id) || !vec(n.at) || !inRange(n.at.x) || !inRange(n.at.y) || !str(n.text) || seen.has(n.id)) return false;
+        seen.add(n.id);
+        return true;
+      });
+      for (const n of m.notes as Rec[]) {
+        if (!num(n.n) || n.n < 1) n.n = 1;
+        if (!str(n.color)) n.color = '#d92d20';
+        if (!num(n.createdAt)) n.createdAt = 0;
+        if (n.done !== undefined && typeof n.done !== 'boolean') delete n.done;
+      }
+    }
+  }
+
   // Groups of furniture: only members that still exist, and at least two of them.
   if (L.groups !== undefined) {
     const used = new Set<string>();

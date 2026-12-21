@@ -83,3 +83,9 @@ export const IconSpark = () => (
     <path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z" />
   </Svg>
 );
+export const IconPen = () => (
+  <Svg>
+    <path d="M13.5 3.5l3 3L7 16l-4 1 1-4 9.5-9.5z" />
+    <path d="M11.5 5.5l3 3" />
+  </Svg>
+);

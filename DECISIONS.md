@@ -1376,3 +1376,11 @@ The owner asked for the existing kitchen layout to stay in every first-floor ide
 
 - "Rename" is always in the layout pill menu, also for a floor with one layout (renaming gives it a layout name; the floor then shows it in its tab). Double-click or double-tap the name in the pill also renames.
 - The box saves on Enter (the iPad "Done" key sends Enter, `enterKeyHint="done"`), on blur, and when the menu closes under a tap; Esc cancels. Names are trimmed, up to 60 characters; an empty name keeps the old one.
+
+## Drawing comments for Claude
+
+- Markup lives on the layout (`Level.markup`: `strokes` and numbered `notes`), so it is saved with the plan, undoable (one step per stroke, comment or edit) and carried by "Try an alternative". It is separate from the engineer's `Level.notes` (those are for the print pack). Copy/paste of furniture does not carry it.
+- Strokes are stored in plan mm (so they stay put when panning or zooming), with the pen width in mm at the zoom she drew at. Pins keep a fixed size on screen. Comment numbers are max + 1 per layout and are not renumbered when one is deleted, so "comment 3" keeps meaning the same thing in a chat.
+- Markup mode puts a clear sheet over the plan (`MarkupOverlay`) that takes every pointer, rather than adding cases to the normal plan handlers. That is what keeps walls and furniture safe. It has its own pan and pinch, the same maths as the plan. A pencil (`pointerType 'pen'`) always draws; after a pencil has been seen, a single finger pans, and a touch while the pencil is down is ignored as a palm. Mode state (`useMarkup`) is not saved; only "Show markup" is remembered per browser.
+- "Send to Claude" never sends anything. The picture is `renderLevelImage` with `markup: true`, fitted to the floor (and the marks); the text is `buildMarkupText` (room by room detection, nearest piece or door within 600 mm). iPad and iPhone use `navigator.share({ files })` from a button tap (the share sheet needs a fresh tap, so the dialog opens first); other browsers copy the picture and text to the clipboard or download the picture. No email address is involved.
+- M toggles Markup. In Markup, other plan keys (Delete, R, W, V) do nothing; Esc closes a box, then leaves the mode.
