@@ -272,6 +272,7 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 
 ## 8. Log (newest first, one line each)
 
+- 2026-12-21 · catalogue · `island-inglesham` (Cotswold Co Inglesham whitewash oak breakfast bar island, 140 x 70 x 90 cm, sizes from the owner; the maker's page is behind a bot check). Body set back for a 14 cm overhang on one long side.
 - 2026-12-21 · arches in the overview · In the cut-away overview a wall with an arched or shallow-arched opening is built full height (`buildLevel` in `sceneBuild.ts`), so the arch shows. Test in `doorStyles3d.test.ts`.
 - 2026-12-21 · markup · Draw and comment on the plan, then Send to Claude (picture + text to paste or share): `Level.markup`, `src/model/markup.ts`, `src/editor2d/markup/*` (overlay, toolbar, send dialog, state), `layers/MarkupLayer.tsx`, `src/report/markupText.ts`, `renderLevelImage({ markup })`, Markup chip in `ModeBar`, M shortcut. Tests: `markup.test.ts`, `markupText.test.ts`, `e2e/markup.spec.ts`. See DECISIONS.md.
 - 2026-12-20 · walk start · Walk always starts in the middle of a room (`centreSpot`, nearest clear point to the label) facing its deepest view (`walkStart` in `cameraViews.ts`); the picked room, else the biggest. Leaving Walk forgets the last spawn (View3D effect). Walk lens about 90 degrees across (`walkFov`, 60 to 80 vertical).

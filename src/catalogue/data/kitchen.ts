@@ -88,6 +88,31 @@ export const KITCHEN_ITEMS: CatalogueItem[] = [
     rules: ['kitchen-aisle', 'walkway', 'door-swing'],
   },
   {
+    // The owners' pick (Cotswold Co, Inglesham). Overall 140 x 70 x 90 cm as given by the owner from the maker's page.
+    // Drawn simply: a whitewash oak cupboard body, set back so the top overhangs about 14 cm at the back for stools,
+    // under a whitewash oak top. The exact cupboard and shelf layout was not readable from the page.
+    id: 'island-inglesham',
+    name: 'Inglesham breakfast bar island, whitewash oak (Cotswold Co)',
+    aliases: ['inglesham', 'breakfast bar island', 'cotswold co island', 'whitewash oak island', 'island', 'breakfast bar'],
+    category: 'kitchen',
+    defaultDims: { w: 1400, d: 700, h: 900 },
+    resizable: {},
+    mount: 'floor',
+    tint: '#e4d9c6',
+    geometry: [
+      slab(0, 0, 70, 1340, 860, 560, 'wood'),
+      slab(0, 860, 0, 1400, 40, 700, 'wood'),
+    ],
+    clearance: [around(900, 1200, 'Walkway all round the island')],
+    rules: ['kitchen-aisle', 'walkway', 'door-swing'],
+    source: {
+      kind: 'link',
+      url: 'https://www.cotswoldco.com/kitchen-furniture/kitchen-islands/inglesham-whitewash-oak-breakfast-bar-island/',
+      text: 'Inglesham whitewash oak breakfast bar island: H 90 x W 140 x D 70 cm',
+      sizeConfidence: 'stated',
+    },
+  },
+  {
     id: 'kitchen-peninsula',
     name: 'Kitchen peninsula',
     aliases: ['peninsula', 'breakfast peninsula', 'g-shaped kitchen'],
