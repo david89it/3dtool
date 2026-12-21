@@ -272,6 +272,7 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 
 ## 8. Log (newest first, one line each)
 
+- 2026-12-21 · catalogue · `larder-fold-table` (from the owners' reference picture): 1.2 x 0.45 x 2.4 m painted larder (joinery, default tint pale sage) with an oak-lined bay, two oak shelves, top cupboards, low cubbies and a flap that folds down into a 1.0 m oak table on one leg at 86 cm; tall larder door beside. States folded / deployed (1.45 m out). Sizes typical, not stated.
 - 2026-12-21 · catalogue · `island-inglesham` (Cotswold Co Inglesham whitewash oak breakfast bar island, 140 x 70 x 90 cm, sizes from the owner; the maker's page is behind a bot check). Body set back for a 14 cm overhang on one long side.
 - 2026-12-21 · arches in the overview · In the cut-away overview a wall with an arched or shallow-arched opening is built full height (`buildLevel` in `sceneBuild.ts`), so the arch shows. Test in `doorStyles3d.test.ts`.
 - 2026-12-21 · markup · Draw and comment on the plan, then Send to Claude (picture + text to paste or share): `Level.markup`, `src/model/markup.ts`, `src/editor2d/markup/*` (overlay, toolbar, send dialog, state), `layers/MarkupLayer.tsx`, `src/report/markupText.ts`, `renderLevelImage({ markup })`, Markup chip in `ModeBar`, M shortcut. Tests: `markup.test.ts`, `markupText.test.ts`, `e2e/markup.spec.ts`. See DECISIONS.md.

@@ -3,6 +3,28 @@ import type { CatalogueItem } from '../../model/types';
 import { cabinet, kitchenBase, slab } from '../parts';
 import { front, around, TALL, kitchenItem } from './helpers';
 
+// The larder with a fold-down table (see 'larder-fold-table'). Local x across (left bay -600..150, tall door 150..600),
+// z front (+) to back (-), y up. `dz` moves the cupboard back when the table is down.
+const larderBody = (dz: number, flapUp: boolean) => [
+  slab(0, 0, dz - 210, 1200, 2400, 30, 'joinery'), // back
+  slab(-585, 0, dz, 30, 2400, 450, 'joinery'), // left side
+  slab(585, 0, dz, 30, 2400, 450, 'joinery'), // right side
+  slab(150, 0, dz, 30, 2400, 450, 'joinery'), // divider
+  slab(375, 0, dz + 210, 420, 2400, 30, 'joinery'), // tall larder door
+  slab(-225, 0, dz, 720, 560, 450, 'joinery'), // low cubbies
+  slab(-225, 1900, dz, 720, 500, 450, 'joinery'), // top cupboards
+  slab(-225, 560, dz - 185, 720, 1340, 12, 'oak'), // oak lining
+  slab(-225, 1350, dz, 720, 25, 420, 'oak'), // shelf
+  slab(-225, 1640, dz, 720, 25, 420, 'oak'), // shelf
+  ...(flapUp ? [slab(-225, 880, dz + 212, 720, 1000, 30, 'joinery')] : []), // the flap, folded up over the bay
+];
+const LARDER_FOLDED = larderBody(0, true);
+const LARDER_OPEN = [
+  ...larderBody(-500, false),
+  slab(-225, 830, 225, 720, 30, 1000, 'oak'), // the table top, down
+  slab(-225, 0, 690, 60, 830, 60, 'oak'), // its leg
+];
+
 export const KITCHEN_ITEMS: CatalogueItem[] = [
   kitchenItem('kitchen-base-600', 'Kitchen base unit 60 cm', ['base cabinet', 'base unit', 'kitchen cupboard', 'worktop'], 600),
   kitchenItem('kitchen-base-1000', 'Kitchen base unit 100 cm', ['base cabinet', 'double base unit', 'worktop', 'drawer unit'], 1000),
@@ -86,6 +108,28 @@ export const KITCHEN_ITEMS: CatalogueItem[] = [
     geometry: [slab(0, 0, 0, 1800, 870, 900, 'cabinet'), slab(0, 870, 0, 1900, 40, 1000, 'worktop')],
     clearance: [around(900, 1200, 'Walkway all round the island')],
     rules: ['kitchen-aisle', 'walkway', 'door-swing'],
+  },
+  {
+    // From the owners' reference picture (a painted larder with an oak-lined bay): a tall cupboard, 1.2 m wide and
+    // 45 cm deep, to ceiling height. Left bay 75 cm: cupboards on top, two oak shelves, a flap that folds down into a
+    // 1.0 m oak breakfast table on one leg at worktop height (86 cm), low cubbies below. Right: a tall larder door.
+    // Sizes are a sensible guess from the picture (no maker), so they are typical, not stated.
+    id: 'larder-fold-table',
+    name: 'Larder cupboard with fold-down table',
+    aliases: ['fold down table', 'fold-down table', 'drop down table', 'flap table', 'wall table', 'murphy table', 'larder', 'pantry cupboard', 'breakfast table', 'kitchen dresser'],
+    category: 'kitchen',
+    defaultDims: { w: 1200, d: 450, h: 2400 },
+    resizable: {},
+    mount: 'floor',
+    // Pale sage paint like the picture (the oak shelves, lining and table keep their oak); change it with Colour.
+    tint: '#c5ccbd',
+    geometry: LARDER_FOLDED,
+    states: {
+      folded: { dims: { w: 1200, d: 450, h: 2400 }, geometry: LARDER_FOLDED },
+      deployed: { dims: { w: 1200, d: 1450, h: 2400 }, geometry: LARDER_OPEN },
+    },
+    clearance: [front(1000, 1600, 'The table folds down here, with room for stools: keep it clear', 'deploy')],
+    rules: ['door-swing', 'walkway'],
   },
   {
     // The owners' pick (Cotswold Co, Inglesham). Overall 140 x 70 x 90 cm as given by the owner from the maker's page.
