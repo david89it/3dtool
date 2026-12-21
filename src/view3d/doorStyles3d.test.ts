@@ -90,3 +90,25 @@ describe('arched openings in 3D', () => {
     expect(() => buildLevel(L, project, { cutHeight: 1200 })).not.toThrow();
   });
 });
+
+describe('arches in the cut-away overview', () => {
+  const topOf = (L: Level, project: ReturnType<typeof setup>['project'], cut?: number) =>
+    Math.max(
+      ...buildLevel(L, project, { cutHeight: cut }).meshes.filter((m) => m.key.startsWith('wall:')).map((m) => {
+        m.geometry.computeBoundingBox();
+        return m.geometry.boundingBox!.max.y;
+      }),
+    );
+  it('a wall with an arched opening stays full height; without the arch it is cut down', async () => {
+    const { project } = setup();
+    const { firstFloorBase } = await import('../model/variants/first');
+    const main = project.levels.find((l) => l.name === 'First floor')!;
+    const L = firstFloorBase(main, 'arch').finish().level;
+    expect(L.walls.some((w) => w.openings.some((o) => o.head === 'arch'))).toBe(true);
+    const withArch = topOf(L, project, 1200);
+    expect(withArch * 1000).toBeGreaterThan(L.elevation + 2300);
+    for (const w of L.walls) for (const o of w.openings) delete o.head;
+    const square = topOf(L, project, 1200);
+    expect(square * 1000).toBeLessThan(L.elevation + 1300);
+  });
+});

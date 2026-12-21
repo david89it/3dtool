@@ -444,7 +444,10 @@ export function buildLevel(level: Level, project: Project, opts: BuildOptions = 
 
   for (const w of level.walls) {
     const full = w.height ?? level.ceilingHeight;
-    wallMeshes(level, w, joints.outlines.get(w.id), cut ? Math.min(full, cut) : full, sides.get(w.id) ?? {}, groups, !!cut, zones);
+    // A wall with an arched opening stays full height in the cut-away overview, so the arch can be seen.
+    const keep = !!cut && w.openings.some((o) => o.head && o.head !== 'square');
+    const wcut = cut && !keep ? cut : undefined;
+    wallMeshes(level, w, joints.outlines.get(w.id), wcut ? Math.min(full, wcut) : full, sides.get(w.id) ?? {}, groups, !!wcut, zones);
   }
 
   for (const r of detected) {

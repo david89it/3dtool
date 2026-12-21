@@ -85,7 +85,6 @@ test('markup: draw, comment, reload, undo, and send to Claude', async ({ page, c
   const dlg = page.getByTestId('send-dialog');
   await expect(dlg).toBeVisible();
   await expect(page.getByTestId('send-picture')).toBeVisible();
-  if (process.env.MARKUP_SHOT) await page.screenshot({ path: process.env.MARKUP_SHOT });
   await expect(page.getByTestId('send-share')).toHaveCount(0);
   await expect(page.getByTestId('send-copy-picture')).toBeVisible();
   await expect(page.getByTestId('send-download')).toBeVisible();

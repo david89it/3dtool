@@ -272,6 +272,7 @@ Report in under 300 words: commit hash, what works, model/store changes, known g
 
 ## 8. Log (newest first, one line each)
 
+- 2026-12-21 · arches in the overview · In the cut-away overview a wall with an arched or shallow-arched opening is built full height (`buildLevel` in `sceneBuild.ts`), so the arch shows. Test in `doorStyles3d.test.ts`.
 - 2026-12-21 · markup · Draw and comment on the plan, then Send to Claude (picture + text to paste or share): `Level.markup`, `src/model/markup.ts`, `src/editor2d/markup/*` (overlay, toolbar, send dialog, state), `layers/MarkupLayer.tsx`, `src/report/markupText.ts`, `renderLevelImage({ markup })`, Markup chip in `ModeBar`, M shortcut. Tests: `markup.test.ts`, `markupText.test.ts`, `e2e/markup.spec.ts`. See DECISIONS.md.
 - 2026-12-20 · walk start · Walk always starts in the middle of a room (`centreSpot`, nearest clear point to the label) facing its deepest view (`walkStart` in `cameraViews.ts`); the picked room, else the biggest. Leaving Walk forgets the last spawn (View3D effect). Walk lens about 90 degrees across (`walkFov`, 60 to 80 vertical).
 - 2026-12-20 · handed pieces · `CatalogueItem.handed` (button text) and `PlacedItem.params.mirror` (1 = other hand, parts flipped across the width in `itemParts`); the corner sofa has "Swap chaise side" in the item panel. Tests: `catalogue.test.ts`, `e2e/corner-sofa-hand.spec.ts`.
